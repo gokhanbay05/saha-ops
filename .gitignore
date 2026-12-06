@@ -1,0 +1,25 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Node / Frontend
+node_modules/
+frontend/node_modules/
+dist/
+frontend/dist/
+.vite/
+
+# Python / Backend
+__pycache__/
+*.py[cod]
+.venv/
+backend/.venv/
+venv/
+*.sqlite3
+*.db
+
+# Env
+.env
+.env.local
+backend/.env
+frontend/.env

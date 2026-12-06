@@ -1,0 +1,1530 @@
+[
+  {
+    "review_id": "REV-0165",
+    "aspects": [
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "negative",
+        "sub_issue": "eksik_ve_yanlis_boy_urun",
+        "rationale_quote": "her sey eksik kova patates aldim kucuk boy yollamissiniz?"
+      }
+    ],
+    "mentioned_products": ["Patates Kızartması"],
+    "severity_flag": "medium"
+  },
+  {
+    "review_id": "REV-0166",
+    "aspects": [
+      {
+        "category": "Teslimat_Hizi_Kurye",
+        "sentiment": "positive",
+        "sub_issue": "hizli_teslimat",
+        "rationale_quote": "vaktinde"
+      },
+      {
+        "category": "Sicaklik_Tazelik_Paketleme",
+        "sentiment": "positive",
+        "sub_issue": "sicak_taze_teslimat",
+        "rationale_quote": "sıcak ulaştı"
+      }
+    ],
+    "mentioned_products": [],
+    "severity_flag": "low"
+  },
+  {
+    "review_id": "REV-0167",
+    "aspects": [
+      {
+        "category": "Urun_Lezzet_Hijyen",
+        "sentiment": "negative",
+        "sub_issue": "lezzet_olumsuz",
+        "rationale_quote": "Worst tasteless burger I ate in this country"
+      },
+      {
+        "category": "Fiyat_Porsiyon_Deger",
+        "sentiment": "positive",
+        "sub_issue": "porsiyon_olumlu",
+        "rationale_quote": "the good thing is they bring large drink"
+      }
+    ],
+    "mentioned_products": ["Hamburger", "İçecek"],
+    "severity_flag": "medium"
+  },
+  {
+    "review_id": "REV-0168",
+    "aspects": [
+      {
+        "category": "Sicaklik_Tazelik_Paketleme",
+        "sentiment": "negative",
+        "sub_issue": "soguk_erimis_teslimat",
+        "rationale_quote": "dondurma ermişti."
+      },
+      {
+        "category": "Teslimat_Hizi_Kurye",
+        "sentiment": "negative",
+        "sub_issue": "gec_teslimat",
+        "rationale_quote": "zaten 2 saat sonra getirdiler."
+      },
+      {
+        "category": "Sicaklik_Tazelik_Paketleme",
+        "sentiment": "negative",
+        "sub_issue": "dokulmus_daginik_paket",
+        "rationale_quote": "sufle buz gibi olmuş ve akmıştı."
+      },
+      {
+        "category": "Urun_Lezzet_Hijyen",
+        "sentiment": "negative",
+        "sub_issue": "pisme_malzeme_sorunu",
+        "rationale_quote": "çiriş lar yanık ve taş gibiydi"
+      }
+    ],
+    "mentioned_products": ["Dondurma", "Sufle"],
+    "severity_flag": "high"
+  },
+  {
+    "review_id": "REV-0169",
+    "aspects": [
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "negative",
+        "sub_issue": "eksik_ekstra_ve_sos",
+        "rationale_quote": "acı sos ve domates eklemiştik lakin geldiğinde yoktu, sosumuz da eksikti"
+      },
+      {
+        "category": "Fiyat_Porsiyon_Deger",
+        "sentiment": "negative",
+        "sub_issue": "porsiyon_kucuk",
+        "rationale_quote": "diğer big kinglere göre boyutu bariz şekilde daha küçüktü."
+      }
+    ],
+    "mentioned_products": ["Big King", "Sos"],
+    "severity_flag": "medium"
+  },
+  {
+    "review_id": "REV-0170",
+    "aspects": [
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "negative",
+        "sub_issue": "eksik_ucretli_termal_canta",
+        "rationale_quote": "termal çanta ücreti ödememe rağmen çantalı gelmedi"
+      },
+      {
+        "category": "Sicaklik_Tazelik_Paketleme",
+        "sentiment": "negative",
+        "sub_issue": "soguk_teslimat",
+        "rationale_quote": "saguk geldi"
+      }
+    ],
+    "mentioned_products": ["Termal Çanta"],
+    "severity_flag": "medium"
+  },
+  {
+    "review_id": "REV-0171",
+    "aspects": [
+      {
+        "category": "Sicaklik_Tazelik_Paketleme",
+        "sentiment": "positive",
+        "sub_issue": "sicak_taze_teslimat",
+        "rationale_quote": "tavuk burger sıcaktı"
+      },
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "negative",
+        "sub_issue": "not_okunmamis_eksik_malzeme",
+        "rationale_quote": "bigkingin icinde ne bi peynir sos hicbisi yoktu sadece soğan marul ve et ki soğanın çıkarılmasını istemiştim"
+      }
+    ],
+    "mentioned_products": ["Tavuk Burger", "Big King"],
+    "severity_flag": "medium"
+  },
+  {
+    "review_id": "REV-0172",
+    "aspects": [
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "negative",
+        "sub_issue": "not_okunmamis",
+        "rationale_quote": "Domates, turşu istemiyorum dedim koymuşlar"
+      },
+      {
+        "category": "Urun_Lezzet_Hijyen",
+        "sentiment": "negative",
+        "sub_issue": "hijyen_sorunu",
+        "rationale_quote": "yedikten sonra midem bozuldu hijyen 0"
+      }
+    ],
+    "mentioned_products": [],
+    "severity_flag": "high"
+  },
+  {
+    "review_id": "REV-0173",
+    "aspects": [
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "negative",
+        "sub_issue": "eksik_yan_urun_patates",
+        "rationale_quote": "patatesimiz eksik geldi"
+      }
+    ],
+    "mentioned_products": ["Patates Kızartması"],
+    "severity_flag": "medium"
+  },
+  {
+    "review_id": "REV-0174",
+    "aspects": [
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "negative",
+        "sub_issue": "eksik_urun_genel",
+        "rationale_quote": "Hep eksik geliyor"
+      }
+    ],
+    "mentioned_products": [],
+    "severity_flag": "medium"
+  },
+  {
+    "review_id": "REV-0175",
+    "aspects": [
+      {
+        "category": "Sicaklik_Tazelik_Paketleme",
+        "sentiment": "negative",
+        "sub_issue": "soguk_teslimat",
+        "rationale_quote": "Her şey buz gibi geldi"
+      },
+      {
+        "category": "Teslimat_Hizi_Kurye",
+        "sentiment": "positive",
+        "sub_issue": "kurye_olumlu",
+        "rationale_quote": "kuryelik sıkıntı yok 5 dk da getirdi"
+      },
+      {
+        "category": "Platform_Destek_Iade",
+        "sentiment": "negative",
+        "sub_issue": "iptal_durum_sorunu",
+        "rationale_quote": "1 saat boyunca hazırlanıyor gözüktü"
+      },
+      {
+        "category": "Platform_Destek_Iade",
+        "sentiment": "negative",
+        "sub_issue": "iade_destek_sorunu",
+        "rationale_quote": "bırakılan numarada yanlış kimseye ulaşılmıyor ."
+      }
+    ],
+    "mentioned_products": [],
+    "severity_flag": "medium"
+  },
+  {
+    "review_id": "REV-0176",
+    "aspects": [
+      {
+        "category": "Sicaklik_Tazelik_Paketleme",
+        "sentiment": "negative",
+        "sub_issue": "soguk_teslimat",
+        "rationale_quote": "Yemek soğuk geldi"
+      }
+    ],
+    "mentioned_products": [],
+    "severity_flag": "medium"
+  },
+  {
+    "review_id": "REV-0177",
+    "aspects": [
+      {
+        "category": "Teslimat_Hizi_Kurye",
+        "sentiment": "positive",
+        "sub_issue": "hizli_teslimat",
+        "rationale_quote": "siparişimiz vaktinde geldi"
+      },
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "negative",
+        "sub_issue": "not_okunmamis",
+        "rationale_quote": "içine konulmaması gereken malzemeler seçtiğimiz halde konulmuştu"
+      },
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "negative",
+        "sub_issue": "yanlis_urun_ikame",
+        "rationale_quote": "coca cola istedik zero geldi, patates tırtıklı istedik ama düz geldi"
+      }
+    ],
+    "mentioned_products": ["Kola", "Patates Kızartması"],
+    "severity_flag": "medium"
+  },
+  {
+    "review_id": "REV-0178",
+    "aspects": [
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "negative",
+        "sub_issue": "eksik_yan_urun_patates",
+        "rationale_quote": "tırtıklı patetesi istedim gelmedi"
+      },
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "negative",
+        "sub_issue": "yanlis_urun_ikame",
+        "rationale_quote": "nırmal kola istedim zero geldi domates li istedim bom boş geldi"
+      }
+    ],
+    "mentioned_products": ["Patates Kızartması", "Kola"],
+    "severity_flag": "medium"
+  },
+  {
+    "review_id": "REV-0179",
+    "aspects": [
+      {
+        "category": "Belirsiz",
+        "sentiment": "negative",
+        "sub_issue": "genel_olumsuz",
+        "rationale_quote": "sizi oraya personel diye koyani.."
+      }
+    ],
+    "mentioned_products": [],
+    "severity_flag": "low"
+  },
+  {
+    "review_id": "REV-0180",
+    "aspects": [
+      {
+        "category": "Urun_Lezzet_Hijyen",
+        "sentiment": "negative",
+        "sub_issue": "hijyen_sorunu",
+        "rationale_quote": "Küf tadı geliyor patatesten"
+      }
+    ],
+    "mentioned_products": ["Patates Kızartması"],
+    "severity_flag": "high"
+  },
+  {
+    "review_id": "REV-0181",
+    "aspects": [
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "negative",
+        "sub_issue": "eksik_ekstra_malzeme",
+        "rationale_quote": "Ekstra peynir istememize ve ücretini ödememize rağmen gelen whopperların ikisinde de peynir yoktu."
+      },
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "negative",
+        "sub_issue": "not_okunmamis",
+        "rationale_quote": "Soğan istemediğimiz halde içlerine soğan konmuştu."
+      },
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "negative",
+        "sub_issue": "yanlis_urun_ikame",
+        "rationale_quote": "İki ayrı içeçeği de 1 lt olarak getirdiler."
+      }
+    ],
+    "mentioned_products": ["Whopper", "İçecek"],
+    "severity_flag": "medium"
+  },
+  {
+    "review_id": "REV-0182",
+    "aspects": [
+      {
+        "category": "Urun_Lezzet_Hijyen",
+        "sentiment": "negative",
+        "sub_issue": "lezzet_olumsuz",
+        "rationale_quote": "H İÇ BU KADAR LEZZETSİZ, SAMAN GİBİ BİR HAMBURGER KÖFTESİ YEMEMİŞTİK."
+      },
+      {
+        "category": "Fiyat_Porsiyon_Deger",
+        "sentiment": "negative",
+        "sub_issue": "fiyat_deger_olumsuz",
+        "rationale_quote": "1870 LİRANIN KARŞILIĞI BU OLMAMALIYDI..."
+      }
+    ],
+    "mentioned_products": ["Hamburger"],
+    "severity_flag": "medium"
+  },
+  {
+    "review_id": "REV-0183",
+    "aspects": [
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "negative",
+        "sub_issue": "yanlis_urun_ikame",
+        "rationale_quote": "Yanlış gönderildi"
+      }
+    ],
+    "mentioned_products": [],
+    "severity_flag": "medium"
+  },
+  {
+    "review_id": "REV-0184",
+    "aspects": [
+      {
+        "category": "Sicaklik_Tazelik_Paketleme",
+        "sentiment": "negative",
+        "sub_issue": "soguk_teslimat",
+        "rationale_quote": "Soğuk geliyor.."
+      }
+    ],
+    "mentioned_products": [],
+    "severity_flag": "medium"
+  },
+  {
+    "review_id": "REV-0185",
+    "aspects": [
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "negative",
+        "sub_issue": "not_okunmamis_eksik_ekstra",
+        "rationale_quote": "15 tlye ekstra peynir satın almama rağmen peynir koymamışlar, domates olmasın seçmeme rağmen içinde domates var"
+      },
+      {
+        "category": "Urun_Lezzet_Hijyen",
+        "sentiment": "negative",
+        "sub_issue": "lezzet_olumsuz",
+        "rationale_quote": "tatsız"
+      },
+      {
+        "category": "Sicaklik_Tazelik_Paketleme",
+        "sentiment": "negative",
+        "sub_issue": "dokulmus_daginik_paket",
+        "rationale_quote": "ezilmiş ekmekli hamburger gönderdiler"
+      }
+    ],
+    "mentioned_products": ["Whopper", "Hamburger"],
+    "severity_flag": "medium"
+  },
+  {
+    "review_id": "REV-0186",
+    "aspects": [
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "negative",
+        "sub_issue": "eksik_urun_ve_not_okunmamis",
+        "rationale_quote": "her şey eksik geldi, ekstra peynir istedim iki burgerde ikisine de eklenmemişti ve turşusuz seçmiştim turşulu gelmiş"
+      },
+      {
+        "category": "Sicaklik_Tazelik_Paketleme",
+        "sentiment": "negative",
+        "sub_issue": "dokulmus_daginik_paket",
+        "rationale_quote": "bütün siparişim poşetin içerinde dağılmıştı"
+      }
+    ],
+    "mentioned_products": ["Hamburger"],
+    "severity_flag": "medium"
+  },
+  {
+    "review_id": "REV-0187",
+    "aspects": [
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "negative",
+        "sub_issue": "eksik_ekstra_malzeme",
+        "rationale_quote": "30 türk lirası ekstra vererek hakkım olan 2 adet cheddar peyniri konulmadı."
+      },
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "negative",
+        "sub_issue": "yanlis_urun_ikame",
+        "rationale_quote": "9lu nugget istedim 5 soğan halkası 4 nugget geldi"
+      }
+    ],
+    "mentioned_products": ["Nugget", "Soğan Halkası"],
+    "severity_flag": "medium"
+  },
+  {
+    "review_id": "REV-0188",
+    "aspects": [
+      {
+        "category": "Belirsiz",
+        "sentiment": "negative",
+        "sub_issue": "genel_olumsuz",
+        "rationale_quote": "Berbat"
+      }
+    ],
+    "mentioned_products": [],
+    "severity_flag": "low"
+  },
+  {
+    "review_id": "REV-0189",
+    "aspects": [
+      {
+        "category": "Belirsiz",
+        "sentiment": "positive",
+        "sub_issue": "genel_olumlu",
+        "rationale_quote": "Yediğim en iyi burger king siparisiydi ellerinize sağlık"
+      }
+    ],
+    "mentioned_products": [],
+    "severity_flag": "low"
+  },
+  {
+    "review_id": "REV-0190",
+    "aspects": [
+      {
+        "category": "Belirsiz",
+        "sentiment": "negative",
+        "sub_issue": "genel_olumsuz",
+        "rationale_quote": "yoktu"
+      }
+    ],
+    "mentioned_products": [],
+    "severity_flag": "low"
+  },
+  {
+    "review_id": "REV-0191",
+    "aspects": [
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "negative",
+        "sub_issue": "eksik_sos",
+        "rationale_quote": "Ücretli, ücretsiz hiçbir sos gelmedi!"
+      },
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "negative",
+        "sub_issue": "eksik_ana_urun",
+        "rationale_quote": "Dondurmalu Çikolatalı suflede çikolatalı sufle yoktu!"
+      }
+    ],
+    "mentioned_products": ["Sos", "Sufle", "Dondurma"],
+    "severity_flag": "medium"
+  },
+  {
+    "review_id": "REV-0192",
+    "aspects": [
+      {
+        "category": "Teslimat_Hizi_Kurye",
+        "sentiment": "negative",
+        "sub_issue": "siparis_teslim_edilmedi",
+        "rationale_quote": "Girdiğim adrese siparişim teslim edilmedi"
+      },
+      {
+        "category": "Platform_Destek_Iade",
+        "sentiment": "negative",
+        "sub_issue": "iade_destek_sorunu",
+        "rationale_quote": "müşteri hizmetlerine teslim edildi bilgisi vermişler ve iptal de edemiyorum madur oldum numaralarına da ulaşamıyorum"
+      }
+    ],
+    "mentioned_products": [],
+    "severity_flag": "high"
+  },
+  {
+    "review_id": "REV-0193",
+    "aspects": [
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "negative",
+        "sub_issue": "eksik_tatli",
+        "rationale_quote": "dondurmalı menü söyledim dondurma yok"
+      },
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "negative",
+        "sub_issue": "yanlis_boy_urun",
+        "rationale_quote": "kova patates söyledim küçük patates"
+      }
+    ],
+    "mentioned_products": ["Dondurma", "Patates Kızartması"],
+    "severity_flag": "medium"
+  },
+  {
+    "review_id": "REV-0194",
+    "aspects": [
+      {
+        "category": "Teslimat_Hizi_Kurye",
+        "sentiment": "negative",
+        "sub_issue": "gec_teslimat",
+        "rationale_quote": "2 saatte geldi"
+      },
+      {
+        "category": "Sicaklik_Tazelik_Paketleme",
+        "sentiment": "negative",
+        "sub_issue": "soguk_teslimat",
+        "rationale_quote": "buz gibiydi"
+      },
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "negative",
+        "sub_issue": "eksik_sos",
+        "rationale_quote": "soslarım eksikti"
+      }
+    ],
+    "mentioned_products": ["Sos"],
+    "severity_flag": "high"
+  },
+  {
+    "review_id": "REV-0195",
+    "aspects": [
+      {
+        "category": "Fiyat_Porsiyon_Deger",
+        "sentiment": "negative",
+        "sub_issue": "porsiyon_kucuk",
+        "rationale_quote": "avucum hamburgerden büyüktü"
+      }
+    ],
+    "mentioned_products": ["Hamburger"],
+    "severity_flag": "medium"
+  },
+  {
+    "review_id": "REV-0196",
+    "aspects": [
+      {
+        "category": "Teslimat_Hizi_Kurye",
+        "sentiment": "negative",
+        "sub_issue": "gec_teslimat",
+        "rationale_quote": "Biz burada nerdeyse 1 saattir yemek bekliyoruz."
+      },
+      {
+        "category": "Platform_Destek_Iade",
+        "sentiment": "negative",
+        "sub_issue": "iptal_durum_sorunu",
+        "rationale_quote": "kurye hala yolda görünüyor"
+      },
+      {
+        "category": "Teslimat_Hizi_Kurye",
+        "sentiment": "negative",
+        "sub_issue": "kurye_olumsuz",
+        "rationale_quote": "dış bina kapısına kurye bırakmış ve gitmiş. hiçbir şekilde bizimle iletişime geçilmeside olmadan"
+      }
+    ],
+    "mentioned_products": [],
+    "severity_flag": "high"
+  },
+  {
+    "review_id": "REV-0197",
+    "aspects": [
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "negative",
+        "sub_issue": "eksik_urun_genel",
+        "rationale_quote": "eksik ürün"
+      },
+      {
+        "category": "Platform_Destek_Iade",
+        "sentiment": "negative",
+        "sub_issue": "iade_destek_sorunu",
+        "rationale_quote": "geç dönüş"
+      }
+    ],
+    "mentioned_products": [],
+    "severity_flag": "medium"
+  },
+  {
+    "review_id": "REV-0198",
+    "aspects": [
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "negative",
+        "sub_issue": "yanlis_boy_urun",
+        "rationale_quote": "Kıng boy patates söyleyip standart boy patates geldi"
+      },
+      {
+        "category": "Platform_Destek_Iade",
+        "sentiment": "negative",
+        "sub_issue": "iade_destek_sorunu",
+        "rationale_quote": "hiç bir şekilde restorana ulaşamadım"
+      }
+    ],
+    "mentioned_products": ["Patates Kızartması"],
+    "severity_flag": "medium"
+  },
+  {
+    "review_id": "REV-0199",
+    "aspects": [
+      {
+        "category": "Fiyat_Porsiyon_Deger",
+        "sentiment": "negative",
+        "sub_issue": "porsiyon_kucuk",
+        "rationale_quote": "Kova patates sipariş ettim içi yarıdan daha az olarak geldi"
+      },
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "negative",
+        "sub_issue": "eksik_servis_tuz",
+        "rationale_quote": "menü içerisine tuz da koyulmamişti"
+      }
+    ],
+    "mentioned_products": ["Patates Kızartması"],
+    "severity_flag": "medium"
+  },
+  {
+    "review_id": "REV-0200",
+    "aspects": [
+      {
+        "category": "Teslimat_Hizi_Kurye",
+        "sentiment": "negative",
+        "sub_issue": "kurye_olumsuz",
+        "rationale_quote": "Kurye siparişimi işyerimin önündeki kalabalık ana cadde üstüne atıp gitmiş. Bana bizzat teslim yapılmadı."
+      }
+    ],
+    "mentioned_products": [],
+    "severity_flag": "high"
+  },
+  {
+    "review_id": "REV-0201",
+    "aspects": [
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "negative",
+        "sub_issue": "eksik_urun_genel",
+        "rationale_quote": "Sipariş ettiğim ürünün yarisi magzada yarışı kuryede"
+      },
+      {
+        "category": "Sicaklik_Tazelik_Paketleme",
+        "sentiment": "negative",
+        "sub_issue": "soguk_teslimat",
+        "rationale_quote": "soğudugu içinmi"
+      },
+      {
+        "category": "Teslimat_Hizi_Kurye",
+        "sentiment": "negative",
+        "sub_issue": "gec_teslimat",
+        "rationale_quote": "beklediğim için mi"
+      },
+      {
+        "category": "Platform_Destek_Iade",
+        "sentiment": "negative",
+        "sub_issue": "iade_destek_sorunu",
+        "rationale_quote": "bu yanlışlık için bir telafi yapmamaları umursamamalari"
+      }
+    ],
+    "mentioned_products": [],
+    "severity_flag": "high"
+  },
+  {
+    "review_id": "REV-0202",
+    "aspects": [
+      {
+        "category": "Teslimat_Hizi_Kurye",
+        "sentiment": "negative",
+        "sub_issue": "gec_teslimat",
+        "rationale_quote": "siparişim 1 saat sonra"
+      },
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "negative",
+        "sub_issue": "yanlis_urun_ikame",
+        "rationale_quote": "1400 liralık sipariş verdim saçma sapan sipariş geldi"
+      },
+      {
+        "category": "Platform_Destek_Iade",
+        "sentiment": "negative",
+        "sub_issue": "iade_destek_sorunu",
+        "rationale_quote": "siparişi iptal ettirmek istedim karşımda muhatap bulamıyorsunuz"
+      },
+      {
+        "category": "Fiyat_Porsiyon_Deger",
+        "sentiment": "negative",
+        "sub_issue": "fiyat_deger_olumsuz",
+        "rationale_quote": "paranızı boşa gider"
+      }
+    ],
+    "mentioned_products": [],
+    "severity_flag": "high"
+  },
+  {
+    "review_id": "REV-0203",
+    "aspects": [
+      {
+        "category": "Sicaklik_Tazelik_Paketleme",
+        "sentiment": "positive",
+        "sub_issue": "sicak_taze_teslimat",
+        "rationale_quote": "Burgerler sıcak"
+      },
+      {
+        "category": "Teslimat_Hizi_Kurye",
+        "sentiment": "positive",
+        "sub_issue": "hizli_teslimat",
+        "rationale_quote": "çabuk geldi"
+      }
+    ],
+    "mentioned_products": ["Hamburger"],
+    "severity_flag": "low"
+  },
+  {
+    "review_id": "REV-0204",
+    "aspects": [
+      {
+        "category": "Teslimat_Hizi_Kurye",
+        "sentiment": "positive",
+        "sub_issue": "hizli_teslimat",
+        "rationale_quote": "hızlı"
+      },
+      {
+        "category": "Sicaklik_Tazelik_Paketleme",
+        "sentiment": "positive",
+        "sub_issue": "sicak_taze_teslimat",
+        "rationale_quote": "sıcak geldi"
+      }
+    ],
+    "mentioned_products": [],
+    "severity_flag": "low"
+  },
+  {
+    "review_id": "REV-0205",
+    "aspects": [
+      {
+        "category": "Sicaklik_Tazelik_Paketleme",
+        "sentiment": "negative",
+        "sub_issue": "soguk_teslimat",
+        "rationale_quote": "patates buz gibi geldi"
+      },
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "negative",
+        "sub_issue": "eksik_sos",
+        "rationale_quote": "hiçbir sos yoktu"
+      },
+      {
+        "category": "Sicaklik_Tazelik_Paketleme",
+        "sentiment": "negative",
+        "sub_issue": "bayat_lastik_urun",
+        "rationale_quote": "çok erken kızartılmış ve kurumuştu"
+      }
+    ],
+    "mentioned_products": ["Patates Kızartması", "Sos"],
+    "severity_flag": "medium"
+  },
+  {
+    "review_id": "REV-0206",
+    "aspects": [
+      {
+        "category": "Sicaklik_Tazelik_Paketleme",
+        "sentiment": "negative",
+        "sub_issue": "bayat_lastik_urun",
+        "rationale_quote": "Ekmek bayat"
+      },
+      {
+        "category": "Sicaklik_Tazelik_Paketleme",
+        "sentiment": "negative",
+        "sub_issue": "soguk_teslimat",
+        "rationale_quote": "patatesler de dahil soğuk geldi"
+      }
+    ],
+    "mentioned_products": ["Patates Kızartması"],
+    "severity_flag": "medium"
+  },
+  {
+    "review_id": "REV-0207",
+    "aspects": [
+      {
+        "category": "Sicaklik_Tazelik_Paketleme",
+        "sentiment": "negative",
+        "sub_issue": "soguk_teslimat",
+        "rationale_quote": "Soğuktu"
+      },
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "negative",
+        "sub_issue": "yanlis_urun_ve_boy",
+        "rationale_quote": "patatesin birini tırtıklı king boy istedim ama zerre umurlarında değil. İkisine de normal porsiyon koyup göndermişler."
+      }
+    ],
+    "mentioned_products": ["Patates Kızartması"],
+    "severity_flag": "medium"
+  },
+  {
+    "review_id": "REV-0208",
+    "aspects": [
+      {
+        "category": "Sicaklik_Tazelik_Paketleme",
+        "sentiment": "positive",
+        "sub_issue": "sicak_taze_teslimat",
+        "rationale_quote": "sufle sıcacık, dondurma da sipariş olduğundan gelebileceği en optimize koşulda geldi. nuggetlar da sıcacık ve tazeydi"
+      }
+    ],
+    "mentioned_products": ["Sufle", "Dondurma", "Nugget"],
+    "severity_flag": "low"
+  },
+  {
+    "review_id": "REV-0209",
+    "aspects": [
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "negative",
+        "sub_issue": "eksik_ekstra_malzeme",
+        "rationale_quote": "King Mix'lerin bisküvileri eksikti."
+      }
+    ],
+    "mentioned_products": ["King Mix"],
+    "severity_flag": "medium"
+  },
+  {
+    "review_id": "REV-0210",
+    "aspects": [
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "negative",
+        "sub_issue": "eksik_icecek_ve_promosyon",
+        "rationale_quote": "içecegim ve promosyon ürünüm eksik geldi."
+      }
+    ],
+    "mentioned_products": ["İçecek"],
+    "severity_flag": "medium"
+  },
+  {
+    "review_id": "REV-0211",
+    "aspects": [
+      {
+        "category": "Urun_Lezzet_Hijyen",
+        "sentiment": "negative",
+        "sub_issue": "pisme_malzeme_sorunu",
+        "rationale_quote": "Etin içinde hep kıkırdak vardı agzıma geldi sürekli"
+      }
+    ],
+    "mentioned_products": [],
+    "severity_flag": "high"
+  },
+  {
+    "review_id": "REV-0212",
+    "aspects": [
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "negative",
+        "sub_issue": "eksik_yan_urun_ve_sos",
+        "rationale_quote": "Siparişim eksik geldi soslar ve patatesler yok"
+      }
+    ],
+    "mentioned_products": ["Sos", "Patates Kızartması"],
+    "severity_flag": "medium"
+  },
+  {
+    "review_id": "REV-0213",
+    "aspects": [
+      {
+        "category": "Sicaklik_Tazelik_Paketleme",
+        "sentiment": "negative",
+        "sub_issue": "bayat_lastik_urun",
+        "rationale_quote": "Hamburger ekmeği çok sertti patatesler yapışmış"
+      },
+      {
+        "category": "Urun_Lezzet_Hijyen",
+        "sentiment": "negative",
+        "sub_issue": "pisme_malzeme_sorunu",
+        "rationale_quote": "tamamen yağ bırakmıştı , çöpe attık ."
+      }
+    ],
+    "mentioned_products": ["Hamburger", "Patates Kızartması"],
+    "severity_flag": "medium"
+  },
+  {
+    "review_id": "REV-0214",
+    "aspects": [
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "negative",
+        "sub_issue": "eksik_sos",
+        "rationale_quote": "Soslar eksikti"
+      }
+    ],
+    "mentioned_products": ["Sos"],
+    "severity_flag": "medium"
+  },
+  {
+    "review_id": "REV-0215",
+    "aspects": [
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "positive",
+        "sub_issue": "eksiksiz_teslimat",
+        "rationale_quote": "siparişimde hamburgerim, kola tamdı."
+      },
+      {
+        "category": "Fiyat_Porsiyon_Deger",
+        "sentiment": "negative",
+        "sub_issue": "porsiyon_kucuk",
+        "rationale_quote": "2 orta boy patates olarak gösterilen 10-15 adet parmak patates idi. bir menü oluşturulmuş, bunu bu fiyattan sunmuşsunuz"
+      },
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "negative",
+        "sub_issue": "eksik_sos",
+        "rationale_quote": "ya patates yok, soslar zaten hiçbir zaman seçimlerle gelmiyor."
+      }
+    ],
+    "mentioned_products": ["Hamburger", "Kola", "Patates Kızartması", "Sos"],
+    "severity_flag": "medium"
+  },
+  {
+    "review_id": "REV-0216",
+    "aspects": [
+      {
+        "category": "Urun_Lezzet_Hijyen",
+        "sentiment": "negative",
+        "sub_issue": "lezzet_olumsuz",
+        "rationale_quote": "Suyun içine kakao ve şekeri koyup göndermişler."
+      }
+    ],
+    "mentioned_products": [],
+    "severity_flag": "medium"
+  },
+  {
+    "review_id": "REV-0217",
+    "aspects": [
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "negative",
+        "sub_issue": "yanlis_urun_ikame",
+        "rationale_quote": "Sipariş istediğim gibi gelmedi yanlış geldi."
+      },
+      {
+        "category": "Sicaklik_Tazelik_Paketleme",
+        "sentiment": "negative",
+        "sub_issue": "soguk_teslimat",
+        "rationale_quote": "Çok soğuktu."
+      },
+      {
+        "category": "Teslimat_Hizi_Kurye",
+        "sentiment": "negative",
+        "sub_issue": "kurye_olumsuz",
+        "rationale_quote": "Kurye sipariş notunu okuma zahmeti gösterip gerekeni yapmadı."
+      }
+    ],
+    "mentioned_products": [],
+    "severity_flag": "medium"
+  },
+  {
+    "review_id": "REV-0218",
+    "aspects": [
+      {
+        "category": "Fiyat_Porsiyon_Deger",
+        "sentiment": "negative",
+        "sub_issue": "fiyat_deger_olumsuz",
+        "rationale_quote": "paramı size helal etmiyorum"
+      },
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "negative",
+        "sub_issue": "eksik_ve_yanlis_urun",
+        "rationale_quote": "eksik ve yanlış geldi"
+      }
+    ],
+    "mentioned_products": [],
+    "severity_flag": "high"
+  },
+  {
+    "review_id": "REV-0219",
+    "aspects": [
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "negative",
+        "sub_issue": "eksik_coklu_urun",
+        "rationale_quote": "Neden 1 tane kola yok, ve tavuklu nuggets yok, patates yok."
+      },
+      {
+        "category": "Fiyat_Porsiyon_Deger",
+        "sentiment": "negative",
+        "sub_issue": "fiyat_deger_olumsuz",
+        "rationale_quote": "930 tl ödüyoruz"
+      }
+    ],
+    "mentioned_products": ["Kola", "Nugget", "Patates Kızartması"],
+    "severity_flag": "high"
+  },
+  {
+    "review_id": "REV-0220",
+    "aspects": [
+      {
+        "category": "Sicaklik_Tazelik_Paketleme",
+        "sentiment": "positive",
+        "sub_issue": "sicak_taze_teslimat",
+        "rationale_quote": "Sıcak"
+      },
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "positive",
+        "sub_issue": "eksiksiz_teslimat",
+        "rationale_quote": "eksiksiz"
+      },
+      {
+        "category": "Teslimat_Hizi_Kurye",
+        "sentiment": "positive",
+        "sub_issue": "hizli_teslimat",
+        "rationale_quote": "hızlı geldi."
+      },
+      {
+        "category": "Urun_Lezzet_Hijyen",
+        "sentiment": "negative",
+        "sub_issue": "pisme_malzeme_sorunu",
+        "rationale_quote": "Tek sıkıntısı patatesler fazla yağ çekmişti."
+      }
+    ],
+    "mentioned_products": ["Patates Kızartması"],
+    "severity_flag": "low"
+  },
+  {
+    "review_id": "REV-0221",
+    "aspects": [
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "negative",
+        "sub_issue": "yanlis_urun_ikame",
+        "rationale_quote": "Milkshake söyledim dondurma gönderdiler."
+      }
+    ],
+    "mentioned_products": ["Milkshake", "Dondurma"],
+    "severity_flag": "medium"
+  },
+  {
+    "review_id": "REV-0222",
+    "aspects": [
+      {
+        "category": "Belirsiz",
+        "sentiment": "neutral",
+        "sub_issue": "genel_notr",
+        "rationale_quote": "Doyduk işte."
+      }
+    ],
+    "mentioned_products": [],
+    "severity_flag": "low"
+  },
+  {
+    "review_id": "REV-0223",
+    "aspects": [
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "negative",
+        "sub_issue": "yanlis_urun_ikame",
+        "rationale_quote": "Tırtıklı patates kova söyledim normal göndermişler"
+      }
+    ],
+    "mentioned_products": ["Patates Kızartması"],
+    "severity_flag": "medium"
+  },
+  {
+    "review_id": "REV-0224",
+    "aspects": [
+      {
+        "category": "Platform_Destek_Iade",
+        "sentiment": "negative",
+        "sub_issue": "iade_destek_sorunu",
+        "rationale_quote": "Asla ulaşamıyorum"
+      }
+    ],
+    "mentioned_products": [],
+    "severity_flag": "medium"
+  },
+  {
+    "review_id": "REV-0225",
+    "aspects": [
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "negative",
+        "sub_issue": "eksik_ucretli_termal_canta",
+        "rationale_quote": "2 tane termal torba parasını ödedim ancak teslim edilmedi"
+      }
+    ],
+    "mentioned_products": ["Termal Çanta"],
+    "severity_flag": "medium"
+  },
+  {
+    "review_id": "REV-0226",
+    "aspects": [
+      {
+        "category": "Teslimat_Hizi_Kurye",
+        "sentiment": "negative",
+        "sub_issue": "gec_teslimat",
+        "rationale_quote": "şipariş ı'm 55 dakikada geldi"
+      },
+      {
+        "category": "Urun_Lezzet_Hijyen",
+        "sentiment": "negative",
+        "sub_issue": "pisme_malzeme_sorunu",
+        "rationale_quote": "patatesler yanmış ve kuru"
+      },
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "negative",
+        "sub_issue": "eksik_malzeme",
+        "rationale_quote": "içine mayonez sıkıp sadece yollamışlar ne marul var ne turşu"
+      }
+    ],
+    "mentioned_products": ["Patates Kızartması", "Hamburger"],
+    "severity_flag": "medium"
+  },
+  {
+    "review_id": "REV-0227",
+    "aspects": [
+      {
+        "category": "Teslimat_Hizi_Kurye",
+        "sentiment": "negative",
+        "sub_issue": "gec_teslimat",
+        "rationale_quote": "1 saatden fazla sürdü"
+      }
+    ],
+    "mentioned_products": [],
+    "severity_flag": "medium"
+  },
+  {
+    "review_id": "REV-0228",
+    "aspects": [
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "negative",
+        "sub_issue": "eksik_ekstra_malzeme",
+        "rationale_quote": "Tavuk burgerleri peynirli istemiştim gelmedi"
+      }
+    ],
+    "mentioned_products": ["Tavuk Burger"],
+    "severity_flag": "medium"
+  },
+  {
+    "review_id": "REV-0229",
+    "aspects": [
+      {
+        "category": "Sicaklik_Tazelik_Paketleme",
+        "sentiment": "negative",
+        "sub_issue": "soguk_teslimat",
+        "rationale_quote": "Soğan halkası ve patatesler buz gibiydi"
+      }
+    ],
+    "mentioned_products": ["Soğan Halkası", "Patates Kızartması"],
+    "severity_flag": "medium"
+  },
+  {
+    "review_id": "REV-0230",
+    "aspects": [
+      {
+        "category": "Teslimat_Hizi_Kurye",
+        "sentiment": "negative",
+        "sub_issue": "gec_teslimat",
+        "rationale_quote": "1.5 saatte geldiği yetmez gibi"
+      },
+      {
+        "category": "Sicaklik_Tazelik_Paketleme",
+        "sentiment": "negative",
+        "sub_issue": "soguk_teslimat",
+        "rationale_quote": "buz gibi"
+      },
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "negative",
+        "sub_issue": "yanlis_urun_ikame",
+        "rationale_quote": "zero kola istenildi normal kola geldi. tırtıklı patates istenildi kayış gibi ve kutuyu bile doldurmayacak 20 adet normal geldi."
+      },
+      {
+        "category": "Sicaklik_Tazelik_Paketleme",
+        "sentiment": "negative",
+        "sub_issue": "bayat_lastik_urun",
+        "rationale_quote": "kayış gibi"
+      },
+      {
+        "category": "Fiyat_Porsiyon_Deger",
+        "sentiment": "negative",
+        "sub_issue": "porsiyon_kucuk",
+        "rationale_quote": "kutuyu bile doldurmayacak 20 adet"
+      }
+    ],
+    "mentioned_products": ["Kola", "Patates Kızartması"],
+    "severity_flag": "high"
+  },
+  {
+    "review_id": "REV-0231",
+    "aspects": [
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "negative",
+        "sub_issue": "yanlis_urun_ikame",
+        "rationale_quote": "Normal kola istedim light göndermişler"
+      }
+    ],
+    "mentioned_products": ["Kola"],
+    "severity_flag": "medium"
+  },
+  {
+    "review_id": "REV-0232",
+    "aspects": [
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "negative",
+        "sub_issue": "eksik_icecek",
+        "rationale_quote": "İçecek koyulmamıs"
+      },
+      {
+        "category": "Fiyat_Porsiyon_Deger",
+        "sentiment": "negative",
+        "sub_issue": "fiyat_deger_olumsuz",
+        "rationale_quote": "eksik siparis için fazladan para ödüyoruz"
+      },
+      {
+        "category": "Platform_Destek_Iade",
+        "sentiment": "negative",
+        "sub_issue": "iade_destek_sorunu",
+        "rationale_quote": "telefon numarasından ulaşamıyoruz kullanılmamaktadır diyo"
+      }
+    ],
+    "mentioned_products": ["İçecek"],
+    "severity_flag": "medium"
+  },
+  {
+    "review_id": "REV-0233",
+    "aspects": [
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "negative",
+        "sub_issue": "eksik_icecek",
+        "rationale_quote": "icecek koyulmamıs"
+      },
+      {
+        "category": "Platform_Destek_Iade",
+        "sentiment": "negative",
+        "sub_issue": "iade_destek_sorunu",
+        "rationale_quote": "kurye aranmıyor telefon numarası kullanılmaktadır diyor"
+      },
+      {
+        "category": "Fiyat_Porsiyon_Deger",
+        "sentiment": "negative",
+        "sub_issue": "fiyat_deger_olumsuz",
+        "rationale_quote": "almadığım biseye para ödüyorum"
+      }
+    ],
+    "mentioned_products": ["İçecek"],
+    "severity_flag": "medium"
+  },
+  {
+    "review_id": "REV-0234",
+    "aspects": [
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "negative",
+        "sub_issue": "eksik_yan_urun",
+        "rationale_quote": "soğan halkam eksikti"
+      },
+      {
+        "category": "Fiyat_Porsiyon_Deger",
+        "sentiment": "negative",
+        "sub_issue": "porsiyon_kucuk",
+        "rationale_quote": "patates aşırı az koymuşlardı"
+      },
+      {
+        "category": "Sicaklik_Tazelik_Paketleme",
+        "sentiment": "negative",
+        "sub_issue": "soguk_teslimat",
+        "rationale_quote": "her şey soğuktu zaten"
+      }
+    ],
+    "mentioned_products": ["Soğan Halkası", "Patates Kızartması"],
+    "severity_flag": "medium"
+  },
+  {
+    "review_id": "REV-0235",
+    "aspects": [
+      {
+        "category": "Teslimat_Hizi_Kurye",
+        "sentiment": "negative",
+        "sub_issue": "gec_teslimat",
+        "rationale_quote": "siparisim 1 saat gec geldi"
+      },
+      {
+        "category": "Sicaklik_Tazelik_Paketleme",
+        "sentiment": "negative",
+        "sub_issue": "bayat_lastik_urun",
+        "rationale_quote": "kuru bayatlardi"
+      }
+    ],
+    "mentioned_products": [],
+    "severity_flag": "medium"
+  },
+  {
+    "review_id": "REV-0236",
+    "aspects": [
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "negative",
+        "sub_issue": "eksik_ve_yanlis_urun",
+        "rationale_quote": "hep mi yanlış ve eksik gelir"
+      }
+    ],
+    "mentioned_products": [],
+    "severity_flag": "medium"
+  },
+  {
+    "review_id": "REV-0237",
+    "aspects": [
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "negative",
+        "sub_issue": "not_okunmamis",
+        "rationale_quote": "notlar hiç dikkate alınmıyor"
+      },
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "negative",
+        "sub_issue": "eksik_ve_yanlis_urun",
+        "rationale_quote": "hep eksik veya yanlış geliyor"
+      }
+    ],
+    "mentioned_products": [],
+    "severity_flag": "medium"
+  },
+  {
+    "review_id": "REV-0238",
+    "aspects": [
+      {
+        "category": "Sicaklik_Tazelik_Paketleme",
+        "sentiment": "negative",
+        "sub_issue": "dokulmus_daginik_paket",
+        "rationale_quote": "ürünleri poşete fırlatmışlar. Hamburgeri kendim yapacak olsam sizden sipariş vermem."
+      },
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "negative",
+        "sub_issue": "yanlis_urun_ikame",
+        "rationale_quote": "Düz patates istedim karışık geldi."
+      }
+    ],
+    "mentioned_products": ["Hamburger", "Patates Kızartması"],
+    "severity_flag": "medium"
+  },
+  {
+    "review_id": "REV-0239",
+    "aspects": [
+      {
+        "category": "Sicaklik_Tazelik_Paketleme",
+        "sentiment": "negative",
+        "sub_issue": "soguk_ve_sert_urun",
+        "rationale_quote": "soğuk ve sertti"
+      },
+      {
+        "category": "Sicaklik_Tazelik_Paketleme",
+        "sentiment": "negative",
+        "sub_issue": "dokulmus_daginik_paket",
+        "rationale_quote": "patatesler tamamen poşetin içine dökülmüştü"
+      },
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "negative",
+        "sub_issue": "yanlis_urun_ikame",
+        "rationale_quote": "normal patates kızartması istedim tırtıklı geldi"
+      }
+    ],
+    "mentioned_products": ["Patates Kızartması"],
+    "severity_flag": "high"
+  },
+  {
+    "review_id": "REV-0240",
+    "aspects": [
+      {
+        "category": "Teslimat_Hizi_Kurye",
+        "sentiment": "neutral",
+        "sub_issue": "hazirlama_gecikmesi",
+        "rationale_quote": "Siparişin hazırlanması 20 dakika gelmesi 10 dakika hızkı hazırlansa gayet memnun olucağım"
+      }
+    ],
+    "mentioned_products": [],
+    "severity_flag": "low"
+  },
+  {
+    "review_id": "REV-0241",
+    "aspects": [
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "negative",
+        "sub_issue": "eksik_sos",
+        "rationale_quote": "Rach sos aldım ama koymamışlar"
+      },
+      {
+        "category": "Sicaklik_Tazelik_Paketleme",
+        "sentiment": "negative",
+        "sub_issue": "dokulmus_daginik_paket",
+        "rationale_quote": "yiyecekleri koydukları poşet yırtılmış"
+      },
+      {
+        "category": "Belirsiz",
+        "sentiment": "positive",
+        "sub_issue": "genel_olumlu",
+        "rationale_quote": "onun haricinde güzeldi"
+      }
+    ],
+    "mentioned_products": ["Ranch Sos"],
+    "severity_flag": "medium"
+  },
+  {
+    "review_id": "REV-0242",
+    "aspects": [
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "negative",
+        "sub_issue": "eksik_ana_urun",
+        "rationale_quote": "3 hamburger söyledik iki tane geldi"
+      },
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "negative",
+        "sub_issue": "yanlis_urun_ikame",
+        "rationale_quote": "patatesler yanlış geldi"
+      },
+      {
+        "category": "Fiyat_Porsiyon_Deger",
+        "sentiment": "negative",
+        "sub_issue": "fiyat_deger_olumsuz",
+        "rationale_quote": "paranıza zamanınıza yazık"
+      }
+    ],
+    "mentioned_products": ["Hamburger", "Patates Kızartması"],
+    "severity_flag": "high"
+  },
+  {
+    "review_id": "REV-0243",
+    "aspects": [
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "negative",
+        "sub_issue": "eksik_ve_yanlis_urun",
+        "rationale_quote": "EKSİK VE YANLIŞ ÜRÜN GONDERDİ"
+      },
+      {
+        "category": "Teslimat_Hizi_Kurye",
+        "sentiment": "positive",
+        "sub_issue": "kurye_olumlu",
+        "rationale_quote": "KURYE ARKADAŞ COK GÜLER YUZLU VE HOŞGÖRÜLÜ BİRİSİYDİ"
+      }
+    ],
+    "mentioned_products": [],
+    "severity_flag": "medium"
+  },
+  {
+    "review_id": "REV-0244",
+    "aspects": [
+      {
+        "category": "Sicaklik_Tazelik_Paketleme",
+        "sentiment": "negative",
+        "sub_issue": "soguk_teslimat",
+        "rationale_quote": "soğuk patates"
+      },
+      {
+        "category": "Urun_Lezzet_Hijyen",
+        "sentiment": "negative",
+        "sub_issue": "pisme_malzeme_sorunu",
+        "rationale_quote": "tadı kötü kızarmamış bile"
+      }
+    ],
+    "mentioned_products": ["Patates Kızartması"],
+    "severity_flag": "medium"
+  },
+  {
+    "review_id": "REV-0245",
+    "aspects": [
+      {
+        "category": "Siparis_Dogrulugu_Eksik",
+        "sentiment": "negative",
+        "sub_issue": "eksik_ve_yanlis_urun",
+        "rationale_quote": "soslar yanliş menü içeriği eksik"
+      }
+    ],
+    "mentioned_products": ["Sos"],
+    "severity_flag": "medium"
+  },
+  {
+    "review_id": "REV-0246",
+    "aspects": [
+      {
+        "category": "Sicaklik_Tazelik_Paketleme",
+        "sentiment": "negative",
+        "sub_issue": "soguk_teslimat",
+        "rationale_quote": "buz gibiydi"
+      }
+    ],
+    "mentioned_products": [],
+    "severity_flag": "medium"
+  }
+]

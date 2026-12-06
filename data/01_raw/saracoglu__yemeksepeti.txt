@@ -1,0 +1,557 @@
+[
+  {
+    "rating": 1,
+    "date": "Dün",
+    "text": "3 lü burger menü söyledim bir tane geldi"
+  },
+  {
+    "rating": 1,
+    "date": "2 Gün Önce",
+    "text": "Sipariş eksik geldi. Whopper göndermemişler"
+  },
+  {
+    "rating": 1,
+    "date": "2 Gün Önce",
+    "text": "Ürün eksik geldi extra patates kızartması söylemiştik"
+  },
+  {
+    "rating": 1,
+    "date": "2 Gün Önce",
+    "text": "Buz gıbı berbat ötesi"
+  },
+  {
+    "rating": 2,
+    "date": "3 Gün Önce",
+    "text": "Art arda iki seferdir sipariş eksik geliyor, sonra da bi dunya ugraşıyorum"
+  },
+  {
+    "rating": 1,
+    "date": "3 Gün Önce",
+    "text": "2 saat bekledim ve öncelikli teslimat özelliğini almıştım"
+  },
+  {
+    "rating": 1,
+    "date": "3 Gün Önce",
+    "text": "içecekler teslim edilmedi, whooper jrlarda domates eksikti ve tüm sipariş buz gibiydi"
+  },
+  {
+    "rating": 1,
+    "date": "3 Gün Önce",
+    "text": "Patatesi king istiyoz niye küçük getiriyonuz baba siz"
+  },
+  {
+    "rating": 5,
+    "date": "3 Gün Önce",
+    "text": "Güzeldi"
+  },
+  {
+    "rating": 1,
+    "date": "3 Gün Önce",
+    "text": "soslar gelmedi çok büyük eksik"
+  },
+  {
+    "rating": 4,
+    "date": "4 Gün Önce",
+    "text": "soğuk gelince pek tadı kalmıyor, çubuk patates yerine tırtıklı gönderilmesi beni çok düşündürdü :/"
+  },
+  {
+    "rating": 1,
+    "date": "5 Gün Önce",
+    "text": "3 lü tavuk burger sipariş ettim 2 tane geldi"
+  },
+  {
+    "rating": 1,
+    "date": "5 Gün Önce",
+    "text": "O kadar geç geldi ki buz gibiydi yemek. sürekli teslimat saatini ileri attılar 1 saatten fazla geç geldi."
+  },
+  {
+    "rating": 2,
+    "date": "6 Gün Önce",
+    "text": "Burgerler tahmin ettiğimden daha küçüktü ve patatesler çiğ gibiydi. Eğer indiriminiz yoksa verilen paraya değmez. İndiriminiz varsa da bunda kullanmayın kullanacaksınız da çizburger falan ekleyin."
+  },
+  {
+    "rating": 1,
+    "date": "6 Gün Önce",
+    "text": "2 kere üst üste başkasının siparişini getirecek kadar alakasız özensiz çalışanlardan oluşan bir yer tamamen şans yemeğinizi alıp almamanız"
+  },
+  {
+    "rating": 4,
+    "date": "6 Gün Önce",
+    "text": "kahve için teşekkür ederim sadece biraz soğuktu"
+  },
+  {
+    "rating": 5,
+    "date": "1 Ay Önce",
+    "text": "Son zamanlarda yediğim en iyi burger king ti, hızlı, sıcak ve eksiksiz geldi, teşekkürler"
+  },
+  {
+    "rating": 2,
+    "date": "1 Ay Önce",
+    "text": "Hem soğuktu, hem içinde peyniri yok kuru kuru marul ile buz gibi köfteyi koymus göndermişler. Ne ketçap mayonez var içinde eskiden bir lezzeti vardı kim hazırlıyorsa lütfen işini ciddiye alsın."
+  },
+  {
+    "rating": 1,
+    "date": "1 Ay Önce",
+    "text": "siparişim 2 saatte benim zorlamamla geldi. her şey buz gibiydi"
+  },
+  {
+    "rating": 1,
+    "date": "1 Ay Önce",
+    "text": "kurye aradım demiş bir kere bile aramadı yurdun güvenliğine bırakıp gitmiş buz gibi olmuş"
+  },
+  {
+    "rating": 3,
+    "date": "1 Ay Önce",
+    "text": "farklı papates geldi"
+  },
+  {
+    "rating": 1,
+    "date": "1 Ay Önce",
+    "text": "Büyük patates 60 tl farkla mega kutu yaptım 1 avuç patates koymuşlar"
+  },
+  {
+    "rating": 1,
+    "date": "2 Ay Önce",
+    "text": "Ücretli, ücretsiz hiçbir sos gelmedi! Kaldırın, boşuna sormayın madem ;). Dondurmalu Çikolatalı suflede çikolatalı sufle yoktu!"
+  },
+  {
+    "rating": 1,
+    "date": "2 Ay Önce",
+    "text": "Girdiğim adrese siparişim teslim edilmedi ama müşteri hizmetlerine teslim edildi bilgisi vermişler ve iptal de edemiyorum madur oldum numaralarına da ulaşamıyorum"
+  },
+  {
+    "rating": 1,
+    "date": "2 Ay Önce",
+    "text": "Rezalet bi restoran dondurmalı menü söyledim dondurma yok kova patates söyledim küçük patates rezalet"
+  },
+  {
+    "rating": 1,
+    "date": "2 Ay Önce",
+    "text": "2 saatte geldi buz gibiydi ve soslarım eksikti haram olsun"
+  },
+  {
+    "rating": 1,
+    "date": "2 Ay Önce",
+    "text": "avucum hamburgerden büyüktü söyleyeceklerim bukadar"
+  },
+  {
+    "rating": 1,
+    "date": "2 Ay Önce",
+    "text": "Biz burada nerdeyse 1 saattir yemek bekliyoruz. kurye hala yolda görünüyor ama bir bakıyoruz ki dış bina kapısına kurye bırakmış ve gitmiş. hiçbir şekilde bizimle iletişime geçilmeside olmadan"
+  },
+  {
+    "rating": 1,
+    "date": "2 Ay Önce",
+    "text": "eksik ürün geç dönüş"
+  },
+  {
+    "rating": 1,
+    "date": "2 Ay Önce",
+    "text": "Kıng boy patates söyleyip standart boy patates geldi hiç bir şekilde restorana ulaşamadım sipariş vermeyin"
+  },
+  {
+    "rating": 1,
+    "date": "2 Ay Önce",
+    "text": "Kova patates sipariş ettim içi yarıdan daha az olarak geldi menü içerisine tuz da koyulmamişti"
+  },
+  {
+    "rating": 1,
+    "date": "2 Ay Önce",
+    "text": "Kurye siparişimi işyerimin önündeki kalabalık ana cadde üstüne atıp gitmiş. Bana bizzat teslim yapılmadı. Kuryeden ve restorandan zararımın giderilmesini istiyorum."
+  },
+  {
+    "rating": 1,
+    "date": "2 Ay Önce",
+    "text": "Sipariş ettiğim ürünün yarisi magzada yarışı kuryede soğudugu içinmi, beklediğim için mi bu yanlışlık için bir telafi yapmamaları umursamamalari . -1"
+  },
+  {
+    "rating": 1,
+    "date": "2 Ay Önce",
+    "text": "Sakın sipariş vermeyin siparişim 1 saat sonra ve yanlış geldi siparişi iptal ettirmek istedim karşımda muhatap bulamıyorsunuz 1400 liralık sipariş verdim saçma sapan sipariş geldi paranızı boşa gider"
+  },
+  {
+    "rating": 5,
+    "date": "2 Ay Önce",
+    "text": "Burgerler sıcak ve çabuk geldi"
+  },
+  {
+    "rating": 5,
+    "date": "2 Ay Önce",
+    "text": "hızlı ve sıcak geldi"
+  },
+  {
+    "rating": 1,
+    "date": "2 Ay Önce",
+    "text": "patates buz gibi geldi hiçbir sos yoktu patates buz gelmekten ziyade çok erken kızartılmış ve kurumuştu"
+  },
+  {
+    "rating": 1,
+    "date": "3 Ay Önce",
+    "text": "sufle eksik gelmiş"
+  },
+  {
+    "rating": 3,
+    "date": "3 Ay Önce",
+    "text": "Yaz ayında olmamıza rağmen kolalar sıcaktı ürünler sıcak gelmedi"
+  },
+  {
+    "rating": 1,
+    "date": "3 Ay Önce",
+    "text": "Ürün soğuk bir sekilde geldi, köftenin uzerinde donuk yaglar vardi. Patates cok azdi."
+  },
+  {
+    "rating": 1,
+    "date": "3 Ay Önce",
+    "text": "Çok soğuk geldi"
+  },
+  {
+    "rating": 1,
+    "date": "3 Ay Önce",
+    "text": "Çok kötüydü, siparişim eksik geldi. Sosları getirmediler. Neredeyse bir buçuk saat sürdü getirmeleri çok acıktığım için iade edemedim. Tek kelimeyle rezaletti."
+  },
+  {
+    "rating": 1,
+    "date": "3 Ay Önce",
+    "text": "Eksildi gelen ürünüm ve soğuktu"
+  },
+  {
+    "rating": 5,
+    "date": "3 Ay Önce",
+    "text": "ÜRÜN NOTUNDAKİ DESTEĞİ İÇİN RENGİN'E TEŞEKKÜRLER :)"
+  },
+  {
+    "rating": 1,
+    "date": "4 Ay Önce",
+    "text": "siparişte sadece tavuk big king tazeydi. normal big king lastik gibi olmuş, patatesler yağdan cıvımış ve soğan halkaları taş gibi olmuş."
+  },
+  {
+    "rating": 1,
+    "date": "4 Ay Önce",
+    "text": "Buz gibiydi ve geç geldi. Canlı yardıma ulaşılamıyor ve restoran tel no’su yok."
+  },
+  {
+    "rating": 1,
+    "date": "4 Ay Önce",
+    "text": "Aldığım menü sipariş edilmedi haritalarda bulunduğum binayı ısrarla 14 olarak ekledi bende not bölümüne detaylı adresi yazdım. Ne müşteri hizmetleri ne bir muhatap bulamadım. Tavsiye etmiyorum."
+  },
+  {
+    "rating": 5,
+    "date": "4 Ay Önce",
+    "text": "notum okunmuş hızlı ve güzeldi teşekkürler"
+  },
+  {
+    "rating": 3,
+    "date": "4 Ay Önce",
+    "text": "Churros kuru ve sosu siparişimin her yerine dökülmüştü onun dışındakiler iyiydi"
+  },
+  {
+    "rating": 1,
+    "date": "4 Ay Önce",
+    "text": "Bir hamburger eksik göndermişler."
+  },
+  {
+    "rating": 5,
+    "date": "4 Ay Önce",
+    "text": "Eksiksiz sıcak geldi"
+  },
+  {
+    "rating": 2,
+    "date": "4 Ay Önce",
+    "text": "Parasını ödediğimiz soslarımızın hiçbiri gönderilmedi, kova patates ekstra ödeme yaptığımız halde yarım olarak geldi ve patatesler haşlanmış olarak aşırı soğum geldi.Teslimat sisteme geç girildi"
+  },
+  {
+    "rating": 1,
+    "date": "4 Ay Önce",
+    "text": "not kısmına lütfen eksiksiz gelsin dememe rağmen her seferinde bir eksik oluyor bu seferde ketçap ve extra ücret ödediğim ballı hardal yoktu ."
+  },
+  {
+    "rating": 5,
+    "date": "4 Ay Önce",
+    "text": "Patatesler çıtır değil"
+  },
+  {
+    "rating": 1,
+    "date": "4 Ay Önce",
+    "text": "Brioche tavuk söylemiştim spicy gurme tavuk menü geldi 360liradan 216sını iade alabildim geri kalan para haram olsun. Kurye hemen getirdi onda sıkıntı yok. sipariş yanlış geldi burger de çok kötüydü"
+  },
+  {
+    "rating": 2,
+    "date": "4 Ay Önce",
+    "text": "Buz gibi ve kayış gibi patatesler istediğim soslar bile doğru gelmemişti hız ve teslimat çok yavaş"
+  },
+  {
+    "rating": 1,
+    "date": "4 Ay Önce",
+    "text": "Hamburger ekmeği bayat ve sertti"
+  },
+  {
+    "rating": 1,
+    "date": "4 Ay Önce",
+    "text": "Hamburgerin içi hâlâ çiğdi."
+  },
+  {
+    "rating": 1,
+    "date": "4 Ay Önce",
+    "text": "Sürekli siparişim eksik geliyor bu sefer hamburger gelmedi"
+  },
+  {
+    "rating": 1,
+    "date": "4 Ay Önce",
+    "text": "Eksik ürün geldi ve kova patatesin yarısı boştu"
+  },
+  {
+    "rating": 1,
+    "date": "4 Ay Önce",
+    "text": "buz gibi geldi köftesi kokuyo ekmeği bayat keççap sıcakta bozulmuş patatesler dünden kalma kayış gibi rezalet bir menüydü iki gün miğdem bulandı"
+  },
+  {
+    "rating": 1,
+    "date": "4 Ay Önce",
+    "text": "9 adet çıtır peynir sipariş verdim ama getirmediler ve boştan yere 150 tl aldılar"
+  },
+  {
+    "rating": 5,
+    "date": "5 Ay Önce",
+    "text": "Çok hızlı ve eksiksiz bir teslimattı. Çok teşekkür ederiz :)"
+  },
+  {
+    "rating": 1,
+    "date": "5 Ay Önce",
+    "text": "Bune kardes kemik gibi taş gibi çıkıyor yan ürünler ekmek desen küflenmeye yüz durmuş elimde kanıtlar var isteyene atarım videolu"
+  },
+  {
+    "rating": 2,
+    "date": "5 Ay Önce",
+    "text": "soslar gelmedi"
+  },
+  {
+    "rating": 1,
+    "date": "5 Ay Önce",
+    "text": "Bayat ve Kurye kötü siparişim 1.30 saatte geldi"
+  },
+  {
+    "rating": 1,
+    "date": "5 Ay Önce",
+    "text": "Siparişim eksik geldi"
+  },
+  {
+    "rating": 1,
+    "date": "5 Ay Önce",
+    "text": "Berbat bir performans 2 saatte yemeğimiz geldi kimseye tavsiye etmiyorum"
+  },
+  {
+    "rating": 1,
+    "date": "5 Ay Önce",
+    "text": "benim istediğimden farklı ve daha ucuz bir ürün geldi. Texas smokehouse gönderilmişti oysa siparişim bir king XXL"
+  },
+  {
+    "rating": 1,
+    "date": "5 Ay Önce",
+    "text": "soğuk ve eksik"
+  },
+  {
+    "rating": 5,
+    "date": "5 Ay Önce",
+    "text": "Gayet güzel ve beklenenden de hızlı geliyor"
+  },
+  {
+    "rating": 2,
+    "date": "6 Ay Önce",
+    "text": "siparişim eksik geldi"
+  },
+  {
+    "rating": 1,
+    "date": "6 Ay Önce",
+    "text": "Berbat buz gibi ürünü göndermişler tırtıklı patates istemedim tırtıklı yollamışlar hiç kimse yardımcı bile olmuyor müşteri memnuniyeti sıfır bir daha asla sipariş vermeyeceğim ."
+  },
+  {
+    "rating": 5,
+    "date": "6 Ay Önce",
+    "text": "Sayın Müdürüm ekmek ve soğan jestiniz beni 1 saat güldürdü:) gündüz vermiş olduğum ev yemeği siparişinin notuydu … ellerinize sağlık süperdi 😁😁😁"
+  },
+  {
+    "rating": 1,
+    "date": "6 Ay Önce",
+    "text": "Çok soğuk ve aşırı geç geldi"
+  },
+  {
+    "rating": 5,
+    "date": "6 Ay Önce",
+    "text": "bu şube biri mi"
+  },
+  {
+    "rating": 1,
+    "date": "7 Ay Önce",
+    "text": "soslar gelmedi, soslar gelmedi, soslar yine gelmedi"
+  },
+  {
+    "rating": 2,
+    "date": "7 Ay Önce",
+    "text": "Her zaman ki gibi buz gibi geldi"
+  },
+  {
+    "rating": 1,
+    "date": "7 Ay Önce",
+    "text": "hep soguk geliyor"
+  },
+  {
+    "rating": 1,
+    "date": "7 Ay Önce",
+    "text": "Yemek buz gibi geldi ve patates kızarması bayattı soğuktu"
+  },
+  {
+    "rating": 1,
+    "date": "7 Ay Önce",
+    "text": "mayoneze alerjim var ondan dolayı özelliklede büyük harflerle yazdım koymayın diye ama resmen bilerek yapılmış gibi mayonezi basmışlar notu boşa mı yapiyoruz"
+  },
+  {
+    "rating": 1,
+    "date": "7 Ay Önce",
+    "text": "gelen yemek soğuktu ve ozensizdi"
+  },
+  {
+    "rating": 1,
+    "date": "7 Ay Önce",
+    "text": "2 saat yemek bekledik (sipariş ettiğimiz yer yakın olmasına rağmen) , yemek geldi buz gibi, kapıda kartla ödeme seçtik onda da sıkıntı çıktı."
+  },
+  {
+    "rating": 1,
+    "date": "7 Ay Önce",
+    "text": "Sipariş yanlış geldi ve teslim edildiye düşmediği için iade alamadım"
+  },
+  {
+    "rating": 3,
+    "date": "7 Ay Önce",
+    "text": "Steakhouse güzeldi ama Cheeseburger için domates ve soğan istemiştim yoktu ama asıl ekmeği bayattı, sipariş yola çıktı bildiriminden çok sonra ve soğuk geldi maalesef"
+  },
+  {
+    "rating": 3,
+    "date": "7 Ay Önce",
+    "text": "Çok yavaş geliyo"
+  },
+  {
+    "rating": 1,
+    "date": "7 Ay Önce",
+    "text": "hamburgerin içine malzemeleri fısıldamışlar, malzemeyi biz hayal ediyoruz sanırım."
+  },
+  {
+    "rating": 1,
+    "date": "7 Ay Önce",
+    "text": "Bu şubenin acilen mühü elenmesi lazım hamburgerler ıslanmış kola patlamış mega Patatesin yarısı boş patatesler yemyeşil kola patlayınca hamburger ekmekleri paramparça olmuş resmen paramla rezil oldu"
+  },
+  {
+    "rating": 1,
+    "date": "7 Ay Önce",
+    "text": "Artıdan para vererek milkshake siparis ettim ama getirmediler ve yemek soguktu"
+  },
+  {
+    "rating": 3,
+    "date": "7 Ay Önce",
+    "text": "Lezzet olarak iyi değildi"
+  },
+  {
+    "rating": 5,
+    "date": "7 Ay Önce",
+    "text": "Hızlı ve sıcacık geldi"
+  },
+  {
+    "rating": 1,
+    "date": "8 Ay Önce",
+    "text": "Ulaşılması soğuk ürünler buz gibi eksik çok umursamaz davranıyorlar"
+  },
+  {
+    "rating": 1,
+    "date": "8 Ay Önce",
+    "text": "Servis istiyorum hiçbir şey gönderilmiyor. Tatlı gönderiyorsunuz kaşık yok. Notları dikkate alırsanız seviniriz."
+  },
+  {
+    "rating": 3,
+    "date": "8 Ay Önce",
+    "text": "çok geç geldi soğumuştu"
+  },
+  {
+    "rating": 3,
+    "date": "8 Ay Önce",
+    "text": "1 saate yemek geldi"
+  },
+  {
+    "rating": 1,
+    "date": "8 Ay Önce",
+    "text": "Çok kötüydü patatesler ."
+  },
+  {
+    "rating": 1,
+    "date": "8 Ay Önce",
+    "text": "tırtıklı patates istemiştik yanlış gelmiş istediğimiz soslar alakasızdı birde hamburger lezzeti çok kötüydü"
+  },
+  {
+    "rating": 3,
+    "date": "8 Ay Önce",
+    "text": "dökülmüş patatesler sıcak değildi"
+  },
+  {
+    "rating": 1,
+    "date": "9 Ay Önce",
+    "text": "bayat ürün"
+  },
+  {
+    "rating": 1,
+    "date": "9 Ay Önce",
+    "text": "Rezalet, tavuklu barbekü broche istedim. Özellikle mayonezsiz diye not ekledim. İnadına normalden daha fazla eklenmiş gibi, içinde barbekü sos yok. Tavuk tenders istedim tadı yenilmeyecek kadar kötü"
+  },
+  {
+    "rating": 3,
+    "date": "9 Ay Önce",
+    "text": "Hep dökülmüş birbirine gitmiş bir şekilde geldi"
+  },
+  {
+    "rating": 1,
+    "date": "9 Ay Önce",
+    "text": "siparisi birakip beni aramadilar ve hala yolda gozukuyordu 2 saat boyunca asagida bekledi"
+  },
+  {
+    "rating": 1,
+    "date": "9 Ay Önce",
+    "text": "Çok geç geliyor hızlı değil"
+  },
+  {
+    "rating": 3,
+    "date": "9 Ay Önce",
+    "text": "ketçap yine unutulmuştu"
+  },
+  {
+    "rating": 4,
+    "date": "9 Ay Önce",
+    "text": "ketçaplar unutulmuştu"
+  },
+  {
+    "rating": 5,
+    "date": "9 Ay Önce",
+    "text": "Çok güzeldi"
+  },
+  {
+    "rating": 1,
+    "date": "9 Ay Önce",
+    "text": "2 saatte geldi paketler açıktı kurye geldiğinde aramadı bile güvenlik geldiğini söyledi sanırım restoran kuryesinin sosyal anksiyetesi var insanlarla konuşmaktan korkuyo"
+  },
+  {
+    "rating": 1,
+    "date": "9 Ay Önce",
+    "text": "Restoran güzel fakat teslimat çok geç 1 saat sonra geliyor"
+  },
+  {
+    "rating": 1,
+    "date": "9 Ay Önce",
+    "text": "Yemek buz gibi geldi ücretli ve ücretsiz sipariş verdiğim hiç bir sos gelmedi berbat ötesi patateslerde ayrıca beklemiş bozulmuştu rezaletttttttt"
+  },
+  {
+    "rating": 1,
+    "date": "9 Ay Önce",
+    "text": "İki seferdir siparişlerim inatla minimum 1 saatte geliyor ve kurye gelip 20 dakika önce sipariş bize düştü diyor. Artık sizden yemek almayacağım."
+  },
+  {
+    "rating": 1,
+    "date": "9 Ay Önce",
+    "text": "Burger Kingi tercih etmemin tek sebebi sosları ve ekstra soslarla birlikte kova boy patates sipariş verdim fakat sosları koymamışlar patates çöpe gitti kimseye de ulaşamıyorsun muhatap yok uzak durun"
+  }
+]

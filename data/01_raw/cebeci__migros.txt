@@ -1,0 +1,251 @@
+Restoran Puanı
+
+
+3,4
+Teslimat:  3,7
+
+Servis:  3,2
+
+Lezzet:  3,4
+Yorumlar
+
+...u....
+Yanlış ürün
+27-10-2026
+Servis:  1,0 Lezzet:  1,0 Teslimat:  1,0
+...k....
+yoktu
+07-10-2026
+Servis:  1,0 Lezzet:  1,0 Teslimat:  1,0
+...k....
+Nasıl kibar güler yüzlü bir kurye çok memnun kaldım. ilk defa herşey tamdı teşekkür ederim
+21-09-2026
+Servis:  5,0 Lezzet:  5,0 Teslimat:  5,0
+...p....
+Ürün yok
+08-09-2026
+Servis:  1,0 Lezzet:  1,0 Teslimat:  1,0
+...t....
+getirmediler
+31-08-2026
+Servis:  1,0 Lezzet:  1,0 Teslimat:  1,0
+...t....
+Mükemmel di ellerinize kollarınıza saglik
+20-08-2026
+Servis:  5,0 Lezzet:  5,0 Teslimat:  5,0
+...d....
+Siparişim yok?
+24-07-2026
+Servis:  1,0 Lezzet:  1,0 Teslimat:  1,0
+...z....
+Çocuk menüsünde oyuncak gelmedi
+06-07-2026
+Servis:  1,0 Lezzet:  3,0 Teslimat:  4,0
+...n....
+Abartısız gördüğüm en hızlı kurye
+14-06-2026
+Servis:  4,0 Lezzet:  4,0 Teslimat:  5,0
+...ş....
+Standar burgerking tavuk menüsü
+02-06-2026
+Servis:  3,0 Lezzet:  3,0 Teslimat:  5,0
+...l....
+Algida menüsü söyledim güya nugger göndermeyi unutmuşlar
+19-05-2026
+Servis:  1,0 Lezzet:  3,0 Teslimat:  4,0
+...f....
+Hamburger olsun patates olsun sıcak, taze ve çıtırdı. Biraz soğan halkası dandikti ama okadar önemli değil.
+02-05-2026
+Servis:  5,0 Lezzet:  5,0 Teslimat:  5,0
+...ş....
+Nolur söylemeyin burdan
+29-04-2026
+Servis:  1,0 Lezzet:  1,0 Teslimat:  3,0
+...t....
+soğan halkam yok?????!!!!!!!!
+25-04-2026
+Servis:  1,0 Lezzet:  4,0 Teslimat:  5,0
+...s....
+Siparişim guzeldi ancak kurye adreste yurt yazmamışsın diye fırça atıyor halbuki yazıyordu kendisi görememiş..
+20-04-2026
+Servis:  5,0 Lezzet:  5,0 Teslimat:  1,0
+...u....
+soslar hatali
+15-04-2026
+Servis:  1,0 Lezzet:  1,0 Teslimat:  2,0
+...h....
+İyi
+12-04-2026
+Servis:  5,0 Lezzet:  5,0 Teslimat:  5,0
+...y....
+Son zamanlarda yediğim en canlı menüydü.
+04-04-2026
+Servis:  5,0 Lezzet:  5,0 Teslimat:  5,0
+...y....
+Kuryenin iletişimi çok güzeldi, teşekkür ederim
+01-04-2026
+Servis:  5,0 Lezzet:  5,0 Teslimat:  5,0
+...u....
+köfte soğuktu tavuk burger çok iyiydi
+22-03-2026
+Servis:  4,0 Lezzet:  4,0 Teslimat:  3,0
+...g....
+Hızlı geldi ama Dondurmamı ve patates kızartmamı yanlış getirdiler...
+28-02-2026
+Servis:  2,0 Lezzet:  3,0 Teslimat:  5,0
+...m....
+çok hızlı geldi ve sıcaktı teşekkürler
+27-02-2026
+Servis:  5,0 Lezzet:  5,0 Teslimat:  5,0
+...s....
+King boy patates aslında orta boy.
+04-02-2026
+Servis:  3,0 Lezzet:  4,0 Teslimat:  5,0
+...i....
+Ketçap mayonez koymamak da yeni moda oldu sanırım siparişi de hastaneye getirdiniz yani diyebilirsiniz yanında zaten sos yoktur diye
+29-01-2026
+Servis:  1,0 Lezzet:  4,0 Teslimat:  4,0
+...i....
+Buz gibiydi
+22-01-2026
+Servis:  1,0 Lezzet:  1,0 Teslimat:  3,0
+...o....
+Siparişim geldi ama oyuncaklı menü seçtiğim halde oyuncak gelmedi
+10-01-2026
+Servis:  1,0 Lezzet:  3,0 Teslimat:  5,0
+...j....
+Ben ne zaman söylesem hızlı geliyor ve eksiksiz. Ama bildiğiniz gibi işte klasik burger king yani.
+08-12-2025
+Servis:  5,0 Lezzet:  5,0 Teslimat:  5,0
+...k....
+Oyuncak konulmamış sırf bu sebepten yiyor cocuklarımız dikkat ederseniz!!
+19-11-2025
+Servis:  1,0 Lezzet:  4,0 Teslimat:  5,0
+...o....
+Mayonezsis diye not düştüm mayonezli geldi
+07-11-2025
+Servis:  1,0 Lezzet:  1,0 Teslimat:  3,0
+...o....
+Soğuktu yemek cila sıcaktı
+03-11-2025
+Servis:  3,0 Lezzet:  1,0 Teslimat:  3,0
+...b....
+Hızlı ve doğru sipariş
+20-10-2025
+Servis:  5,0 Lezzet:  5,0 Teslimat:  5,0
+...k....
+Daha kötü de olabilirdi buna da şükür
+19-10-2025
+Servis:  1,0 Lezzet:  1,0 Teslimat:  5,0
+...h....
+Pide harciyla lahmacun harcı aynı olmasa guzel.onun dışında hızlı ve lezzetli
+18-10-2025
+Servis:  4,0 Lezzet:  4,0 Teslimat:  5,0
+...m....
+Ekstra istenilen malzemeleri yoktu.
+10-10-2025
+Servis:  4,0 Lezzet:  2,0 Teslimat:  5,0
+...g....
+Kola 1 adet geldi.
+06-10-2025
+Servis:  1,0 Lezzet:  1,0 Teslimat:  3,0
+...c....
+İlkdefa hızlı geldi patatesler ezilmiş acı sos ise yok
+05-10-2025
+Servis:  1,0 Lezzet:  3,0 Teslimat:  4,0
+...u....
+İade talep ediyorum
+12-09-2025
+Servis:  1,0 Lezzet:  1,0 Teslimat:  1,0
+...l....
+Cola sıcak geldi
+08-09-2025
+Servis:  3,0 Lezzet:  5,0 Teslimat:  5,0
+...m....
+Cebeciden abidinpaşaya 1 saat 25 dkda geldi!
+06-09-2025
+Servis:  1,0 Lezzet:  1,0 Teslimat:  1,0
+...ş....
+Teslimat süresini karşılamadığı gibi patatesler dünden kalmış kadar kötüydü. Kuryeci arkadaşa siparişleri birleştirip olsı bir gecikmeyi daha fazla hissettirmediği için ayrıca teşekkür ederim.
+01-09-2025
+Servis:  3,0 Lezzet:  1,0 Teslimat:  1,0
+...l....
+İki kez belirttiğim halde notlara dikkat edilmemişti. Biraz daha özenli olunsa daha iyi olur, pipet bile yoktu pakette. Soğuk gelmedi en azından.
+01-09-2025
+Servis:  1,0 Lezzet:  5,0 Teslimat:  5,0
+...ü....
+Güzeldi fakat Kids menüdeki oyuncak gelmemiş oğlum oyuncağı için istemişti
+20-08-2025
+Servis:  2,0 Lezzet:  5,0 Teslimat:  5,0
+...ü....
+Çok güzel sıcak geldi hediyesine de oğlum bayıldı
+20-08-2025
+Servis:  5,0 Lezzet:  5,0 Teslimat:  5,0
+...e....
+istediğim sos gelmedi.
+12-08-2025
+Servis:  1,0 Lezzet:  4,0 Teslimat:  5,0
+...ç....
+Hep aynı oyuncaklar geliyo aynı siparişte iki farklı oyuncak olması gerek
+01-08-2025
+Servis:  4,0 Lezzet:  4,0 Teslimat:  4,0
+...g....
+Patatesin buzu az olmuş biraz ılık gibiydi bir dahakine lütfen buzu unutmayın :D
+10-06-2025
+Servis:  1,0 Lezzet:  1,0 Teslimat:  5,0
+...ö....
+Kola soğuk geldi. Teşekkürler.
+28-05-2025
+Servis:  5,0 Lezzet:  5,0 Teslimat:  5,0
+...o....
+Kolayla hamburgerleri farklı paketlerseniz puanınız artabilir, çünkü hamburger soğuk gelmemiş olur
+14-05-2025
+Servis:  3,0 Lezzet:  4,0 Teslimat:  4,0
+...l....
+Ürün tamamıyla yanlış gönderildi iademin yapılmasını istiyorum
+12-05-2025
+Servis:  1,0 Lezzet:  1,0 Teslimat:  1,0
+...i....
+Notlarima dikkat edilmiş teşekkür ederim. Uzun zamandır siparişimde tırtıklı patates istiyordum ilk kez doğru geldi.
+07-05-2025
+Servis:  5,0 Lezzet:  5,0 Teslimat:  5,0
+...ş....
+Çok lezzetliydi sevdim teşekkürler
+04-05-2025
+Servis:  5,0 Lezzet:  5,0 Teslimat:  4,0
+...m....
+Eksik ürün geldi
+17-04-2025
+Servis:  3,0 Lezzet:  3,0 Teslimat:  3,0
+...ü....
+İlk defa buranın hamburgerini çok beğendim eski hatalarını dinlemişler galiba notlarada bakılmıştı içine ekstra ne yazdıysam gelmişti gayet güzeldi
+15-04-2025
+Servis:  5,0 Lezzet:  5,0 Teslimat:  5,0
+...s....
+büyüttüğüm patatesler büyümemiş geldi onun dışında iyiydi
+08-04-2025
+Servis:  1,0 Lezzet:  4,0 Teslimat:  4,0
+...p....
+Eksik ürün geldi dondurma gelmedi
+28-03-2025
+Servis:  1,0 Lezzet:  1,0 Teslimat:  5,0
+...ı....
+Soguktu
+22-03-2025
+Servis:  4,0 Lezzet:  3,0 Teslimat:  4,0
+...z....
+Gayet sıcak geldi
+21-03-2025
+Servis:  5,0 Lezzet:  5,0 Teslimat:  5,0
+...k....
+Ketçap yerine acı sos getirdiğiniz için puan kırıyorum.
+20-03-2025
+Servis:  3,0 Lezzet:  3,0 Teslimat:  4,0
+...i....
+Notlar okunuyor teşekkür ediyorum.
+18-03-2025
+Servis:  5,0 Lezzet:  5,0 Teslimat:  5,0
+...i....
+Ürünlerin içinde hiçbir şey yoktu. Ketçap, mayonez, turşu vs... Lütfen biraz daha dikkat edin. Kolay gelsin.
+12-03-2025
+Servis:  3,0 Lezzet:  3,0 Teslimat:  4,0

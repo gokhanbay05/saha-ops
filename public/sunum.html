@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QSR Operasyonel Karar Destek Sistemi — İlerleme Sunumu</title>
+  <style>
+    :root {
+      --bg: #f6f6f7;
+      --surface: #ffffff;
+      --muted: #f0f1f3;
+      --border: #e2e4e8;
+      --text: #14161a;
+      --secondary: #5a606c;
+      --danger: #c62828;
+      --info: #1565c0;
+      --info-bg: #ebf3fc;
+      --warn: #b26a00;
+      --ok: #1b7f46;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background: #1a1c20;
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .deck {
+      width: min(96vw, 1240px);
+      aspect-ratio: 16 / 9;
+      position: relative;
+      background: var(--bg);
+      border-radius: 14px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 46px 56px 56px;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--bg);
+    }
+
+    .slide.active { display: flex; }
+
+    .slide-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+      margin-bottom: 22px;
+    }
+
+    .kicker {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--secondary);
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      font-size: 36px;
+      line-height: 1.2;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    h2 {
+      font-size: 26px;
+      line-height: 1.22;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+
+    h3 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    p, li {
+      font-size: 14.5px;
+      line-height: 1.5;
+      color: var(--secondary);
+    }
+
+    strong { color: var(--text); font-weight: 600; }
+
+    .body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      justify-content: center;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; align-items: stretch; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+    }
+
+    .card.muted { background: var(--muted); }
+
+    .stat {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.15;
+      margin: 4px 0;
+    }
+
+    .sub { font-size: 12.5px; color: var(--secondary); }
+
+    .list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .list li { padding-left: 14px; position: relative; }
+    .list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 9px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--text);
+    }
+
+    .dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+    .dot.red { background: var(--danger); }
+    .dot.blue { background: var(--info); }
+    .dot.warn { background: var(--warn); }
+    .dot.ok { background: var(--ok); }
+    .dot.gray { background: #8a909c; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      font-size: 13.5px;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--muted);
+      font-weight: 600;
+      color: var(--text);
+      font-size: 12.5px;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .step-num {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 4px;
+    }
+
+    .quote-box {
+      background: var(--surface);
+      border-left: 3px solid var(--text);
+      border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      border-radius: 0 8px 8px 0;
+      padding: 12px 16px;
+      font-size: 13.5px;
+    }
+
+    .demo-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--text);
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 12px 18px;
+      font-size: 13.5px;
+    }
+
+    .demo-banner strong { color: #ffffff; }
+    .demo-banner a {
+      color: #ffffff;
+      text-decoration: none;
+      border: 1px solid rgba(255,255,255,0.35);
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .demo-banner a:hover { background: rgba(255,255,255,0.12); }
+
+    .callout {
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 13.5px;
+      border: 1px solid #c5dcf6;
+      background: var(--info-bg);
+      color: #0e3a6e;
+    }
+    .callout strong { color: #0b2d56; }
+
+    .slide-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      margin-top: 14px;
+      font-size: 12px;
+      color: var(--secondary);
+    }
+
+    .cover { justify-content: center; gap: 28px; background: var(--surface); }
+
+    .cover-meta {
+      display: grid;
+      grid-template-columns: repeat(3, auto);
+      gap: 36px;
+      width: fit-content;
+      border-top: 1px solid var(--border);
+      padding-top: 20px;
+      margin-top: 8px;
+    }
+
+    .controls {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      color: #cfd3dc;
+      font-size: 13px;
+    }
+
+    .controls button {
+      background: #2b2f38;
+      color: #ffffff;
+      border: 1px solid #3f4552;
+      border-radius: 7px;
+      padding: 6px 14px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .controls button:hover { background: #3b404d; }
+
+    .progress-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 3px;
+      background: var(--text);
+      transition: width 0.25s ease;
+    }
+
+    @media print {
+      body { background: #fff; height: auto; overflow: visible; display: block; }
+      .controls, .progress-bar { display: none !important; }
+      .deck { width: 100%; aspect-ratio: auto; box-shadow: none; border-radius: 0; overflow: visible; }
+      .slide {
+        position: static;
+        display: flex !important;
+        width: 100%;
+        height: 100vh;
+        page-break-after: always;
+        break-after: page;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="deck" id="deck">
+
+  <!-- SLIDE 1: COVER -->
+  <section class="slide cover active">
+    <div>
+      <div class="kicker">Gazi Üniversitesi · Uygulamalı Bilimler Fakültesi · Yönetim Bilişim Sistemleri</div>
+      <h1 style="max-width: 920px; margin-top: 10px;">
+        Çevrim İçi Hizmet Sektöründe Çok Kaynaklı Kullanıcı Geri Bildirimlerinden Yön Odaklı Duygu Analizi ve Kök Neden Tespiti ile Operasyonel Karar Destek Sistemi
+      </h1>
+      <p style="font-size: 17px; margin-top: 16px; max-width: 780px;">
+        Grup Müdürü iş akışı odaklı pilot uygulama, metodolojik kararlar ve aşamalı geliştirme planı.
+      </p>
+    </div>
+
+    <div class="cover-meta">
+      <div>
+        <div class="kicker">Hazırlayan</div>
+        <strong>Gökhan BAY (23420210030)</strong>
+      </div>
+      <div>
+        <div class="kicker">Danışman</div>
+        <strong>Dr. Öğr. Üyesi Ahmet ÇELİK</strong>
+      </div>
+      <div>
+        <div class="kicker">Sunum Akışı</div>
+        <strong>Slayt ↔ Canlı Uygulama</strong>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 2: PROBLEM & PERSPECTIVE -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="kicker">01 · Problem ve Kurumsal Perspektif</div>
+        <h2>Neden Restoran Zinciri (Grup Müdürü) Odaklı Bir KDS?</h2>
+      </div>
+      <div class="sub">TAB Gıda 2025 · Lefebvre et al. (2024) · Kılıç &amp; Uyanık (2026)</div>
+    </div>
+
+    <div class="body">
+      <div class="grid-3">
+        <div class="card">
+          <div class="sub">Kurumsal Vaka Ölçeği</div>
+          <div class="stat">2.030 Şube</div>
+          <p>TAB Gıda (830 Burger King) <strong>5 dijital kanaldan</strong> sipariş alıyor; her Grup Müdürü sahada yakın şubelerden sorumlu (<em>TAB Gıda 2025, s. 20–21, 46</em>).</p>
+        </div>
+        <div class="card">
+          <div class="sub">Üçüncü Parti Hizmet Hatası</div>
+          <div class="stat">%24 Hata</div>
+          <p>Üçüncü parti teslimatlarda hata oranı yüksek; müşteri kurye gecikmesinde bile restoranı suçlayabiliyor (<em>Lefebvre et al., 2024, s. 3038, 3044</em>).</p>
+        </div>
+        <div class="card">
+          <div class="sub">Yıldız Puanının Körlüğü</div>
+          <div class="stat">16 Gizli Şikâyet</div>
+          <p>Pilot verimizde <strong>4.7–5.0★</strong> puanlı 16 yorumda eksik ürün veya ürün kusuru şikâyeti bulunuyor. Düz yıldız puanı kök nedeni göstermiyor.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card muted">
+          <h3>Mevcut Boşluk</h3>
+          <ul class="list">
+            <li>Yorumlar 3+ platforma dağılmış durumda; saha yöneticisinin kısıtlı zamanında tek tek okuması mümkün değil (<em>Robbins &amp; Judge, 2022, s. 117, 122</em>).</li>
+            <li>Kılıç &amp; Uyanık (2026, s. 20–21) yalnızca tek platform şikâyetlerini incelemiş; <strong>çoklu platform + olumlu/olumsuz dengeli veri</strong> önermiştir.</li>
+          </ul>
+        </div>
+        <div class="card muted">
+          <h3>Bu Pilot Aşamada Odak</h3>
+          <ul class="list">
+            <li>İlk adımda tek bir temel kullanıcının — <strong>Grup Müdürü'nün</strong> — günlük karar akışını (<em>İzle → Teşhis Et → Görev Ata</em>) sade biçimde kurguladık.</li>
+            <li>Çoklu rol yetkileri, doğrulama ekranı ve etki takibi sonraki aşamalarda eklenecek.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span>QSR Operasyonel Karar Destek Sistemi</span>
+      <span>2 / 10</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 3: ARCHITECTURE -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="kicker">02 · Uçtan Uca Mimari</div>
+        <h2>4 Katmanlı Akış ve Temel Tasarım İlkeleri</h2>
+      </div>
+      <div class="sub">Yapay Zekâ Yalnızca 2 Noktada · Kök Neden Kural Tabanlı</div>
+    </div>
+
+    <div class="body">
+      <div class="flow">
+        <div class="card">
+          <div class="step-num">Katman 1 · Veri</div>
+          <h3>Çok Kaynaklı Toplama</h3>
+          <p>3 şube × 3 platformdan yalnızca <strong>5 halka açık alan</strong>: şube, platform, tarih, puan, metin.</p>
+          <p class="sub" style="margin-top:8px;">KVKK uyumlu anonimleştirme (<em>TAB Gıda, s. 84</em>).</p>
+        </div>
+        <div class="card">
+          <div class="step-num">Katman 2 · YZ #1</div>
+          <h3>ABSA + XAI Çıkarımı</h3>
+          <p>Her yorumdan <strong>7 konu</strong>, duygu, alt-sorun ve metinden <strong>birebir kanıt cümlesi</strong> çıkarılır.</p>
+          <p class="sub" style="margin-top:8px;">SemEval-2016 + <em>Lei et al. (2016)</em>.</p>
+        </div>
+        <div class="card">
+          <div class="step-num">Katman 3 · Kural Motoru</div>
+          <h3>Baz &amp; Kelley Ayrımı</h3>
+          <p>YZ kullanılmaz. <strong>Şube × Platform × Zaman</strong> verisiyle anomali ve sorumlu birim belirlenir.</p>
+          <p class="sub" style="margin-top:8px;"><em>Robbins &amp; Judge (s. 113–118)</em>.</p>
+        </div>
+        <div class="card">
+          <div class="step-num">Katman 4 · Karar</div>
+          <h3>Kaynaklı Öneri &amp; Görev</h3>
+          <p>16 maddelik kaynaklı katalogdan en uygun 3 çözüm sunulur; Grup Müdürü görev olarak atar.</p>
+          <p class="sub" style="margin-top:8px;">İnsan onaylı görev akışı.</p>
+        </div>
+      </div>
+
+      <div class="callout">
+        <strong>Kırmızı Çizgilerimiz:</strong>
+        (1) Halka açık olmayan hiçbir gizli kurumsal veri uydurulmaz.
+        (2) Metinden "müşteri kimi suçladı" etiketi <strong>çıkarılmaz</strong>; sorumlu birim çapraz veriden kural tabanlı ayrıştırılır.
+        (3) Sıfır sahte yorum ve sıfır uydurma metrik kullanılır.
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span>QSR Operasyonel Karar Destek Sistemi</span>
+      <span>3 / 10</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 4: PILOT DATA, 7 CATEGORIES & XAI -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="kicker">03 · Pilot Veri Seti, 7 Konu ve Kanıt Alıntısı (XAI)</div>
+        <h2>811 Gerçek Yorum, 1.473 Çıkarılmış Yön</h2>
+      </div>
+      <div class="sub">Kılıç &amp; Uyanık (2026) · Wu et al. (2024) · Lei et al. (2016)</div>
+    </div>
+
+    <div class="body">
+      <div class="grid-2">
+        <div>
+          <table>
+            <thead>
+              <tr>
+                <th>Pilot Şube (Ankara Çankaya)</th>
+                <th>YS</th>
+                <th>Trendyol</th>
+                <th>Migros</th>
+                <th>Toplam</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Cebeci</strong></td><td>184</td><td>167</td><td>60</td><td><strong>411</strong></td></tr>
+              <tr><td><strong>Remzi Oğuz Arık</strong></td><td>165</td><td>14</td><td>60</td><td><strong>239</strong></td></tr>
+              <tr><td><strong>Saraçoğlu</strong></td><td>111</td><td>34</td><td>16</td><td><strong>161</strong></td></tr>
+              <tr><td><strong>Toplam (Ort. 2.30★)</strong></td><td><strong>460</strong></td><td><strong>215</strong></td><td><strong>136</strong></td><td><strong>811</strong></td></tr>
+            </tbody>
+          </table>
+
+          <div class="card muted" style="margin-top: 14px;">
+            <h3>7 Operasyonel Konu (3 Kaynaktan Sentez)</h3>
+            <p>Kılıç &amp; Uyanık (2026) + Wu et al. (2024, OFD-SERV) + SemEval-2016 birleştirilerek oluşturuldu:
+              <strong>Sipariş/Eksik (543)</strong>, <strong>Sıcaklık/Paket (370)</strong>, <strong>Hız/Kurye (198)</strong>, <strong>Lezzet/Hijyen (134)</strong>, <strong>Fiyat/Porsiyon (84)</strong>, <strong>Belirsiz (77)</strong>, <strong>Platform/İade (67)</strong>.
+            </p>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:14px;">
+          <div class="card">
+            <h3>Açıklanabilir YZ Alıntısı (Lei et al., 2016, s. 107–109)</h3>
+            <p>Her şikâyet etiketi, müşteri yorumunun içinden <strong>birebir kopyalanmış</strong> kısa kanıt cümlesiyle desteklenir. Yönetici tek bakışta sistemin neden bu kararı verdiğini görür.</p>
+          </div>
+
+          <div class="quote-box">
+            <div class="sub">Gerçek Örnek · Cebeci · Trendyol · <strong>5.0★</strong></div>
+            <p style="margin-top:6px;">
+              “Gerçekten elinize sağlık... çok lezzetliydi... <strong>Dondurma gelmemiş sufleyle</strong>”
+            </p>
+            <div class="sub" style="margin-top:6px;">
+              → <strong>Lezzet (Olumlu)</strong> + <strong>Sipariş Doğruluğu (Olumsuz)</strong> · 5★ puanın gizlediği eksik ürün yakalandı.
+            </div>
+          </div>
+
+          <div class="quote-box">
+            <div class="sub">Gerçek Örnek · Saraçoğlu · Trendyol · <strong>4.7★</strong></div>
+            <p style="margin-top:6px;">
+              “<strong>Suyun içine kakao ve şekeri koyup göndermişler.</strong>”
+            </p>
+            <div class="sub" style="margin-top:6px;">
+              → <strong>Ürün Lezzeti (Olumsuz)</strong> · Yüksek puanlı ironi tespit edildi.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span>QSR Operasyonel Karar Destek Sistemi</span>
+      <span>4 / 10</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 5: BASELINE VS ANOMALY + DEMO 1 -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="kicker">04 · Zaman Penceresi ve Karşılaştırma Mantığı</div>
+        <h2>“Ortalamadan Kötü (Anomali)” ile “3 Şubede Ortak Yüksek” Ayrımı</h2>
+      </div>
+      <div class="sub">Aylık Pencere + Bölge Ortalaması Bazı</div>
+    </div>
+
+    <div class="body">
+      <div class="grid-2">
+        <div class="card">
+          <h3>Neden Aylık Pencere?</h3>
+          <p>Platformlar 1 aydan eski yorumlarda kesin gün yerine <em>“1 Ay Önce / 2 Ay Önce”</em> veriyor. Haftalık bakıldığında tek haftada <strong>140 yorum</strong> yığılıp komşu haftalarda 1–3 yorum kalıyor.</p>
+          <p style="margin-top:8px;"><strong>Aylık pencerede</strong> (Nis–Kas 2026) her ay <strong>49–144 gerçek yorumla</strong> temiz bir baz oluşuyor.</p>
+        </div>
+
+        <div class="card">
+          <h3>Her Yüksek Oran Neden Kırmızı Değil?</h3>
+          <ul class="list">
+            <li><span class="dot red"></span><strong>Ortalamadan Kötü (Anomali):</strong> Şube, bölge ortalamasından <strong>+4 puan↑</strong> daha kötü → <em>“Bu şubeye odaklan!”</em> (18 hücrede <strong>3 hücre</strong>).</li>
+            <li><span class="dot blue"></span><strong>3 Şubede Ortak Yüksek (Kronik):</strong> Bölge ortalaması <strong>≥%25</strong> ama şubeler arası fark az → <em>“Tek şubenin değil, ortak standart sorunu.”</em></li>
+          </ul>
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Tespit Edilen 3 Öncelikli Şube Sorunu</th>
+            <th>Şube Oranı</th>
+            <th>Bölge Ort.</th>
+            <th>Fark</th>
+            <th>3 Şubede Ortak Yüksek Örneği</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="dot red"></span><strong>Cebeci · Sipariş Doğruluğu</strong></td>
+            <td><strong>%57.7</strong> (237)</td>
+            <td>%48.9</td>
+            <td><strong>+8.8p</strong></td>
+            <td rowspan="3" style="vertical-align:middle; background:var(--muted);">
+              <span class="dot blue"></span><strong>Sıcaklık &amp; Paketleme</strong><br/>
+              3 şubede birden %30.7–%36.4 (Ort. %34.0). Tekil şube anomalisi değil, ortak sorun.
+            </td>
+          </tr>
+          <tr>
+            <td><span class="dot red"></span><strong>Saraçoğlu · Teslimat Hızı / Kurye</strong></td>
+            <td><strong>%20.5</strong> (33)</td>
+            <td>%15.6</td>
+            <td><strong>+4.9p</strong></td>
+          </tr>
+          <tr>
+            <td><span class="dot red"></span><strong>Remzi Oğuz Arık · Lezzet / Hijyen</strong></td>
+            <td><strong>%16.3</strong> (39)</td>
+            <td>%11.8</td>
+            <td><strong>+4.5p</strong></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="demo-banner">
+        <div><strong>CANLI UYGULAMA (1/3):</strong> Ekran 1 (Genel Bakış) — Grafikler, Şube × Konu Tablosu ve Aylık Trend</div>
+        <a href="http://localhost:5173/" target="_blank">Uygulamayı Aç →</a>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span>QSR Operasyonel Karar Destek Sistemi</span>
+      <span>5 / 10</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 6: KELLEY ATTRIBUTION -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="kicker">05 · Kural Tabanlı Kök Neden Ayrımı</div>
+        <h2>Sorun Kimden Kaynaklanıyor? (Kelley Yükleme Kuramı)</h2>
+      </div>
+      <div class="sub">Robbins &amp; Judge (2022, s. 113–118) · Schmitt (2014) · TAB Gıda (2025)</div>
+    </div>
+
+    <div class="body">
+      <table>
+        <thead>
+          <tr>
+            <th>Kural Koşulu</th>
+            <th>Diğer Şubeler (Uzlaşım)</th>
+            <th>Platformlar (Ayırt Edicilik)</th>
+            <th>Son 4 Ay (Tutarlılık)</th>
+            <th>Sorumlu Birim</th>
+            <th>Pilot Çıktı</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. Geçici Sıçrama</strong></td>
+            <td>—</td>
+            <td>—</td>
+            <td><span class="dot ok"></span>Tekil</td>
+            <td><strong>Şimdilik İzleme</strong> (<em>Rastgelelik Hatası önlenir, s. 118</em>)</td>
+            <td><strong>5 vaka</strong></td>
+          </tr>
+          <tr>
+            <td><strong>2. Tek Platform</strong></td>
+            <td>Düşük</td>
+            <td><span class="dot warn"></span>Tek Platform (≥2.2×)</td>
+            <td><span class="dot red"></span>Sürekli</td>
+            <td><strong>E-Ticaret Ekibi (Platform Yönetimi)</strong> (<em>TAB s. 22, 46</em>)</td>
+            <td><strong>2 vaka</strong></td>
+          </tr>
+          <tr>
+            <td><strong>3. Ortak Standart</strong></td>
+            <td><span class="dot blue"></span>3 Şubede Yaygın</td>
+            <td>Tüm Platformlar</td>
+            <td><span class="dot red"></span>Sürekli</td>
+            <td><strong>Merkez Kalite Güvence &amp; Tedarik</strong> (<em>TAB s. 60, 79</em>)</td>
+            <td><strong>3 vaka</strong></td>
+          </tr>
+          <tr>
+            <td><strong>4. Şube İçi Hata</strong></td>
+            <td>Bu Şube / +4p↑</td>
+            <td><span class="dot red"></span>Tüm Platformlar</td>
+            <td><span class="dot red"></span>Sürekli</td>
+            <td><strong>Restoran Müdürü (Şube İçi)</strong> (<em>TAB s. 20–21</em>)</td>
+            <td><strong>8 vaka</strong></td>
+          </tr>
+          <tr>
+            <td><strong>5. Acil Şikâyet</strong></td>
+            <td colspan="3">Hijyen, alerjen, kayıp sipariş veya ağır öfke içeren kayıtlar</td>
+            <td><strong>Müşteri İlişkileri Merkezi (CRM)</strong> (<em>TAB s. 107</em>)</td>
+            <td><strong>139 kayıt</strong></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="card muted">
+        <h3>Gerçek Veriden Doğal Ayrışma</h3>
+        <p>Örneğin Cebeci'de <strong>Sipariş Doğruluğu</strong> 3 platformda birden yüksek (%52 / %70 / %40) → <strong>Restoran Müdürü (Şube İçi)</strong>; <strong>Teslimat Hızı</strong> ise tek platformda yoğun → <strong>E-Ticaret Ekibi</strong>; <strong>Sıcaklık/Paketleme</strong> 3 şubede birden yüksek → <strong>Merkez Kalite Güvence</strong>.</p>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span>QSR Operasyonel Karar Destek Sistemi</span>
+      <span>6 / 10</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 7: GROUNDED ACTION CATALOG + DEMO 2 -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="kicker">06 · Kaynaklı Çözüm Önerileri ve Müşteri Kanıtları</div>
+        <h2>16 Maddelik Kaynaklı Katalog ve Acil Müşteri Bildirimleri</h2>
+      </div>
+      <div class="sub">Yalnızca Restoran Zincirinin Yetki Alanı · Sayfa Numaralı Dayanak</div>
+    </div>
+
+    <div class="body">
+      <div class="grid-2">
+        <div class="card">
+          <h3>16 Maddelik Kataloğun Dayanakları</h3>
+          <ul class="list" style="margin-top:8px;">
+            <li><strong>TAB Gıda 2025 (7 aksiyon):</strong> Fiş sadeleştirme &amp; kapalı kutu (s. 47), kök neden bazlı denetim (s. 82), TAB Akademim eğitimi (s. 59–60), 3P SLA (s. 22, 46), Kalite Güvence/Fasdat (s. 60, 79), CRM (s. 107).</li>
+            <li><strong>Lefebvre et al. 2024 (3 aksiyon):</strong> Dış poşet kontrol listesi, güvenlik mührü ve <strong>zaman damgalı mühür</strong> (deneysel kanıt: suçlamayı azaltır <em>a=-0.401, p=0.040</em>, s. 3042–3045).</li>
+            <li><strong>Wu et al. 2024 (4 aksiyon, s. 15):</strong> Görsel kontrol, sıcak-soğuk ayrışık ambalaj, hazırlık süresi takibi, kurye/çanta hijyen denetimi.</li>
+            <li><strong>Bonfanti et al. 2023 (s. 174–178) &amp; Robbins &amp; Judge (s. 118):</strong> Anlık stok şeffaflığı &amp; ikame onayı; İzleme Listesi.</li>
+          </ul>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:14px;">
+          <div class="card">
+            <h3>Neden Sabit Katalog?</h3>
+            <p>Yapay zekâ sıfırdan öneri uydurmaz. Sistem yalnızca restoran zincirinin yetki alanındaki bu 16 kanıtlı aksiyondan şubenin verisine en uygun <strong>3 çözümü</strong> önceliklendirir.</p>
+          </div>
+          <div class="card muted">
+            <h3>Acil Müşteri Şikâyetleri (CRM) Nedir?</h3>
+            <p>Süreç iyileştirmesi gelecek siparişleri düzeltirken; hijyen sorunu, alerjen ihlali veya kayıp sipariş yaşayan müşteri <strong>aynı gün</strong> telafi edilmelidir. Yüksek şiddetli kayıtlar bu yüzden ayrı sekmede toplanır (<em>TAB Gıda, s. 107</em>).</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="demo-banner">
+        <div><strong>CANLI UYGULAMA (2/3):</strong> Ekran 2 (Sorun İncele &amp; Çözüm) — Kök Neden, Top-3 Öneri, Tüm Yorumlar ve Acil CRM</div>
+        <a href="http://localhost:5173/" target="_blank">Uygulamayı Aç →</a>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span>QSR Operasyonel Karar Destek Sistemi</span>
+      <span>7 / 10</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 8: TASK TRACKING + DEMO 3 -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="kicker">07 · İnsan Onaylı Görev Takibi</div>
+        <h2>Öneriden Sahaya: Kanban Görev Akışı</h2>
+      </div>
+      <div class="sub">Grup Müdürü Onayı → Yapılacak · Uygulanıyor · Tamamlandı</div>
+    </div>
+
+    <div class="body">
+      <div class="grid-3">
+        <div class="card">
+          <div class="step-num">Adım 1</div>
+          <h3>Sorunu Seç &amp; Onayla</h3>
+          <p>Grup Müdürü Ekran 2'deki 3 kaynaklı öneriden şubeye en uygun olanı tek tıkla <strong>Görev Olarak Ata</strong> diyerek onaylar.</p>
+        </div>
+        <div class="card">
+          <div class="step-num">Adım 2</div>
+          <h3>Uygulamayı Takip Et</h3>
+          <p>Atanan görev <strong>Yapılacak → Uygulanıyor → Tamamlandı</strong> sütunlarında şube ve sorumlu birim bazında takip edilir.</p>
+        </div>
+        <div class="card muted">
+          <div class="step-num">Sonraki Aşama</div>
+          <h3>Etki Ölçümü &amp; Roller</h3>
+          <p>Restoran Müdürü'ne özel kısıtlı görev ekranı ve tamamlanan aksiyonların şikâyet oranına etkisinin izlenmesi sonraki fazda eklenecektir.</p>
+        </div>
+      </div>
+
+      <div class="demo-banner">
+        <div><strong>CANLI UYGULAMA (3/3):</strong> Ekran 3 (Görev Takibi) — Öneriyi Görev Olarak Ata ve Kanban Akışında İlerlet</div>
+        <a href="http://localhost:5173/" target="_blank">Uygulamayı Aç →</a>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span>QSR Operasyonel Karar Destek Sistemi</span>
+      <span>8 / 10</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 9: FUTURE PLANS (DATE-FREE) -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="kicker">08 · Gelecek Planları ve Geliştirme Yol Haritası</div>
+        <h2>Pilot Sistemden Tam Sürüme: Neleri Ekleyip Geliştireceğiz?</h2>
+      </div>
+      <div class="sub">Aşamalı Planlama</div>
+    </div>
+
+    <div class="body">
+      <div class="grid-3">
+        <div class="card">
+          <div class="step-num">Faz 1 · Doğrulama &amp; Kalite</div>
+          <h3>Model Doğrulama (SemEval-2016)</h3>
+          <ul class="list" style="margin-top:8px;">
+            <li>3 şube × 3 platform × 3 puan grubundan ayrılan <strong>66 tabakalı örneğin</strong> elle etiketlenmesi.</li>
+            <li>Gerçek <strong>Micro-F1</strong> (kategori) ve <strong>Accuracy</strong> (duygu) ölçümü (<em>Pontiki et al., 2016, s. 20–24</em>).</li>
+            <li>Hata analizi ile ironi ve alt-sorun hassasiyetinin iyileştirilmesi.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="step-num">Faz 2 · Roller &amp; Kapalı Döngü</div>
+          <h3>Çoklu Rol ve Etki Takibi</h3>
+          <ul class="list" style="margin-top:8px;">
+            <li><strong>Analist</strong> (etiket doğrulama / HITL — <em>Robbins &amp; Judge, s. 32</em>) ve <strong>Şube Sorumlusu</strong> (yalnızca kendi görevlerini gören ekran) rollerinin yetki sınırlarıyla ayrıştırılması.</li>
+            <li>Aksiyon sonrası yeni dönem verisiyle (veya kapalı döngü senaryosuyla) etki izleme modülünün tasarlanması.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="step-num">Faz 3 · Ölçek &amp; Deneysel Kıyaslama</div>
+          <h3>Veri Büyütme &amp; Model Kıyaslaması</h3>
+          <ul class="list" style="margin-top:8px;">
+            <li>Ek şubeler ve güncel yorumlarla veri setinin genişletilmesi; sabit <code>+4p</code> yerine <strong>Z-skor / IQR</strong> tabanlı istatistiksel eşiklere geçiş.</li>
+            <li>Aynı doğrulama setinde farklı model/prompt yaklaşımlarının (<em>zero-shot vs. few-shot / Türkçe dil modeli</em>) deneysel karşılaştırılması.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span>QSR Operasyonel Karar Destek Sistemi</span>
+      <span>9 / 10</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 10: DISCUSSION QUESTIONS -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="kicker">09 · Danışman Değerlendirmesi</div>
+        <h2>Görüşünüzü Almak İstediğimiz 3 Temel Nokta</h2>
+      </div>
+      <div class="sub">Teşekkürler · Soru &amp; Cevap</div>
+    </div>
+
+    <div class="body">
+      <div class="card">
+        <h3>1. Kök Neden Ayrımı ve Anomali Çerçevesi</h3>
+        <p>7 operasyonel konu, aylık baz çizgisi (<em>Ortalamadan Kötü vs. 3 Şubede Ortak Yüksek</em>) ve Kelley kriterleriyle birim yönlendirmesi sizce doğru oturmuş mu?</p>
+      </div>
+
+      <div class="card">
+        <h3>2. Grup Müdürü Odaklı Sade Akış ve Sonraki Roller</h3>
+        <p>İlk aşamada yalnızca Grup Müdürü iş akışını netleştirip, Analist (HITL doğrulama) ve Şube Sorumlusu (kısıtlı görev ekranı) rollerini yetki sınırlarıyla sonraki faza bırakmamız uygun mu?</p>
+      </div>
+
+      <div class="card">
+        <h3>3. Model Doğrulama ve Deneysel Karşılaştırma</h3>
+        <p>66 tabakalı örneklem üzerinde SemEval-2016 (Micro-F1 &amp; Accuracy) ölçümü ve ardından farklı model/prompt stratejilerinin aynı test setinde kıyaslanması tez derinliği için yeterli mi?</p>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span>Gökhan BAY (23420210030) · Gazi Üniversitesi YBS</span>
+      <span>10 / 10</span>
+    </div>
+  </section>
+
+  <div class="progress-bar" id="progressBar"></div>
+</div>
+
+<div class="controls">
+  <button id="prevBtn" type="button">← Önceki</button>
+  <span id="counter">1 / 10</span>
+  <button id="nextBtn" type="button">Sonraki →</button>
+  <button id="fsBtn" type="button">Tam Ekran</button>
+  <button id="pdfBtn" type="button">PDF Yazdır</button>
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const counter = document.getElementById('counter');
+  const progressBar = document.getElementById('progressBar');
+  let current = 0;
+
+  function show(index) {
+    current = Math.max(0, Math.min(slides.length - 1, index));
+    slides.forEach((s, i) => s.classList.toggle('active', i === current));
+    counter.textContent = `${current + 1} / ${slides.length}`;
+    progressBar.style.width = `${((current + 1) / slides.length) * 100}%`;
+  }
+
+  document.getElementById('prevBtn').addEventListener('click', () => show(current - 1));
+  document.getElementById('nextBtn').addEventListener('click', () => show(current + 1));
+  document.getElementById('pdfBtn').addEventListener('click', () => window.print());
+  document.getElementById('fsBtn').addEventListener('click', () => {
+    const deck = document.getElementById('deck');
+    if (!document.fullscreenElement) {
+      deck.requestFullscreen?.();
+    } else {
+      document.exitFullscreen?.();
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+      e.preventDefault();
+      show(current + 1);
+    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+      e.preventDefault();
+      show(current - 1);
+    } else if (e.key === 'Home') {
+      show(0);
+    } else if (e.key === 'End') {
+      show(slides.length - 1);
+    }
+  });
+
+  show(0);
+</script>
+</body>
+</html>

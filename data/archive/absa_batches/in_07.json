@@ -1,0 +1,658 @@
+[
+  {
+    "review_id": "REV-0493",
+    "branch_name": "Burger King - Saracoglu",
+    "platform": "yemeksepeti",
+    "date": "2026-06-25",
+    "rating": 1.0,
+    "text": "soğuk ve eksik"
+  },
+  {
+    "review_id": "REV-0494",
+    "branch_name": "Burger King - Saracoglu",
+    "platform": "yemeksepeti",
+    "date": "2026-06-25",
+    "rating": 5.0,
+    "text": "Gayet güzel ve beklenenden de hızlı geliyor"
+  },
+  {
+    "review_id": "REV-0495",
+    "branch_name": "Burger King - Remzi Oguz Arik",
+    "platform": "yemeksepeti",
+    "date": "2026-06-25",
+    "rating": 1.0,
+    "text": "İçeçeği sıcak göndermişler soğutmayı beklesem yemek soğuyacak ılık ılık kola içtik"
+  },
+  {
+    "review_id": "REV-0496",
+    "branch_name": "Burger King - Remzi Oguz Arik",
+    "platform": "yemeksepeti",
+    "date": "2026-06-25",
+    "rating": 3.0,
+    "text": "notumuza bakmadan hazırlamışlar içerisine mayonez koymuşlar çok da lezzetli değildi"
+  },
+  {
+    "review_id": "REV-0497",
+    "branch_name": "Burger King - Remzi Oguz Arik",
+    "platform": "yemeksepeti",
+    "date": "2026-06-25",
+    "rating": 2.0,
+    "text": "köftenin kenarları yanıktı..."
+  },
+  {
+    "review_id": "REV-0498",
+    "branch_name": "Burger King - Remzi Oguz Arik",
+    "platform": "yemeksepeti",
+    "date": "2026-06-25",
+    "rating": 1.0,
+    "text": "buz gibi geldi..."
+  },
+  {
+    "review_id": "REV-0499",
+    "branch_name": "Burger King - Remzi Oguz Arik",
+    "platform": "yemeksepeti",
+    "date": "2026-06-25",
+    "rating": 1.0,
+    "text": "Soğuk eksik ürün ile geldi"
+  },
+  {
+    "review_id": "REV-0500",
+    "branch_name": "Burger King - Remzi Oguz Arik",
+    "platform": "yemeksepeti",
+    "date": "2026-06-25",
+    "rating": 5.0,
+    "text": "Burger ekmekleri değişmiş taze ve lezzetli geldi bu sefer. Notlar dikkate alınmıştı çok hızlı geldi teşekkürler"
+  },
+  {
+    "review_id": "REV-0501",
+    "branch_name": "Burger King - Remzi Oguz Arik",
+    "platform": "yemeksepeti",
+    "date": "2026-06-25",
+    "rating": 1.0,
+    "text": "Buz gibi geldi aç olmasak yüzüne bakmazdık"
+  },
+  {
+    "review_id": "REV-0502",
+    "branch_name": "Burger King - Remzi Oguz Arik",
+    "platform": "yemeksepeti",
+    "date": "2026-06-25",
+    "rating": 1.0,
+    "text": "Ürünler eksik gönderiliyor kontrol yok"
+  },
+  {
+    "review_id": "REV-0503",
+    "branch_name": "Burger King - Remzi Oguz Arik",
+    "platform": "yemeksepeti",
+    "date": "2026-06-25",
+    "rating": 2.0,
+    "text": "patatesleri ve sosları göndermemişler"
+  },
+  {
+    "review_id": "REV-0504",
+    "branch_name": "Burger King - Remzi Oguz Arik",
+    "platform": "yemeksepeti",
+    "date": "2026-06-25",
+    "rating": 5.0,
+    "text": "Hızlı teslimat için teşekkürler"
+  },
+  {
+    "review_id": "REV-0505",
+    "branch_name": "Burger King - Remzi Oguz Arik",
+    "platform": "yemeksepeti",
+    "date": "2026-06-25",
+    "rating": 1.0,
+    "text": "1 yıldız bile fazla berbat sürekli eksik ürün geliyor hiç bir zaman tam alamadım siparişimi"
+  },
+  {
+    "review_id": "REV-0506",
+    "branch_name": "Burger King - Remzi Oguz Arik",
+    "platform": "yemeksepeti",
+    "date": "2026-06-25",
+    "rating": 2.0,
+    "text": "buruşuk marul, bayatlamaya durmuş ekmek yenilmeyecek kadar değildi ama kötüydü"
+  },
+  {
+    "review_id": "REV-0507",
+    "branch_name": "Burger King - Remzi Oguz Arik",
+    "platform": "yemeksepeti",
+    "date": "2026-06-25",
+    "rating": 1.0,
+    "text": "Çok geç ve soğuk geldi"
+  },
+  {
+    "review_id": "REV-0508",
+    "branch_name": "Burger King - Remzi Oguz Arik",
+    "platform": "yemeksepeti",
+    "date": "2026-06-25",
+    "rating": 1.0,
+    "text": "bir siparişimde içeceği bir kere bile doğru yollamadılar ahahha artık gırgırına veriyorum İcE TEA şeftali içemedim 1 yıldır.Olsun…"
+  },
+  {
+    "review_id": "REV-0509",
+    "branch_name": "Burger King - Remzi Oguz Arik",
+    "platform": "yemeksepeti",
+    "date": "2026-06-25",
+    "rating": 1.0,
+    "text": "Hep soğuk ve tatsız geliyor"
+  },
+  {
+    "review_id": "REV-0510",
+    "branch_name": "Burger King - Cebeci",
+    "platform": "yemeksepeti",
+    "date": "2026-06-25",
+    "rating": 1.0,
+    "text": "1.5 saatte geldi buz gibi tüm her şey patateslerin hepsi poşete dökülmüş kola sıcak geldi bir daha asla yemem burger King"
+  },
+  {
+    "review_id": "REV-0511",
+    "branch_name": "Burger King - Cebeci",
+    "platform": "yemeksepeti",
+    "date": "2026-06-25",
+    "rating": 1.0,
+    "text": "Berbat 3 saat sipariş bekledim"
+  },
+  {
+    "review_id": "REV-0512",
+    "branch_name": "Burger King - Cebeci",
+    "platform": "yemeksepeti",
+    "date": "2026-06-25",
+    "rating": 1.0,
+    "text": "Siparişimi getirmeyip iptal de etmiyorsunuz para iadesi de yok iletişim için verdiğiniz numara da kullanılmıyor hakkımı helal etmiyorum 2 saat bekledim"
+  },
+  {
+    "review_id": "REV-0513",
+    "branch_name": "Burger King - Cebeci",
+    "platform": "yemeksepeti",
+    "date": "2026-06-25",
+    "rating": 2.0,
+    "text": "Patatesten küf tadı geliyor"
+  },
+  {
+    "review_id": "REV-0514",
+    "branch_name": "Burger King - Cebeci",
+    "platform": "yemeksepeti",
+    "date": "2026-06-25",
+    "rating": 1.0,
+    "text": "1 saat insan siparis bekler mi ya"
+  },
+  {
+    "review_id": "REV-0515",
+    "branch_name": "Burger King - Cebeci",
+    "platform": "yemeksepeti",
+    "date": "2026-06-25",
+    "rating": 1.0,
+    "text": "Ana malzeme nasıl unutulur bilemiyorum şimdi geldi ve hemen iptal ettim yenisini verdim bir sos eksik gelmesi durumunda bile geri göndereceğim rezalet bir hizmet."
+  },
+  {
+    "review_id": "REV-0516",
+    "branch_name": "Burger King - Cebeci",
+    "platform": "yemeksepeti",
+    "date": "2026-06-25",
+    "rating": 5.0,
+    "text": "Üste çıksın diye 5 yıldız verdim normalde bir yıldızı bile haketmeyen bir işletme. cidden ürünler eksik geliyor biraz daha özen gösterirseniz sevinirim daha demin iptal ettim çünkü burger eksik geldi."
+  },
+  {
+    "review_id": "REV-0517",
+    "branch_name": "Burger King - Cebeci",
+    "platform": "yemeksepeti",
+    "date": "2026-06-25",
+    "rating": 1.0,
+    "text": "Tavuk burgerim ve soslarım gelmedi"
+  },
+  {
+    "review_id": "REV-0518",
+    "branch_name": "Burger King - Cebeci",
+    "platform": "yemeksepeti",
+    "date": "2026-06-25",
+    "rating": 1.0,
+    "text": "Şipariş 1 buçuk saatte geldi soğuk geldi rezillik"
+  },
+  {
+    "review_id": "REV-0519",
+    "branch_name": "Burger King - Cebeci",
+    "platform": "yemeksepeti",
+    "date": "2026-06-25",
+    "rating": 1.0,
+    "text": "Soğansız istediğin halde soğanlı geldi sipariş verdiğim yerle Restaurant arası 500 metre olmamasına rağmen sıcak olması gereken yemek soğuk soğuk olması gereken içecek ılıktı"
+  },
+  {
+    "review_id": "REV-0520",
+    "branch_name": "Burger King - Cebeci",
+    "platform": "yemeksepeti",
+    "date": "2026-06-25",
+    "rating": 1.0,
+    "text": "milkshake siparis ettik gelmedi"
+  },
+  {
+    "review_id": "REV-0521",
+    "branch_name": "Burger King - Cebeci",
+    "platform": "yemeksepeti",
+    "date": "2026-06-25",
+    "rating": 1.0,
+    "text": "13:23 de teslim atıldı kuryeye bayan bir personel getirdi telefonla sohbet ederek getirdi ürünler buz gibi olmuştu işini yapmak yerine sohbet ediyordu sevgilisiyle"
+  },
+  {
+    "review_id": "REV-0522",
+    "branch_name": "Burger King - Cebeci",
+    "platform": "yemeksepeti",
+    "date": "2026-06-25",
+    "rating": 1.0,
+    "text": "Rezalet"
+  },
+  {
+    "review_id": "REV-0523",
+    "branch_name": "Burger King - Cebeci",
+    "platform": "yemeksepeti",
+    "date": "2026-06-25",
+    "rating": 1.0,
+    "text": "Hızlı gelmiş olmasına rağmen her şey soğuktu. Şeftali fusetea istemiştim, LİMONLU gönderilmiş. Whopper’a domates soğan koyulmamış. Ballı hardal istemiştim tüm ekstralar ranch sos gönderilmiş."
+  },
+  {
+    "review_id": "REV-0524",
+    "branch_name": "Burger King - Cebeci",
+    "platform": "yemeksepeti",
+    "date": "2026-06-25",
+    "rating": 1.0,
+    "text": "Hiçbir ürün doğru değil. Soslar bile yanlış. Yaz günü sıcak kola göndermişler. İnanılmaz özensiz bir restoran"
+  },
+  {
+    "review_id": "REV-0525",
+    "branch_name": "Burger King - Cebeci",
+    "platform": "yemeksepeti",
+    "date": "2026-06-25",
+    "rating": 3.0,
+    "text": "Soguk geldi kola ılık"
+  },
+  {
+    "review_id": "REV-0526",
+    "branch_name": "Burger King - Cebeci",
+    "platform": "yemeksepeti",
+    "date": "2026-06-25",
+    "rating": 1.0,
+    "text": "2li Whopper Jr. Menü istedim içerisinde hardal ve acı sos istediğimi belirttim konulmamış bilginize."
+  },
+  {
+    "review_id": "REV-0527",
+    "branch_name": "Burger King - Cebeci",
+    "platform": "yemeksepeti",
+    "date": "2026-06-25",
+    "rating": 1.0,
+    "text": "rezalet ya herşeyi unutmuşlar Allah'tan iki burgeri unutmamislar ne sos var ne ekstra istediğim şeyler rezillsiniz"
+  },
+  {
+    "review_id": "REV-0528",
+    "branch_name": "Burger King - Cebeci",
+    "platform": "yemeksepeti",
+    "date": "2026-06-25",
+    "rating": 5.0,
+    "text": "herzamanki guzel lezzet"
+  },
+  {
+    "review_id": "REV-0529",
+    "branch_name": "Burger King - Cebeci",
+    "platform": "yemeksepeti",
+    "date": "2026-06-25",
+    "rating": 1.0,
+    "text": "eksik geldi patates oyuncaklar hiç yoktu çocuklar çok üzüldü ve sakinleşmediler"
+  },
+  {
+    "review_id": "REV-0530",
+    "branch_name": "Burger King - Cebeci",
+    "platform": "yemeksepeti",
+    "date": "2026-06-25",
+    "rating": 1.0,
+    "text": "Sağolsunlar siparişteki tek doğru detay ödediğim para. Hamburgerler fatklı geldi, ekstra malzeleler yok, söylediğimiz dondurma gelmedi, soslar yok"
+  },
+  {
+    "review_id": "REV-0531",
+    "branch_name": "Burger King - Cebeci",
+    "platform": "yemeksepeti",
+    "date": "2026-06-25",
+    "rating": 1.0,
+    "text": "bi saat 40 dakika bekledim bu sipariş için sonuç??? buzzzz gibi tatsız tuzsuz ürünler. 1 saat 40 dakika dolapta beklettiniz herhalde. içecek de kaynardı ne nasıl olmaması gerekiyosa o sekilde geldi"
+  },
+  {
+    "review_id": "REV-0532",
+    "branch_name": "Burger King - Cebeci",
+    "platform": "yemeksepeti",
+    "date": "2026-06-25",
+    "rating": 1.0,
+    "text": "1 saatte geldi asla restorana ulaşılamıyor verilen numara kullanılmamaktadır yazıyor. Her seferinde soslar yanlış konmuş oluyor."
+  },
+  {
+    "review_id": "REV-0533",
+    "branch_name": "Burger King - Cebeci",
+    "platform": "yemeksepeti",
+    "date": "2026-06-25",
+    "rating": 1.0,
+    "text": "yaklaşık 1 saat önce sipariş verdim hâlâ hazırlanıyor diyor iptal etmek istiyorum restoranti arıyorum uygulamadan halledin diyor ama canlı desteğiniz yok nasıl bi işletmesiniz siz"
+  },
+  {
+    "review_id": "REV-0534",
+    "branch_name": "Burger King - Cebeci",
+    "platform": "yemeksepeti",
+    "date": "2026-06-25",
+    "rating": 4.0,
+    "text": "Fena değil"
+  },
+  {
+    "review_id": "REV-0535",
+    "branch_name": "Burger King - Cebeci",
+    "platform": "yemeksepeti",
+    "date": "2026-06-25",
+    "rating": 1.0,
+    "text": "aşırı kötü ... soğan halkası içinden eksik... içecek sıcak aşırı kötü bir daha asla almam ..."
+  },
+  {
+    "review_id": "REV-0536",
+    "branch_name": "Burger King - Cebeci",
+    "platform": "yemeksepeti",
+    "date": "2026-06-25",
+    "rating": 1.0,
+    "text": "1 bucuk saate cikti yemek yola bu kadar da olmaz asla sipariş vermem bi daha"
+  },
+  {
+    "review_id": "REV-0537",
+    "branch_name": "Burger King - Cebeci",
+    "platform": "yemeksepeti",
+    "date": "2026-06-25",
+    "rating": 1.0,
+    "text": "algıda mini nugger algida menüsü söyledim nuggerlar neden gelmedi"
+  },
+  {
+    "review_id": "REV-0538",
+    "branch_name": "Burger King - Cebeci",
+    "platform": "yemeksepeti",
+    "date": "2026-06-25",
+    "rating": 2.0,
+    "text": "büyük boy için artı 15 TL ödememe rağmen orta boy patates gönderildi. her alışverişte böyle ya eksikler ya yarım"
+  },
+  {
+    "review_id": "REV-0539",
+    "branch_name": "Burger King - Cebeci",
+    "platform": "yemeksepeti",
+    "date": "2026-06-25",
+    "rating": 5.0,
+    "text": "gayet başarılı iyi çalışmalar"
+  },
+  {
+    "review_id": "REV-0540",
+    "branch_name": "Burger King - Cebeci",
+    "platform": "yemeksepeti",
+    "date": "2026-06-25",
+    "rating": 1.0,
+    "text": "Oyuncaklı menüden şipariş vermeme rağmen oyuncak gönderilmedi"
+  },
+  {
+    "review_id": "REV-0541",
+    "branch_name": "Burger King - Cebeci",
+    "platform": "yemeksepeti",
+    "date": "2026-06-25",
+    "rating": 3.0,
+    "text": "Ürünüm eksik geldi kurye teslim etmesine rağmen onaylamadığı için eksiklik bildirimi yapamadım"
+  },
+  {
+    "review_id": "REV-0542",
+    "branch_name": "Burger King - Cebeci",
+    "platform": "yemeksepeti",
+    "date": "2026-06-25",
+    "rating": 1.0,
+    "text": "Tavuk burger sipariş vermiştik ikili menü birisi tavuk birisi köfte geldi et yemediğim için aç kaldım geçen seferde dondurmaları göndermemişlerdi dikkatsiz özensiz bir yer"
+  },
+  {
+    "review_id": "REV-0543",
+    "branch_name": "Burger King - Cebeci",
+    "platform": "yemeksepeti",
+    "date": "2026-06-25",
+    "rating": 1.0,
+    "text": "hayatımda yediğim en berbat hamburgerdi ekmek bayat içindekiler pişmemiş ve buz gibiydi bir daha asla"
+  },
+  {
+    "review_id": "REV-0544",
+    "branch_name": "Burger King - Cebeci",
+    "platform": "yemeksepeti",
+    "date": "2026-06-25",
+    "rating": 1.0,
+    "text": "Siparişim gelmedi"
+  },
+  {
+    "review_id": "REV-0545",
+    "branch_name": "Burger King - Saracoglu",
+    "platform": "migros",
+    "date": "2026-06-14",
+    "rating": 3.7,
+    "text": "Malesef 1 saate geldi, ama kuryelik bir şey yok, restoran geç yaptı"
+  },
+  {
+    "review_id": "REV-0546",
+    "branch_name": "Burger King - Cebeci",
+    "platform": "migros",
+    "date": "2026-06-14",
+    "rating": 4.3,
+    "text": "Abartısız gördüğüm en hızlı kurye"
+  },
+  {
+    "review_id": "REV-0547",
+    "branch_name": "Burger King - Remzi Oguz Arik",
+    "platform": "migros",
+    "date": "2026-06-12",
+    "rating": 5.0,
+    "text": "Bir baharat eksik geldi"
+  },
+  {
+    "review_id": "REV-0548",
+    "branch_name": "Burger King - Saracoglu",
+    "platform": "migros",
+    "date": "2026-06-04",
+    "rating": 3.0,
+    "text": "Patates kovasi az doluydu onun dışında eksik yokdu teşekkürler"
+  },
+  {
+    "review_id": "REV-0549",
+    "branch_name": "Burger King - Cebeci",
+    "platform": "migros",
+    "date": "2026-06-02",
+    "rating": 3.7,
+    "text": "Standar burgerking tavuk menüsü"
+  },
+  {
+    "review_id": "REV-0550",
+    "branch_name": "Burger King - Saracoglu",
+    "platform": "yemeksepeti",
+    "date": "2026-05-26",
+    "rating": 2.0,
+    "text": "siparişim eksik geldi"
+  },
+  {
+    "review_id": "REV-0551",
+    "branch_name": "Burger King - Saracoglu",
+    "platform": "yemeksepeti",
+    "date": "2026-05-26",
+    "rating": 1.0,
+    "text": "Berbat buz gibi ürünü göndermişler tırtıklı patates istemedim tırtıklı yollamışlar hiç kimse yardımcı bile olmuyor müşteri memnuniyeti sıfır bir daha asla sipariş vermeyeceğim ."
+  },
+  {
+    "review_id": "REV-0552",
+    "branch_name": "Burger King - Saracoglu",
+    "platform": "yemeksepeti",
+    "date": "2026-05-26",
+    "rating": 5.0,
+    "text": "Sayın Müdürüm ekmek ve soğan jestiniz beni 1 saat güldürdü:) gündüz vermiş olduğum ev yemeği siparişinin notuydu … ellerinize sağlık süperdi 😁😁😁"
+  },
+  {
+    "review_id": "REV-0553",
+    "branch_name": "Burger King - Saracoglu",
+    "platform": "yemeksepeti",
+    "date": "2026-05-26",
+    "rating": 1.0,
+    "text": "Çok soğuk ve aşırı geç geldi"
+  },
+  {
+    "review_id": "REV-0554",
+    "branch_name": "Burger King - Saracoglu",
+    "platform": "yemeksepeti",
+    "date": "2026-05-26",
+    "rating": 5.0,
+    "text": "bu şube biri mi"
+  },
+  {
+    "review_id": "REV-0555",
+    "branch_name": "Burger King - Remzi Oguz Arik",
+    "platform": "yemeksepeti",
+    "date": "2026-05-26",
+    "rating": 3.0,
+    "text": "ekstra çikolata olsun diye fazladan para verdiğim dondurmanın içinden olması gereken default bonibonun da olmaması bana da şok oldu"
+  },
+  {
+    "review_id": "REV-0556",
+    "branch_name": "Burger King - Remzi Oguz Arik",
+    "platform": "yemeksepeti",
+    "date": "2026-05-26",
+    "rating": 4.0,
+    "text": "Patatesler kötüydü onun dışında teşekkürler"
+  },
+  {
+    "review_id": "REV-0557",
+    "branch_name": "Burger King - Remzi Oguz Arik",
+    "platform": "yemeksepeti",
+    "date": "2026-05-26",
+    "rating": 1.0,
+    "text": "malzeme az dağınık geliyor"
+  },
+  {
+    "review_id": "REV-0558",
+    "branch_name": "Burger King - Remzi Oguz Arik",
+    "platform": "yemeksepeti",
+    "date": "2026-05-26",
+    "rating": 1.0,
+    "text": "Soğuk geldi"
+  },
+  {
+    "review_id": "REV-0559",
+    "branch_name": "Burger King - Remzi Oguz Arik",
+    "platform": "yemeksepeti",
+    "date": "2026-05-26",
+    "rating": 1.0,
+    "text": "1 km uzaklığa tam 1 saatte geldi. O kadar soğuktuki patatesi taş gibi, hamburgerde tost gibi incecik olmuştu. İlk kez bu kadar kötü whopper menu gördüm. Ayrıca seçtiğim 2 sosta unutulmuş konmamıştı."
+  },
+  {
+    "review_id": "REV-0560",
+    "branch_name": "Burger King - Remzi Oguz Arik",
+    "platform": "yemeksepeti",
+    "date": "2026-05-26",
+    "rating": 1.0,
+    "text": "Süperdi buz gibi iyi gitti bu sıcaklarda içimiz ferahladı"
+  },
+  {
+    "review_id": "REV-0561",
+    "branch_name": "Burger King - Remzi Oguz Arik",
+    "platform": "yemeksepeti",
+    "date": "2026-05-26",
+    "rating": 5.0,
+    "text": "😋"
+  },
+  {
+    "review_id": "REV-0562",
+    "branch_name": "Burger King - Remzi Oguz Arik",
+    "platform": "yemeksepeti",
+    "date": "2026-05-26",
+    "rating": 1.0,
+    "text": "Yani bu kadar berbat olmaz dersiniz ve sizi şaşırtıp dahada berbat yapbiliyorlar"
+  },
+  {
+    "review_id": "REV-0563",
+    "branch_name": "Burger King - Remzi Oguz Arik",
+    "platform": "yemeksepeti",
+    "date": "2026-05-26",
+    "rating": 2.0,
+    "text": "Tart değil resmen kızarmaktan taşa dönmüş."
+  },
+  {
+    "review_id": "REV-0564",
+    "branch_name": "Burger King - Remzi Oguz Arik",
+    "platform": "yemeksepeti",
+    "date": "2026-05-26",
+    "rating": 1.0,
+    "text": "O kadar not yazmama rağmen hiç birine dikkat edilmemiş"
+  },
+  {
+    "review_id": "REV-0565",
+    "branch_name": "Burger King - Remzi Oguz Arik",
+    "platform": "yemeksepeti",
+    "date": "2026-05-26",
+    "rating": 1.0,
+    "text": "Her seferinde ekstra para ödeyip almama rağmen patates kızartmamın yarısından çoğu kapta olmuyor"
+  },
+  {
+    "review_id": "REV-0566",
+    "branch_name": "Burger King - Remzi Oguz Arik",
+    "platform": "yemeksepeti",
+    "date": "2026-05-26",
+    "rating": 1.0,
+    "text": "Çok geç geldi ve soğuktu"
+  },
+  {
+    "review_id": "REV-0567",
+    "branch_name": "Burger King - Remzi Oguz Arik",
+    "platform": "yemeksepeti",
+    "date": "2026-05-26",
+    "rating": 1.0,
+    "text": "Bugüne kadar verdiğim tüm siparişlerde ekstra isteklerimin hiçbiri gönderilmedi ya da konulmadı. Üstelik son siparişte soğan halkaları aşırı kızarmıştı. Ve hiçbir sos konulmamıştı. Aşırı özensizdi."
+  },
+  {
+    "review_id": "REV-0568",
+    "branch_name": "Burger King - Remzi Oguz Arik",
+    "platform": "yemeksepeti",
+    "date": "2026-05-26",
+    "rating": 1.0,
+    "text": "PATATESLER ÇOK LEZZETSİZDİ MEMNUN DEĞİLİM"
+  },
+  {
+    "review_id": "REV-0569",
+    "branch_name": "Burger King - Remzi Oguz Arik",
+    "platform": "yemeksepeti",
+    "date": "2026-05-26",
+    "rating": 5.0,
+    "text": "Çok lezzetli ve doyurucu, fiyatına göre 2 kişi bile doyabilir."
+  },
+  {
+    "review_id": "REV-0570",
+    "branch_name": "Burger King - Remzi Oguz Arik",
+    "platform": "yemeksepeti",
+    "date": "2026-05-26",
+    "rating": 1.0,
+    "text": "Soslar eksikti ve hamburgerlerin icine ekledigimiz hicbir sey konmamisti patatesler cok yagliydi ve bayatti"
+  },
+  {
+    "review_id": "REV-0571",
+    "branch_name": "Burger King - Cebeci",
+    "platform": "yemeksepeti",
+    "date": "2026-05-26",
+    "rating": 5.0,
+    "text": "super"
+  },
+  {
+    "review_id": "REV-0572",
+    "branch_name": "Burger King - Cebeci",
+    "platform": "yemeksepeti",
+    "date": "2026-05-26",
+    "rating": 5.0,
+    "text": "beğendim ama soğuk geldi"
+  },
+  {
+    "review_id": "REV-0573",
+    "branch_name": "Burger King - Cebeci",
+    "platform": "yemeksepeti",
+    "date": "2026-05-26",
+    "rating": 1.0,
+    "text": "Siparişim eksik geldi patatesler yoktu maalesef"
+  },
+  {
+    "review_id": "REV-0574",
+    "branch_name": "Burger King - Cebeci",
+    "platform": "yemeksepeti",
+    "date": "2026-05-26",
+    "rating": 1.0,
+    "text": "ürünler sıcak ama eksik menüden ayrı soğan halkası sipariş ettim ama menüye dahil olan soğan halkası gelmemiş patatesin yarısı yok rezalet"
+  }
+]
