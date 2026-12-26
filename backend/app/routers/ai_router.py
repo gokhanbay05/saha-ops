@@ -16,7 +16,7 @@ router = APIRouter(prefix="/api/ai", tags=["ai"])
 
 @router.get("/status")
 def ai_status(
-    current_user: User = Depends(require_roles("group_manager", "analyst", "branch_manager")),
+    current_user: User = Depends(require_roles("group_manager", "analyst", "super_admin", "branch_manager")),
 ):
     return get_ai_status()
 
@@ -25,7 +25,7 @@ def ai_status(
 def get_recommendation(
     branch_id: int = Query(...),
     category: str = Query(...),
-    current_user: User = Depends(require_roles("group_manager", "analyst")),
+    current_user: User = Depends(require_roles("group_manager", "analyst", "super_admin")),
     db: Session = Depends(get_db),
 ):
     cached = get_cached_recommendation(db, branch_id=branch_id, category=category)
@@ -35,7 +35,7 @@ def get_recommendation(
 @router.post("/recommendation")
 def create_recommendation(
     payload: AiRecommendRequest,
-    current_user: User = Depends(require_roles("group_manager", "analyst")),
+    current_user: User = Depends(require_roles("group_manager", "analyst", "super_admin")),
     db: Session = Depends(get_db),
 ):
     try:

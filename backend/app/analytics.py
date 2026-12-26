@@ -74,49 +74,49 @@ MONTH_NAMES_TR = [
 
 KELLEY_META = {
     "ic_sistemik": {
-        "label": "Şube İçi Operasyonel Sorun",
+        "label": "Bu Şubeye Özel İşleyiş Sorunu",
         "academic_label": "İçsel / Sistemik (Kelley)",
-        "owner": "Grup Müdürü → Restoran Müdürü",
+        "owner": "Restoran Müdürü",
         "tone": "danger",
         "summary": (
-            "Sorun birden fazla dijital platformda ve ardışık aylarda tekrar ediyor. "
-            "Kök neden dış platformdan değil, şube içi mutfak/hazırlık/paketleme sürecinden kaynaklanıyor."
+            "Sorun birden fazla dijital platformda ve aylardır sürüyor. "
+            "Kök neden dış platformdan değil, şube içi mutfak, hazırlık veya paketleme akışından kaynaklanıyor."
         ),
     },
     "tekil_3p_kanal": {
-        "label": "Tekil Platform (3P) Kaynaklı",
+        "label": "Yalnızca Tek Platformda Sorun",
         "academic_label": "Yüksek Ayırt Edicilik — Dışsal Kanal",
-        "owner": "E-Ticaret / Kurumsal Ticari İlişkiler",
+        "owner": "Platform / E-Ticaret Ekibi",
         "tone": "warning",
         "summary": (
             "Şikâyet oranı diğer kanallara kıyasla tek bir yemek platformunda belirgin şekilde yoğunlaşıyor. "
-            "Şube cezası yerine ilgili 3P platform SLA / kurye ve menü entegrasyonu incelenmelidir."
+            "Şube müdahalesi yerine ilgili 3P platform SLA, kurye ve menü entegrasyonu incelenmelidir."
         ),
     },
     "merkez_tedarik": {
-        "label": "Bölge Geneli Kronik (Merkez / Tedarik)",
+        "label": "Tüm Bölgede Ortak Ürün / Ambalaj Sorunu",
         "academic_label": "Yüksek Uzlaşım — Merkezi Standart",
-        "owner": "Kalite Güvence & Ürün Geliştirme",
+        "owner": "Merkez Kalite & Tedarik",
         "tone": "warning",
         "summary": (
             "Bu şube bölge ortalamasının üzerinde bir anomali göstermiyor; ancak aynı ürün/paketleme şikâyeti "
-            "bölgedeki tüm şubelerde kronik olarak yüksek. Tekil şubeyi suçlamak yerine merkezi reçete, ambalaj veya tedarik standardı incelenmelidir."
+            "bölgedeki tüm şubelerde kronik olarak yüksek. Merkezi reçete, ambalaj veya tedarik standardı incelenmelidir."
         ),
     },
     "bolge_kronik_surec": {
-        "label": "Bölge Geneli Kronik (Ortak Süreç)",
+        "label": "Tüm Bölgede Ortak İşleyiş Sorunu",
         "academic_label": "Yüksek Uzlaşım — Bölgesel Operasyon Standardı",
-        "owner": "Grup Müdürü (Tüm Bölge Standardı)",
+        "owner": "Bölge Operasyon Standardı",
         "tone": "warning",
         "summary": (
-            "Bu şube bölge ortalamasının altında/yakınında kalsa da sorun bölgedeki tüm şubelerde kronik biçimde yüksek. "
-            "Yalnızca bu şubeye özel müdahale yerine tüm bölgede ortak kontrol listesi, stok ve vardiya standardı uygulanmalıdır."
+            "Bu şube bölge ortalamasına yakın kalsa da sorun bölgedeki tüm şubelerde kronik biçimde yüksek. "
+            "Yalnızca bu şubeye özel müdahale yerine tüm bölgede ortak kontrol listesi ve stok standardı uygulanmalıdır."
         ),
     },
     "gecici_izleme": {
-        "label": "Normal Bant (İzleme)",
+        "label": "Normal Seviyede (Rutin Takip)",
         "academic_label": "Eşik Altı / Düşük Tutarlılık — İzleme Listesi",
-        "owner": "Operasyon İzleme",
+        "owner": "",
         "tone": "neutral",
         "summary": (
             "Bu şubede seçili sorun hem bölge ortalamasının hem de kronik alarm eşiğinin altında (veya dönemsel) seyrediyor. "
@@ -141,17 +141,21 @@ X_METRIC_META = {
         "unit": "sipariş/gün",
         "description": "Şubenin aylık ortalamada karşıladığı günlük toplam fiş/sipariş sayısı.",
     },
-    "courier_count": {
-        "label": "Aktif Kurye Sayısı",
-        "unit": "kurye",
-        "description": "Şube bölgesinde ortalama aktif hizmet veren kurye kapasitesi.",
-    },
-    "staff_count": {
-        "label": "Vardiya Çalışan Sayısı",
-        "unit": "kişi",
-        "description": "Şubede aktif görev yapan ortalama restoran personel sayısı.",
-    },
 }
+
+
+def _wilson_ci_95(k: int, n: int) -> tuple[float | None, float | None]:
+    """Wilson score 95% confidence interval for a binomial proportion (in %)."""
+    if n <= 0:
+        return None, None
+    z = 1.959964
+    p = k / n
+    denom = 1.0 + (z * z) / n
+    center = p + (z * z) / (2.0 * n)
+    half = z * math.sqrt((p * (1.0 - p) + (z * z) / (4.0 * n)) / n)
+    low = max(0.0, (center - half) / denom) * 100.0
+    high = min(1.0, (center + half) / denom) * 100.0
+    return round(low, 1), round(high, 1)
 
 
 def month_label_tr(ym: str) -> str:
@@ -320,9 +324,36 @@ def _compute_kelley_diagnosis(
 
     meta = KELLEY_META[kelley_type]
 
+    # Clean, manager-friendly labels for the 3 Kelley dimensions (full numbers stay in `?` detail tooltip!)
+    if consensus_high and status == "anomaly":
+        consensus_level = "Bölgede yaygın · bu şubede çok daha ağır"
+    elif consensus_high:
+        consensus_level = "Bölge genelinde yaygın"
+    elif consensus_partial:
+        consensus_level = "Bazı şubelerde de var"
+    elif status == "anomaly":
+        consensus_level = "Sadece bu şubede yüksek"
+    else:
+        consensus_level = "Düşük / normal"
+
+    if single_channel:
+        distinctiveness_level = f"Yalnızca {PLATFORM_META.get(dominant_platform, '')}"
+    elif rate_pct >= 15.0:
+        distinctiveness_level = "Tüm platformlarda var"
+    else:
+        distinctiveness_level = "Belirgin ayrışma yok"
+
+    consistency_level = "Aylardır sürekli" if consistent else "Dönemsel / geçici"
+
+    verdict_label = (
+        f"Yalnızca {PLATFORM_META.get(dominant_platform, '')} Kaynaklı"
+        if kelley_type == "tekil_3p_kanal" and dominant_platform
+        else meta["label"]
+    )
+
     return {
         "kelley_type": kelley_type,
-        "label": meta["label"],
+        "label": verdict_label,
         "academic_label": meta["academic_label"],
         "owner": meta["owner"],
         "tone": meta["tone"],
@@ -340,18 +371,10 @@ def _compute_kelley_diagnosis(
                 "key": "consensus",
                 "question": "Diğer şubelerde de var mı?",
                 "academic": "Uzlaşım",
-                "level": (
-                    f"Bölge Geneli ({branches_above}/{len(peer_rates)} şube)"
-                    if consensus_high
-                    else (
-                        f"Kısmi Yayılım ({branches_above}/{len(peer_rates)} şube)"
-                        if consensus_partial
-                        else f"Şubeye Özgü ({branches_above}/{len(peer_rates)} şube)"
-                    )
-                ),
-                "is_alert": not consensus_high and delta_pp >= rules.anomaly_delta_pp,
+                "level": consensus_level,
+                "is_alert": status == "anomaly",
                 "detail": (
-                    f"Bölgedeki {branches_above}/{len(peer_rates)} şubede yüksek seyrediyor "
+                    f"Bölgedeki {branches_above}/{len(peer_rates)} şubede eşik üzerinde seyrediyor "
                     f"(bölge ort. %{region_avg}, bu şube farkı {delta_pp:+.1f}p)."
                 ),
             },
@@ -359,15 +382,7 @@ def _compute_kelley_diagnosis(
                 "key": "distinctiveness",
                 "question": "Tek platformda mı, hepsinde mi?",
                 "academic": "Ayırt Edicilik",
-                "level": (
-                    f"Tek Kanal ({PLATFORM_META.get(dominant_platform, '')})"
-                    if single_channel
-                    else (
-                        f"Tüm Kanallarda Yüksek ({PLATFORM_META.get(dominant_platform, '')} baskın)"
-                        if dominant_but_multi
-                        else "Tüm Kanallarda Ortak"
-                    )
-                ),
+                "level": distinctiveness_level,
                 "is_alert": True if not single_channel and rate_pct >= 20 else single_channel,
                 "detail": " · ".join(
                     f"{p['label']} %{p['rate_pct']}" for p in platform_stats.values() if p["total"] > 0
@@ -375,9 +390,9 @@ def _compute_kelley_diagnosis(
             },
             {
                 "key": "consistency",
-                "question": "Geçici mi, aylardır sürekli mi?",
+                "question": "Ne zamandır sürüyor?",
                 "academic": "Tutarlılık",
-                "level": "Sürekli Tekrarlıyor" if consistent else "Dönemsel / Düşük",
+                "level": consistency_level,
                 "is_alert": consistent,
                 "detail": (
                     f"Son {len(recent_months)} ayın {active_recent_months} ayında tekrar etti "
@@ -553,12 +568,16 @@ def compute_issues_overview(
         for p_key in PLATFORM_META:
             mp = [r for r in m_all if r.platform == p_key]
             mp_neg = sum(1 for r in mp if _review_has_neg_category(r, selected_category))
+            ci_low, ci_high = _wilson_ci_95(mp_neg, len(mp))
             platform_series[p_key].append({
                 "month": ym,
                 "label": month_label_tr(ym),
                 "total": len(mp),
                 "neg_count": mp_neg,
-                "rate_pct": round((mp_neg / len(mp)) * 100, 1) if len(mp) >= rules.min_reviews_for_trend else None,
+                "low_sample": 0 < len(mp) < rules.min_reviews_for_trend,
+                "ci_low": ci_low,
+                "ci_high": ci_high,
+                "rate_pct": round((mp_neg / len(mp)) * 100, 1) if len(mp) >= 1 else None,
             })
 
     # Month-over-month delta for selected issue
@@ -795,7 +814,7 @@ def compute_branch_diagnosis(
     category: str = "Siparis_Dogrulugu_Eksik",
     x_metric: str = "orders_per_staff",
 ) -> dict[str, Any]:
-    if category not in OPERATIONAL_CATEGORIES:
+    if category != "ALL" and category not in OPERATIONAL_CATEGORIES:
         category = "Siparis_Dogrulugu_Eksik"
     if x_metric not in X_METRIC_META:
         x_metric = "orders_per_staff"
@@ -821,13 +840,16 @@ def compute_branch_diagnosis(
         target_branch, category, b_revs, all_branch_rates, active_months, rules
     )
 
-    # Sub-issues & mentioned products for this branch + category
+    # Sub-issues & mentioned products for this branch + category (or ALL)
     sub_counter = Counter()
     prod_counter = Counter()
     for r in b_revs:
         matched = False
         for a in r.aspects:
-            if a.category == category and a.sentiment == "negative":
+            if a.sentiment == "negative" and (
+                (category == "ALL" and a.category in OPERATIONAL_CATEGORIES)
+                or a.category == category
+            ):
                 matched = True
                 if a.sub_issue:
                     sub_counter[a.sub_issue] += 1
@@ -848,20 +870,23 @@ def compute_branch_diagnosis(
         for k, v in prod_counter.most_common(6)
     ]
 
-    # Branch platform monthly time series (require n>=3 to prevent misleading 1/1 = 100% spikes)
+    # Branch platform monthly time series — Wilson 95% CI + Visual Uncertainty Encoding (no hidden months!)
     branch_platform_series = []
     for p_key, p_label in PLATFORM_META.items():
         pts = []
         for ym in active_months:
             m_revs = [r for r in b_revs if r.month_key == ym and r.platform == p_key]
             m_neg = sum(1 for r in m_revs if _review_has_neg_category(r, category))
+            ci_low, ci_high = _wilson_ci_95(m_neg, len(m_revs))
             pts.append({
                 "month": ym,
                 "label": month_label_tr(ym),
                 "total": len(m_revs),
                 "neg_count": m_neg,
-                "low_sample": 0 < len(m_revs) < 3,
-                "rate_pct": round((m_neg / len(m_revs)) * 100, 1) if len(m_revs) >= 3 else None,
+                "low_sample": 0 < len(m_revs) < rules.min_reviews_for_trend,
+                "ci_low": ci_low,
+                "ci_high": ci_high,
+                "rate_pct": round((m_neg / len(m_revs)) * 100, 1) if len(m_revs) >= 1 else None,
             })
         branch_platform_series.append({"key": p_key, "label": p_label, "points": pts})
 
@@ -872,33 +897,45 @@ def compute_branch_diagnosis(
         metrics_by_branch[m.branch_id].append(m)
         metrics_lookup[(m.branch_id, m.month_key)] = m
 
-    def _avg_telemetry(rows: list[BranchOperationalMetric]) -> dict[str, Any]:
+    def _latest_telemetry(rows: list[BranchOperationalMetric]) -> dict[str, Any]:
         if not rows:
             return {
-                "staff_count": 0.0,
-                "daily_orders": 0.0,
+                "staff_count": 0,
+                "daily_orders": 0,
                 "orders_per_staff": 0.0,
                 "avg_prep_minutes": 0.0,
-                "courier_count": 0.0,
+                "courier_count": 0,
                 "data_source": "calibrated_synthetic",
             }
-        staff = sum(x.staff_count for x in rows) / len(rows)
-        orders = sum(x.daily_orders for x in rows) / len(rows)
-        ops = sum((x.daily_orders / x.staff_count) for x in rows if x.staff_count) / len(rows)
-        prep = sum(x.avg_prep_minutes for x in rows) / len(rows)
-        couriers = sum(x.courier_count for x in rows) / len(rows)
-        sources = {x.data_source for x in rows}
+        latest = rows[-1]
+        ops = round(latest.daily_orders / latest.staff_count, 1) if latest.staff_count else 0.0
         return {
-            "staff_count": round(staff, 1),
-            "daily_orders": round(orders, 0),
-            "orders_per_staff": round(ops, 1),
-            "avg_prep_minutes": round(prep, 1),
-            "courier_count": round(couriers, 1),
-            "data_source": "analyst_updated" if "analyst_updated" in sources else "calibrated_synthetic",
+            "staff_count": int(latest.staff_count),
+            "daily_orders": int(latest.daily_orders),
+            "orders_per_staff": ops,
+            "avg_prep_minutes": round(float(latest.avg_prep_minutes), 1),
+            "courier_count": int(latest.courier_count),
+            "data_source": latest.data_source,
         }
 
-    branch_tel = _avg_telemetry(metrics_by_branch[target_branch.id])
-    region_tel = _avg_telemetry(all_metrics)
+    latest_per_branch = [
+        metrics_by_branch[b.id][-1] for b in branches if metrics_by_branch[b.id]
+    ]
+    branch_tel = _latest_telemetry(metrics_by_branch[target_branch.id])
+    if latest_per_branch:
+        n_b = len(latest_per_branch)
+        region_tel = {
+            "staff_count": int(round(sum(x.staff_count for x in latest_per_branch) / n_b)),
+            "daily_orders": int(round(sum(x.daily_orders for x in latest_per_branch) / n_b)),
+            "orders_per_staff": round(
+                sum((x.daily_orders / x.staff_count) for x in latest_per_branch if x.staff_count) / n_b, 1
+            ),
+            "avg_prep_minutes": round(sum(x.avg_prep_minutes for x in latest_per_branch) / n_b, 1),
+            "courier_count": int(round(sum(x.courier_count for x in latest_per_branch) / n_b)),
+            "data_source": "calibrated_synthetic",
+        }
+    else:
+        region_tel = _latest_telemetry([])
 
     # Cross-branch Scatter Plot + OLS Regression (monthly branch points across all branches!)
     scatter_points = []
@@ -947,7 +984,7 @@ def compute_branch_diagnosis(
             continue
         b_neg_all = sum(1 for r in b_revs_all if _review_has_neg_category(r, category))
         y_b = round((b_neg_all / len(b_revs_all)) * 100, 1)
-        b_tel_avg = _avg_telemetry(b_m_rows)
+        b_tel_avg = _latest_telemetry(b_m_rows)
         if x_metric == "orders_per_staff":
             x_b = b_tel_avg["orders_per_staff"]
         elif x_metric == "avg_prep_minutes":
@@ -1010,6 +1047,7 @@ def compute_branch_diagnosis(
             "label": CATEGORY_META[cat]["label"],
             "short": CATEGORY_META[cat]["short"],
             "rate_pct": b_rate,
+            "region_avg_pct": reg_mean,
             "neg_count": b_neg,
             "delta_pp": d_pp,
             "status": (
@@ -1018,6 +1056,32 @@ def compute_branch_diagnosis(
                 else ("chronic_region" if reg_mean >= rules.chronic_threshold_pct else "normal")
             ),
         })
+
+    # Active open action cases for this branch (for Genel Özet view!)
+    branch_cases = (
+        db.query(ActionCase)
+        .filter(ActionCase.branch_id == target_branch.id, ActionCase.status != "closed")
+        .order_by(ActionCase.updated_at.desc())
+        .all()
+    )
+    branch_open_cases = [
+        {
+            "id": c.id,
+            "case_code": c.case_code,
+            "category": c.category,
+            "category_label": CATEGORY_META.get(c.category, {}).get("short", c.category),
+            "title": c.title,
+            "current_step": c.current_step,
+            "status": c.status,
+            "baseline_rate_pct": c.baseline_rate_pct,
+            "target_rate_pct": c.target_rate_pct,
+        }
+        for c in branch_cases
+    ]
+
+    # Overall ALL-issues rate for this branch (for sticky Genel Özet pill!)
+    all_neg_b = sum(1 for r in b_revs if _review_has_neg_category(r, "ALL"))
+    all_rate_b = round((all_neg_b / len(b_revs)) * 100, 1) if b_revs else 0.0
 
     # Sample evidence quotes for the LLM Coming Soon preview
     sample_quotes = []
@@ -1064,7 +1128,11 @@ def compute_branch_diagnosis(
         },
         "branches_list": branches_list_enriched,
         "selected_category": category,
-        "selected_category_label": CATEGORY_META[category]["label"],
+        "selected_category_label": (
+            "Genel Özet (Tüm Sorunlar)" if category == "ALL" else CATEGORY_META[category]["label"]
+        ),
+        "all_issues_rate_pct": all_rate_b,
+        "branch_open_cases": branch_open_cases,
         "branch_categories": branch_categories,
         "diagnosis": diagnosis,
         "top_sub_issues": top_sub_issues,
@@ -1103,7 +1171,7 @@ def compute_branch_diagnosis(
             ),
             "planned_inputs": {
                 "branch": target_branch.short_name,
-                "category": CATEGORY_META[category]["label"],
+                "category": "Tüm Operasyonel Sorunlar" if category == "ALL" else CATEGORY_META[category]["label"],
                 "complaint_rate": f"%{diagnosis['rate_pct']} ({diagnosis['delta_pp']:+.1f}p bölge farkı)",
                 "kelley_diagnosis": diagnosis["label"],
                 "top_sub_issues": [s["label"] for s in top_sub_issues[:3]],
@@ -1156,21 +1224,65 @@ def compute_my_branch_overview(db: Session, branch_id: int) -> dict[str, Any]:
         })
     category_breakdown.sort(key=lambda x: -x["rate_pct"])
 
-    # Platform monthly trend (overall negative rate)
+    rules = get_or_create_rules(db)
+    # Platform monthly trend (overall negative rate) with Wilson 95% CI (no hidden low-sample months!)
     platform_series = []
     for p_key, p_label in PLATFORM_META.items():
         pts = []
         for ym in active_months:
             mp = [r for r in reviews if r.month_key == ym and r.platform == p_key]
             mp_neg = sum(1 for r in mp if _review_has_neg_category(r, "ALL"))
+            ci_low, ci_high = _wilson_ci_95(mp_neg, len(mp))
             pts.append({
                 "month": ym,
                 "label": month_label_tr(ym),
                 "total": len(mp),
                 "neg_count": mp_neg,
-                "rate_pct": round((mp_neg / len(mp)) * 100, 1) if len(mp) >= 3 else None,
+                "low_sample": 0 < len(mp) < rules.min_reviews_for_trend,
+                "ci_low": ci_low,
+                "ci_high": ci_high,
+                "rate_pct": round((mp_neg / len(mp)) * 100, 1) if len(mp) >= 1 else None,
             })
         platform_series.append({"key": p_key, "label": p_label, "points": pts})
+
+    # Platform overall breakdown + top sub-issues & products for Branch Manager daily briefing
+    platform_breakdown = []
+    for p_key, p_label in PLATFORM_META.items():
+        p_revs = [r for r in reviews if r.platform == p_key]
+        p_neg = sum(1 for r in p_revs if _review_has_neg_category(r, "ALL"))
+        platform_breakdown.append({
+            "platform": p_key,
+            "label": p_label,
+            "total": len(p_revs),
+            "neg_count": p_neg,
+            "rate_pct": round((p_neg / len(p_revs)) * 100, 1) if p_revs else 0.0,
+        })
+
+    sub_counter = Counter()
+    prod_counter = Counter()
+    for r in reviews:
+        has_neg = False
+        for a in r.aspects:
+            if a.sentiment == "negative" and a.category in OPERATIONAL_CATEGORIES:
+                has_neg = True
+                if a.sub_issue:
+                    sub_counter[a.sub_issue] += 1
+        if has_neg:
+            try:
+                for p in json.loads(r.mentioned_products_json or "[]"):
+                    if p:
+                        prod_counter[p] += 1
+            except Exception:
+                pass
+
+    top_sub_issues = [
+        {"sub_issue": k, "label": k.replace("_", " ").capitalize(), "count": v}
+        for k, v in sub_counter.most_common(6)
+    ]
+    top_products = [
+        {"product": k, "count": v}
+        for k, v in prod_counter.most_common(6)
+    ]
 
     latest_m = metrics[-1] if metrics else None
     recent_reviews = []
@@ -1225,6 +1337,9 @@ def compute_my_branch_overview(db: Session, branch_id: int) -> dict[str, Any]:
             "courier_count": latest_m.courier_count if latest_m else 0,
         },
         "category_breakdown": category_breakdown,
+        "platform_breakdown": platform_breakdown,
+        "top_sub_issues": top_sub_issues,
+        "top_products": top_products,
         "platform_time_series": {
             "months": [month_label_tr(m) for m in active_months],
             "platforms": platform_series,

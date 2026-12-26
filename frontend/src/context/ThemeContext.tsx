@@ -20,9 +20,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const root = document.documentElement
     if (theme === 'dark') {
-      root.classList.add('dark')
+      root.classList.add('dark', 'dark-mode')
     } else {
-      root.classList.remove('dark')
+      root.classList.remove('dark', 'dark-mode')
     }
     localStorage.setItem(THEME_KEY, theme)
   }, [theme])

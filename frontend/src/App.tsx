@@ -1,176 +1,240 @@
-import { useEffect, useState } from 'react'
-import { Activity, GitBranch, Layers, ListChecks, Sliders, Store } from 'lucide-react'
-import { AuthProvider, useAuth } from './context/AuthContext'
-import { ThemeProvider } from './context/ThemeContext'
-import { apiRequest } from './api/client'
-import type { ActionCase } from './types/api'
-import { LoginPage } from './features/auth/LoginPage'
-import { AppShell, type NavTab } from './components/layout/AppShell'
-import { IssuesOverviewPage } from './features/issues/IssuesOverviewPage'
-import { BranchDiagnosisPage } from './features/branch-diagnosis/BranchDiagnosisPage'
-import { ProcessTrackerPage } from './features/process-tracker/ProcessTrackerPage'
-import { MyBranchPage } from './features/branch-portal/MyBranchPage'
-import { AnalystRulesPage } from './features/analyst/AnalystRulesPage'
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import {
+  Building02,
+  CheckDone01,
+  GitBranch01,
+  Grid01,
+  Sliders04,
+} from "@untitledui/icons";
+import { AuthProvider, useAuth } from "./context/AuthContext";
+import { ThemeProvider } from "./context/ThemeContext";
+import { ToastProvider } from "./context/ToastContext";
+import { apiRequest } from "./api/client";
+import type { ActionCase } from "./types/api";
+import { LoginPage } from "./features/auth/LoginPage";
+import { AppShell, type NavTab } from "./components/layout/AppShell";
+import { IssuesOverviewPage } from "./features/issues/IssuesOverviewPage";
+import { BranchDiagnosisPage } from "./features/branch-diagnosis/BranchDiagnosisPage";
+import { ProcessTrackerPage } from "./features/process-tracker/ProcessTrackerPage";
+import { MyBranchPage } from "./features/branch-portal/MyBranchPage";
+import { AnalystRulesPage, type SystemTab } from "./features/analyst/AnalystRulesPage";
 
+const SYSTEM_TAB_IDS: Record<string, SystemTab> = {
+  "sys-rules": "rules",
+  "sys-data": "data",
+  "sys-absa": "absa",
+  "sys-org": "org",
+  "sys-logs": "logs",
+};
+
+/**
+ * Main authenticated router & workspace coordinator.
+ * Maps role-based single-sidebar navigation (including indented System Management links).
+ */
 function AuthenticatedWorkspace() {
-  const { user, loading } = useAuth()
+  const { user, loading } = useAuth();
 
-  const [activeTab, setActiveTab] = useState<string>('')
-  const [selectedCategory, setSelectedCategory] = useState<string>('Siparis_Dogrulugu_Eksik')
-  const [selectedBranchId, setSelectedBranchId] = useState<number>(1)
-  const [focusedCaseId, setFocusedCaseId] = useState<number | null>(null)
-  const [pendingBadgeCount, setPendingBadgeCount] = useState<number>(0)
+  const [activeTab, setActiveTab] = useState<string>("");
+  const [selectedCategory, setSelectedCategory] = useState<string>("Siparis_Dogrulugu_Eksik");
+  const [diagnosisCategory, setDiagnosisCategory] = useState<string>("ALL");
+  const [selectedBranchId, setSelectedBranchId] = useState<number>(1);
+  const [focusedCaseId, setFocusedCaseId] = useState<number | null>(null);
+  const [pendingBadgeCount, setPendingBadgeCount] = useState<number>(0);
 
   useEffect(() => {
-    if (!user) return
-    if (user.role === 'group_manager') {
-      setActiveTab('issues')
-    } else if (user.role === 'branch_manager') {
-      setActiveTab('my-branch')
-    } else if (user.role === 'analyst') {
-      setActiveTab('analyst-console')
+    if (!user) return;
+    if (user.role === "group_manager") {
+      setActiveTab("issues");
+    } else if (user.role === "branch_manager") {
+      setActiveTab("my-branch");
+    } else if (user.role === "analyst" || user.role === "super_admin") {
+      setActiveTab("sys-rules");
     }
-  }, [user])
+  }, [user]);
 
   function refreshPendingBadge() {
-    if (!user || user.role === 'analyst') {
-      setPendingBadgeCount(0)
-      return
+    if (!user || user.role === "analyst" || user.role === "super_admin") {
+      setPendingBadgeCount(0);
+      return;
     }
-    apiRequest<{ items: ActionCase[] }>('/api/cases')
+    apiRequest<{ items: ActionCase[] }>("/api/cases")
       .then((res) => {
-        if (user.role === 'group_manager') {
+        if (user.role === "group_manager") {
+          setPendingBadgeCount(
+            res.items.filter(
+              (c) => c.current_step === 3 && c.status === "waiting_manager_approval",
+            ).length,
+          );
+        } else if (user.role === "branch_manager") {
           setPendingBadgeCount(
             res.items.filter(
               (c) =>
-                c.status === 'waiting_manager_approval' ||
-                (c.status === 'revision_requested' && c.current_step <= 2),
+                c.current_step === 2 &&
+                (c.status === "waiting_branch_feedback" || c.status === "revision_requested"),
             ).length,
-          )
-        } else if (user.role === 'branch_manager') {
-          setPendingBadgeCount(
-            res.items.filter(
-              (c) =>
-                c.current_step === 3 &&
-                (c.status === 'waiting_branch_feedback' || c.status === 'revision_requested'),
-            ).length,
-          )
+          );
         }
       })
-      .catch(() => setPendingBadgeCount(0))
+      .catch(() => setPendingBadgeCount(0));
   }
 
   useEffect(() => {
-    refreshPendingBadge()
+    refreshPendingBadge();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user, activeTab])
+  }, [user, activeTab]);
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 text-sm text-slate-500">
-        Oturum kontrol ediliyor...
+      <div className="flex min-h-dvh flex-col items-center justify-center gap-3 bg-primary text-sm text-tertiary">
+        <div className="size-5 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+        <span className="text-xs font-medium text-tertiary">Oturum kontrol ediliyor...</span>
       </div>
-    )
+    );
   }
 
   if (!user) {
-    return <LoginPage />
+    return <LoginPage />;
   }
 
   const tabs: NavTab[] =
-    user.role === 'group_manager'
+    user.role === "group_manager"
       ? [
-          { id: 'issues', label: 'Sorun Merkezi', icon: <Layers className="h-4 w-4" /> },
-          { id: 'diagnosis', label: 'Şube Kök Neden', icon: <GitBranch className="h-4 w-4" /> },
+          { id: "issues", label: "Bölge Özeti", icon: <Grid01 className="size-4.5" /> },
+          { id: "diagnosis", label: "Şube Analizi", icon: <GitBranch01 className="size-4.5" /> },
           {
-            id: 'processes',
-            label: 'Süreç Takibi & Onaylar',
-            icon: <ListChecks className="h-4 w-4" />,
+            id: "processes",
+            label: "Aksiyonlar",
+            icon: <CheckDone01 className="size-4.5" />,
             badge: pendingBadgeCount,
           },
         ]
-      : user.role === 'branch_manager'
+      : user.role === "branch_manager"
         ? [
-            { id: 'my-branch', label: 'Şubem', icon: <Store className="h-4 w-4" /> },
+            { id: "my-branch", label: "Şubem", icon: <Building02 className="size-4.5" /> },
             {
-              id: 'processes',
-              label: 'Atanan Süreçler',
-              icon: <ListChecks className="h-4 w-4" />,
+              id: "processes",
+              label: "Aksiyonlar",
+              icon: <CheckDone01 className="size-4.5" />,
               badge: pendingBadgeCount,
             },
           ]
         : [
+            { id: "issues", label: "Bölge Özeti", icon: <Grid01 className="size-4.5" /> },
+            { id: "diagnosis", label: "Şube Analizi", icon: <GitBranch01 className="size-4.5" /> },
             {
-              id: 'analyst-console',
-              label: 'Kural & Veri Yönetimi',
-              icon: <Sliders className="h-4 w-4" />,
+              id: "sys-group",
+              label: "Sistem Yönetimi",
+              icon: <Sliders04 className="size-4.5" />,
+              dividerBefore: true,
+              children: [
+                { id: "sys-rules", label: "Kural & Eşikler" },
+                { id: "sys-data", label: "Veri Denetimi" },
+                { id: "sys-absa", label: "ABSA Doğrulama" },
+                { id: "sys-org", label: "Organizasyon & Ekip" },
+                { id: "sys-logs", label: "İşlem Geçmişi" },
+              ],
             },
-            {
-              id: 'issues',
-              label: 'Sorun Merkezi',
-              icon: <Activity className="h-4 w-4" />,
-            },
-            {
-              id: 'diagnosis',
-              label: 'Şube Kök Neden',
-              icon: <GitBranch className="h-4 w-4" />,
-            },
-          ]
+          ];
+
+  const isSystemConsoleRole = user.role === "analyst" || user.role === "super_admin";
+  const activeSystemSection = SYSTEM_TAB_IDS[activeTab] ?? null;
+
+  function handleSelectTab(tabId: string) {
+    if (tabId === "diagnosis") {
+      setDiagnosisCategory("ALL");
+    }
+    setActiveTab(tabId);
+  }
 
   return (
-    <AppShell tabs={tabs} activeTab={activeTab} onSelectTab={setActiveTab}>
-      {activeTab === 'issues' && (user.role === 'group_manager' || user.role === 'analyst') && (
-        <IssuesOverviewPage
-          selectedCategory={selectedCategory}
-          onChangeCategory={setSelectedCategory}
-          readOnly={user.role === 'analyst'}
-          onOpenBranchDiagnosis={(branchId, cat) => {
-            setSelectedBranchId(branchId)
-            setSelectedCategory(cat)
-            setActiveTab('diagnosis')
-          }}
-          onOpenProcesses={() => setActiveTab('processes')}
-        />
-      )}
+    <AppShell tabs={tabs} activeTab={activeTab} onSelectTab={handleSelectTab}>
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={activeTab}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.12, ease: "easeOut" }}
+        >
+          {activeTab === "issues" && (user.role === "group_manager" || isSystemConsoleRole) && (
+            <IssuesOverviewPage
+              selectedCategory={selectedCategory}
+              onChangeCategory={setSelectedCategory}
+              readOnly={isSystemConsoleRole}
+              onOpenBranchDiagnosis={(branchId, cat) => {
+                setSelectedBranchId(branchId);
+                setDiagnosisCategory(cat);
+                setActiveTab("diagnosis");
+              }}
+              onOpenProcesses={
+                user.role === "group_manager" ? () => setActiveTab("processes") : undefined
+              }
+            />
+          )}
 
-      {activeTab === 'diagnosis' && (user.role === 'group_manager' || user.role === 'analyst') && (
-        <BranchDiagnosisPage
-          branchId={selectedBranchId}
-          category={selectedCategory}
-          onChangeBranch={setSelectedBranchId}
-          onChangeCategory={setSelectedCategory}
-          onBackToIssues={() => setActiveTab('issues')}
-          onCaseCreated={(caseId) => {
-            setFocusedCaseId(caseId)
-            refreshPendingBadge()
-            setActiveTab('processes')
-          }}
-        />
-      )}
+          {activeTab === "diagnosis" && (user.role === "group_manager" || isSystemConsoleRole) && (
+            <BranchDiagnosisPage
+              branchId={selectedBranchId}
+              category={diagnosisCategory}
+              onChangeBranch={setSelectedBranchId}
+              onChangeCategory={setDiagnosisCategory}
+              onBackToIssues={() => setActiveTab("issues")}
+              onOpenProcess={
+                user.role === "group_manager"
+                  ? (caseId) => {
+                      setFocusedCaseId(caseId);
+                      setActiveTab("processes");
+                    }
+                  : undefined
+              }
+              onCaseCreated={(caseId) => {
+                setFocusedCaseId(caseId);
+                refreshPendingBadge();
+                setActiveTab("processes");
+              }}
+            />
+          )}
 
-      {activeTab === 'processes' &&
-        (user.role === 'group_manager' || user.role === 'branch_manager') && (
-          <ProcessTrackerPage
-            initialCaseId={focusedCaseId}
-            onCasesChanged={refreshPendingBadge}
-          />
-        )}
+          {activeTab === "my-branch" && user.role === "branch_manager" && (
+            <MyBranchPage onOpenProcesses={() => setActiveTab("processes")} />
+          )}
 
-      {activeTab === 'my-branch' && user.role === 'branch_manager' && (
-        <MyBranchPage onOpenProcesses={() => setActiveTab('processes')} />
-      )}
+          {activeTab === "processes" && !isSystemConsoleRole && (
+            <ProcessTrackerPage
+              initialCaseId={focusedCaseId}
+              onCasesChanged={() => {
+                setFocusedCaseId(null);
+                refreshPendingBadge();
+              }}
+            />
+          )}
 
-      {activeTab === 'analyst-console' && user.role === 'analyst' && <AnalystRulesPage />}
+          {activeSystemSection && isSystemConsoleRole && (
+            <AnalystRulesPage
+              activeTab={activeSystemSection}
+              onNavigateTab={(next) => setActiveTab(`sys-${next}`)}
+              onOpenBranchDiagnosis={(branchId) => {
+                setSelectedBranchId(branchId);
+                setDiagnosisCategory("ALL");
+                setActiveTab("diagnosis");
+              }}
+            />
+          )}
+        </motion.div>
+      </AnimatePresence>
     </AppShell>
-  )
+  );
 }
 
 export default function App() {
   return (
     <ThemeProvider>
       <AuthProvider>
-        <AuthenticatedWorkspace />
+        <ToastProvider>
+          <AuthenticatedWorkspace />
+        </ToastProvider>
       </AuthProvider>
     </ThemeProvider>
-  )
+  );
 }

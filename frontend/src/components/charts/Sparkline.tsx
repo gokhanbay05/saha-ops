@@ -7,8 +7,9 @@ interface SparklineProps {
 
 export function Sparkline({ values, isAlert = false }: SparklineProps) {
   const { theme } = useTheme()
+  const isDark = theme === 'dark'
   if (!values || values.length < 2) {
-    return <span className="text-xs text-slate-400 dark:text-zinc-500">—</span>
+    return <span className="text-xs text-quaternary">—</span>
   }
   const width = 92
   const height = 26
@@ -25,7 +26,7 @@ export function Sparkline({ values, isAlert = false }: SparklineProps) {
 
   const polylinePoints = coords.map((c) => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ')
   const last = coords[coords.length - 1]
-  const stroke = isAlert ? '#ef4444' : theme === 'dark' ? '#38bdf8' : '#0a4c75'
+  const stroke = isAlert ? (isDark ? '#f97066' : '#d92d20') : isDark ? '#f4f4f5' : '#18181b'
 
   return (
     <svg width={width} height={height} className="overflow-visible">

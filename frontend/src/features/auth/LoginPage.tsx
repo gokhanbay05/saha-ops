@@ -1,183 +1,350 @@
-import React, { useState } from 'react'
-import { Lock, Mail, Moon, ShieldCheck, Sun } from 'lucide-react'
-import { useAuth } from '../../context/AuthContext'
-import { useTheme } from '../../context/ThemeContext'
+import type { FormEvent } from "react";
+import { useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import {
+  AlertOctagon,
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle,
+  Compass03,
+  Lock01,
+  Mail01,
+  Moon01,
+  Rocket02,
+  Sun,
+} from "@untitledui/icons";
+import { Tabs } from "@/components/application/tabs/tabs";
+import { Avatar } from "@/components/base/avatar/avatar";
+import { Badge } from "@/components/base/badges/badges";
+import { Button } from "@/components/base/buttons/button";
+import { ButtonUtility } from "@/components/base/buttons/button-utility";
+import { Input } from "@/components/base/input/input";
+import { cx } from "@/utils/cx";
+import { apiRequest } from "../../api/client";
+import { useAuth } from "../../context/AuthContext";
+import { useTheme } from "../../context/ThemeContext";
+import { EASE_OUT_FAST } from "../../lib/motion";
+import { LoginOnboardingPane } from "./LoginOnboardingPane";
+import { LoginShowcasePanel } from "./LoginShowcasePanel";
 
-const TEST_ACCOUNTS = [
-  {
-    label: 'Grup Müdürü (Bölge)',
-    email: 'mudur@qsr.local',
-    desc: '15 şube · Sorun Merkezi, Kök Neden, Onaylar',
-  },
-  {
-    label: 'Cebeci Şube Müdürü',
-    email: 'cebeci@qsr.local',
-    desc: 'Cebeci şubesi · kadro güncelleme & süreçler',
-  },
-  {
-    label: 'Saraçoğlu Şube Müdürü',
-    email: 'saracoglu@qsr.local',
-    desc: 'Saraçoğlu · bekleyen saha geri bildirimi',
-  },
-  {
-    label: 'Sistem Analisti',
-    email: 'analist@qsr.local',
-    desc: 'Eşik kuralları, operasyon verisi & ABSA',
-  },
-]
+const DEMO_ACCOUNTS = [
+  { initials: "GM", role: "Grup Müdürü", scope: "Ankara Çankaya", email: "mudur@qsr.local" },
+  { initials: "CB", role: "Şube Müdürü", scope: "Cebeci", email: "cebeci@qsr.local" },
+  { initials: "AR", role: "Şube Müdürü", scope: "Armada AVM", email: "armada@qsr.local" },
+  { initials: "VA", role: "Veri Analisti", scope: "Kural Motoru", email: "analist@qsr.local" },
+  { initials: "SY", role: "Sistem Yöneticisi", scope: "Tüm Bölgeler", email: "admin@qsr.local" },
+];
 
+function ErrorBanner({ message }: { message: string }) {
+  return (
+    <div className="flex items-start gap-2.5 rounded-lg border border-error_subtle bg-error-primary px-3.5 py-2.5 text-xs font-medium text-error-primary">
+      <AlertOctagon className="mt-0.5 size-4 shrink-0 text-fg-error-primary" />
+      <span>{message}</span>
+    </div>
+  );
+}
+
+/** Split-screen SaaS showcase and authentication page built on Untitled UI React. */
 export function LoginPage() {
-  const { login } = useAuth()
-  const { theme, toggleTheme } = useTheme()
-  const [email, setEmail] = useState('mudur@qsr.local')
-  const [password, setPassword] = useState('123456')
-  const [error, setError] = useState<string | null>(null)
-  const [submitting, setSubmitting] = useState(false)
+  const { login } = useAuth();
+  const { theme, toggleTheme } = useTheme();
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault()
-    setError(null)
-    setSubmitting(true)
+  const [panelTab, setPanelTab] = useState<"demo" | "setup">("demo");
+  const [authMode, setAuthMode] = useState<"login" | "forgot">("login");
+  const [email, setEmail] = useState("mudur@qsr.local");
+  const [password, setPassword] = useState("123456");
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [resetEmail, setResetEmail] = useState("");
+  const [resetSubmitting, setResetSubmitting] = useState(false);
+  const [resetError, setResetError] = useState<string | null>(null);
+  const [resetSuccess, setResetSuccess] = useState<string | null>(null);
+
+  async function handleLoginSubmit(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setSubmitting(true);
     try {
-      await login(email, password)
+      await login(email.trim(), password);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Giriş yapılamadı.')
+      setError(err instanceof Error ? err.message : "Giriş yapılamadı.");
     } finally {
-      setSubmitting(false)
+      setSubmitting(false);
+    }
+  }
+
+  async function handleForgotSubmit(e: FormEvent) {
+    e.preventDefault();
+    setResetError(null);
+    setResetSuccess(null);
+    setResetSubmitting(true);
+    try {
+      const res = await apiRequest<{ message: string }>("/api/auth/forgot-password", {
+        method: "POST",
+        body: JSON.stringify({ email: resetEmail.trim() }),
+      });
+      setResetSuccess(res.message);
+    } catch (err) {
+      setResetError(err instanceof Error ? err.message : "Şifre sıfırlama talebi gönderilemedi.");
+    } finally {
+      setResetSubmitting(false);
     }
   }
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center bg-[#f4f7fa] px-4 py-12 transition-colors dark:bg-[#121215]">
-      <button
-        type="button"
-        onClick={toggleTheme}
-        title={theme === 'dark' ? 'Açık Tema' : 'Koyu Tema'}
-        className="absolute right-6 top-6 inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-xs transition hover:bg-slate-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
-      >
-        {theme === 'dark' ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4" />}
-      </button>
+    <div className="flex min-h-dvh flex-col bg-primary text-primary lg:h-dvh lg:flex-row lg:overflow-hidden">
+      <LoginShowcasePanel />
 
-      <div className="grid w-full max-w-4xl grid-cols-1 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm lg:grid-cols-12 dark:border-zinc-800 dark:bg-zinc-900">
-        {/* Left pane */}
-        <div className="flex flex-col justify-between bg-[#0a4c75] p-8 text-white lg:col-span-5 lg:p-10 dark:bg-zinc-950 dark:border-r dark:border-zinc-800">
-          <div>
-            <div className="flex items-center gap-2 select-none">
-              <span className="h-2.5 w-2.5 rounded-full bg-sky-300" />
-              <span className="text-xl font-bold tracking-tight">saha</span>
-            </div>
-            <h1 className="mt-6 text-2xl font-semibold leading-snug tracking-tight">
-              Çok Kaynaklı Müşteri Geri Bildirimi & Bölge Operasyon Analizi
-            </h1>
-            <p className="mt-3 text-sm leading-relaxed text-sky-100/80 dark:text-zinc-400">
-              Sorun odaklı bölgesel izleme, şube bazlı kök neden ve iş yükü çapraz analizi, geri
-              beslemeli yönetici onay akışı.
-            </p>
-          </div>
+      {/* RIGHT PANEL (~46%): Pure Untitled UI Auth Sheet */}
+      <section className="relative flex flex-1 flex-col justify-between border-t border-secondary bg-primary px-6 py-6 sm:px-10 lg:w-[46%] lg:border-l lg:border-t-0 lg:px-12 lg:py-8">
+        <div className="flex items-center justify-between gap-3">
+          <Tabs
+            selectedKey={panelTab}
+            onSelectionChange={(key) => setPanelTab(String(key) as "demo" | "setup")}
+            className="w-auto"
+          >
+            <Tabs.List type="button-border" size="sm">
+              <Tabs.Item id="demo" icon={Compass03}>
+                Canlı Demo
+              </Tabs.Item>
+              <Tabs.Item id="setup" icon={Rocket02}>
+                Kendi Markanı Kur
+              </Tabs.Item>
+            </Tabs.List>
+          </Tabs>
 
-          <div className="mt-8 space-y-2 border-t border-white/15 pt-6 text-xs text-sky-100/75 dark:border-zinc-800 dark:text-zinc-400">
-            <div className="flex items-center gap-2">
-              <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-300" />
-              <span>Rol tabanlı yetki ve şube veri izolasyonu</span>
-            </div>
-            <div>Ankara Çankaya · 15 Şube · 3.856 Yorum</div>
-          </div>
+          <ButtonUtility
+            color="secondary"
+            size="sm"
+            icon={theme === "dark" ? Sun : Moon01}
+            tooltip={theme === "dark" ? "Açık Tema" : "Koyu Tema"}
+            onPress={toggleTheme}
+          />
         </div>
 
-        {/* Right form */}
-        <div className="p-8 lg:col-span-7 lg:p-10">
-          <h2 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-white">
-            Hesabınıza Giriş Yapın
-          </h2>
-          <p className="mt-1 text-sm text-slate-500 dark:text-zinc-400">
-            Rolünüze göre yetkili olduğunuz operasyon ekranları otomatik açılır.
-          </p>
+        <div className="mx-auto my-auto w-full max-w-[432px] py-6">
+          <AnimatePresence mode="wait">
+            {panelTab === "demo" ? (
+              <motion.div
+                key="demo-pane"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={EASE_OUT_FAST}
+                className="space-y-5"
+              >
+                {authMode === "login" ? (
+                  <>
+                    <div>
+                      <h2 className="text-display-xs font-semibold tracking-tight text-primary">
+                        Hesabınıza giriş yapın
+                      </h2>
+                      <p className="mt-1.5 text-sm text-tertiary">
+                        Yetkili olduğunuz şube ve bölge ekranları rolünüze göre açılır.
+                      </p>
+                    </div>
 
-          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-            <div>
-              <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-zinc-300">
-                E-posta Adresi
-              </label>
-              <div className="relative">
-                <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-zinc-500" />
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-10 pr-3.5 text-sm text-slate-900 outline-none transition focus:border-[#0a4c75] focus:ring-2 focus:ring-[#0a4c75]/15 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-sky-400"
-                  placeholder="ornek@qsr.local"
-                />
-              </div>
-            </div>
+                    <form onSubmit={handleLoginSubmit} className="space-y-4">
+                      <Input
+                        label="E-posta"
+                        type="email"
+                        size="md"
+                        isRequired
+                        hideRequiredIndicator
+                        autoComplete="email"
+                        icon={Mail01}
+                        value={email}
+                        onChange={setEmail}
+                        placeholder="ad.soyad@qsr.local"
+                      />
 
-            <div>
-              <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-zinc-300">
-                Şifre
-              </label>
-              <div className="relative">
-                <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-zinc-500" />
-                <input
-                  type="password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-10 pr-3.5 text-sm text-slate-900 outline-none transition focus:border-[#0a4c75] focus:ring-2 focus:ring-[#0a4c75]/15 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-sky-400"
-                  placeholder="••••••"
-                />
-              </div>
-            </div>
+                      <div className="space-y-1.5">
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm font-medium text-secondary">Şifre</span>
+                          <Button
+                            color="link-color"
+                            size="sm"
+                            onPress={() => {
+                              setResetEmail(email);
+                              setResetError(null);
+                              setResetSuccess(null);
+                              setAuthMode("forgot");
+                            }}
+                          >
+                            Şifremi unuttum
+                          </Button>
+                        </div>
+                        <Input
+                          type="password"
+                          size="md"
+                          isRequired
+                          autoComplete="current-password"
+                          icon={Lock01}
+                          inputClassName="pr-10 font-sans"
+                          value={password}
+                          onChange={setPassword}
+                          placeholder="••••••"
+                        />
+                      </div>
 
-            {error && (
-              <div className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
-                {error}
-              </div>
+                      {error && <ErrorBanner message={error} />}
+
+                      <Button
+                        type="submit"
+                        color="primary"
+                        size="lg"
+                        isLoading={submitting}
+                        showTextWhileLoading
+                        iconTrailing={ArrowRight}
+                        className="w-full"
+                      >
+                        {submitting ? "Giriş yapılıyor..." : "Giriş Yap"}
+                      </Button>
+                    </form>
+
+                    {/* Demo Role Selector */}
+                    <div className="rounded-xl bg-secondary p-3.5 ring-1 ring-secondary">
+                      <div className="mb-2.5 flex items-center justify-between px-0.5">
+                        <span className="text-xs font-semibold text-secondary">
+                          Hızlı Demo Girişi
+                        </span>
+                        <Badge color="gray" type="modern" size="sm" className="font-mono">
+                          Şifre: 123456
+                        </Badge>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2">
+                        {DEMO_ACCOUNTS.map((acc, idx) => {
+                          const selected = email === acc.email;
+                          return (
+                            <button
+                              key={acc.email}
+                              type="button"
+                              onClick={() => {
+                                setEmail(acc.email);
+                                setPassword("123456");
+                                setError(null);
+                                setAuthMode("login");
+                              }}
+                              className={cx(
+                                "flex cursor-pointer items-center gap-2.5 rounded-lg bg-primary px-3 py-2.5 text-left transition duration-100 ease-linear",
+                                idx === DEMO_ACCOUNTS.length - 1 && "col-span-2",
+                                selected
+                                  ? "shadow-xs ring-2 ring-brand-solid"
+                                  : "ring-1 ring-secondary hover:bg-primary_hover hover:ring-primary",
+                              )}
+                            >
+                              <Avatar initials={acc.initials} size="xs" contrastBorder />
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-center justify-between gap-1.5">
+                                  <span className="truncate text-xs font-semibold text-primary">
+                                    {acc.role}
+                                  </span>
+                                  <span className="shrink-0 text-[11px] text-quaternary">
+                                    {acc.scope}
+                                  </span>
+                                </div>
+                                <div className="truncate font-mono text-[11px] text-tertiary">
+                                  {acc.email}
+                                </div>
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  <div className="space-y-5">
+                    <Button
+                      color="link-gray"
+                      size="sm"
+                      iconLeading={ArrowLeft}
+                      onPress={() => {
+                        setAuthMode("login");
+                        setResetError(null);
+                        setResetSuccess(null);
+                      }}
+                    >
+                      Giriş ekranına dön
+                    </Button>
+
+                    <div>
+                      <h2 className="text-display-xs font-semibold tracking-tight text-primary">
+                        Şifre sıfırlama talebi
+                      </h2>
+                      <p className="mt-1.5 text-sm leading-relaxed text-tertiary">
+                        Kayıtlı e-posta adresinizi girin. Talebiniz doğrulama ve sıfırlama için
+                        Sistem Yöneticisine iletilir.
+                      </p>
+                    </div>
+
+                    {resetSuccess ? (
+                      <div className="space-y-4">
+                        <div className="flex items-start gap-2.5 rounded-lg bg-success-primary p-3.5 text-xs leading-relaxed text-success-primary ring-1 ring-utility-green-200">
+                          <CheckCircle className="mt-0.5 size-4 shrink-0 text-fg-success-primary" />
+                          <span>{resetSuccess}</span>
+                        </div>
+                        <Button
+                          color="secondary"
+                          size="lg"
+                          className="w-full"
+                          onPress={() => {
+                            setAuthMode("login");
+                            setResetSuccess(null);
+                          }}
+                        >
+                          Giriş ekranına dön
+                        </Button>
+                      </div>
+                    ) : (
+                      <form onSubmit={handleForgotSubmit} className="space-y-4">
+                        <Input
+                          label="Kayıtlı E-posta Adresi"
+                          type="email"
+                          size="md"
+                          isRequired
+                          hideRequiredIndicator
+                          autoComplete="email"
+                          icon={Mail01}
+                          value={resetEmail}
+                          onChange={setResetEmail}
+                          placeholder="ad.soyad@qsr.local"
+                        />
+                        {resetError && <ErrorBanner message={resetError} />}
+                        <Button
+                          type="submit"
+                          color="primary"
+                          size="lg"
+                          isLoading={resetSubmitting}
+                          showTextWhileLoading
+                          className="w-full"
+                        >
+                          {resetSubmitting ? "Gönderiliyor..." : "Sıfırlama Talebi Gönder"}
+                        </Button>
+                      </form>
+                    )}
+                  </div>
+                )}
+              </motion.div>
+            ) : (
+              <motion.div
+                key="setup-pane"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={EASE_OUT_FAST}
+              >
+                <LoginOnboardingPane onReturnToDemo={() => setPanelTab("demo")} />
+              </motion.div>
             )}
-
-            <button
-              type="submit"
-              disabled={submitting}
-              className="w-full rounded-xl bg-[#0a4c75] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#063554] disabled:opacity-60 dark:bg-sky-500 dark:text-zinc-950 dark:hover:bg-sky-400"
-            >
-              {submitting ? 'Giriş yapılıyor...' : 'Giriş Yap'}
-            </button>
-          </form>
-
-          <div className="mt-7 border-t border-slate-200 pt-5 dark:border-zinc-800">
-            <div className="mb-3 flex items-center justify-between text-xs">
-              <span className="font-medium text-slate-600 dark:text-zinc-300">
-                Hızlı Rol Girişi
-              </span>
-              <span className="text-slate-400 dark:text-zinc-500">Şifre: 123456</span>
-            </div>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {TEST_ACCOUNTS.map((acc) => (
-                <button
-                  key={acc.email}
-                  type="button"
-                  onClick={() => {
-                    setEmail(acc.email)
-                    setPassword('123456')
-                    setError(null)
-                  }}
-                  className={`rounded-xl border p-3 text-left transition ${
-                    email === acc.email
-                      ? 'border-[#0a4c75] bg-sky-50/60 dark:border-sky-400 dark:bg-sky-950/40'
-                      : 'border-slate-200 bg-slate-50/70 hover:border-slate-300 dark:border-zinc-800 dark:bg-zinc-950/60 dark:hover:border-zinc-700'
-                  }`}
-                >
-                  <div className="text-xs font-semibold text-slate-900 dark:text-zinc-100">
-                    {acc.label}
-                  </div>
-                  <div className="mt-0.5 text-[11px] text-slate-500 dark:text-zinc-400">
-                    {acc.desc}
-                  </div>
-                </button>
-              ))}
-            </div>
-          </div>
+          </AnimatePresence>
         </div>
-      </div>
+
+        <div className="text-center text-xs text-quaternary">
+          saha · Çok Şubeli Operasyon & Müşteri Geri Bildirim Platformu
+        </div>
+      </section>
     </div>
-  )
+  );
 }

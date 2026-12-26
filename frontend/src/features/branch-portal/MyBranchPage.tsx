@@ -1,358 +1,532 @@
-import React, { useEffect, useState } from 'react'
-import { ArrowRight, Bell, CheckCircle2, Clock, Edit3, Save, Users } from 'lucide-react'
-import { apiRequest } from '../../api/client'
-import type { MyBranchOverviewResponse } from '../../types/api'
-import { Card } from '../../components/ui/Card'
-import { InfoTooltip } from '../../components/ui/InfoTooltip'
-import { HighlightQuote } from '../../components/ui/HighlightQuote'
-import { PlatformTrendChart } from '../../components/charts/PlatformTrendChart'
+import React, { useEffect, useMemo, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import {
+  AlertCircle,
+  AlertOctagon,
+  ArrowRight,
+  BellRinging01,
+  CheckCircle,
+  ChevronRight,
+  Edit02,
+  MessageChatSquare,
+  Save01,
+  Star01,
+} from "@untitledui/icons";
+import { apiRequest } from "@/api/client";
+import { useToast } from "@/context/ToastContext";
+import type { MyBranchOverviewResponse } from "@/types/api";
+import { Button } from "@/components/base/buttons/button";
+import { Badge } from "@/components/base/badges/badges";
+import { Input } from "@/components/base/input/input";
+import { EmptyState } from "@/components/application/empty-state/empty-state";
+import { DashboardSkeleton, HighlightQuote, InfoHelp, MetricCard } from "@/components/domain";
+import { PlatformTrendChart } from "@/components/charts/PlatformTrendChart";
+import { cx } from "@/utils/cx";
+import { EASE_OUT_FAST } from "@/lib/motion";
+import { BranchReviewsModal, type ReviewsModalPreset } from "./BranchReviewsModal";
 
 interface MyBranchPageProps {
-  onOpenProcesses: () => void
+  onOpenProcesses: () => void;
 }
 
-const BRANCH_TYPES = [
-  'Cadde · Paket Ağırlıklı',
-  'Merkezi Cadde',
-  'İş & Yaya Merkezi',
-  'AVM İçi',
-  'Üniversite / Kampüs Çevresi',
-]
-
+/**
+ * Branch Manager Portal: airy Untitled UI overview of own branch KPIs,
+ * category & channel breakdown, shift staff count control, and reviews modal.
+ */
 export function MyBranchPage({ onOpenProcesses }: MyBranchPageProps) {
-  const [data, setData] = useState<MyBranchOverviewResponse | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const { toast } = useToast();
+  const [data, setData] = useState<MyBranchOverviewResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  // Editable operational profile state
-  const [editing, setEditing] = useState(false)
-  const [saving, setSaving] = useState(false)
-  const [saveMsg, setSaveMsg] = useState<string | null>(null)
-  const [form, setForm] = useState({
-    branch_type: '',
-    staff_count: 15,
-    courier_count: 5,
-  })
+  const [editing, setEditing] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [staffCountInput, setStaffCountInput] = useState("14");
 
-  function hydrateForm(res: MyBranchOverviewResponse) {
-    setForm({
-      branch_type: res.branch.branch_type,
-      staff_count: res.operational.staff_count,
-      courier_count: res.operational.courier_count,
-    })
-  }
+  const [reviewsModalOpen, setReviewsModalOpen] = useState(false);
+  const [modalPreset, setModalPreset] = useState<ReviewsModalPreset | null>(null);
 
   useEffect(() => {
-    setLoading(true)
-    apiRequest<MyBranchOverviewResponse>('/api/analytics/my-branch')
+    setLoading(true);
+    apiRequest<MyBranchOverviewResponse>("/api/analytics/my-branch")
       .then((res) => {
-        setData(res)
-        hydrateForm(res)
+        setData(res);
+        setStaffCountInput(String(res.operational.staff_count));
       })
-      .catch((err) => setError(err instanceof Error ? err.message : 'Şube verisi yüklenemedi.'))
-      .finally(() => setLoading(false))
-  }, [])
+      .catch((err) => setError(err instanceof Error ? err.message : "Şube verisi yüklenemedi."))
+      .finally(() => setLoading(false));
+  }, []);
 
-  async function handleSaveProfile(e: React.FormEvent) {
-    e.preventDefault()
-    setSaving(true)
-    setSaveMsg(null)
+  const topCategory = useMemo(() => {
+    if (!data?.category_breakdown?.length) return null;
+    return (
+      data.category_breakdown.find((c) => c.label === data.kpis.top_issue_label) ??
+      [...data.category_breakdown].sort((a, b) => b.rate_pct - a.rate_pct)[0]
+    );
+  }, [data]);
+
+  function openReviewsModal(preset?: ReviewsModalPreset) {
+    setModalPreset(preset ?? { sentiment: "all" });
+    setReviewsModalOpen(true);
+  }
+
+  async function handleSaveStaff(e: React.FormEvent) {
+    e.preventDefault();
+    const parsed = Number(staffCountInput);
+    if (!Number.isFinite(parsed) || parsed < 3 || parsed > 80) {
+      toast.error("Vardiya çalışan sayısı 3 ile 80 arasında olmalıdır.");
+      return;
+    }
+    setSaving(true);
     try {
-      const updated = await apiRequest<MyBranchOverviewResponse>('/api/analytics/my-branch/profile', {
-        method: 'PUT',
-        body: JSON.stringify({
-          branch_type: form.branch_type,
-          staff_count: Number(form.staff_count),
-          courier_count: Number(form.courier_count),
-        }),
-      })
-      setData(updated)
-      hydrateForm(updated)
-      setEditing(false)
-      setSaveMsg('Şube bilgileri güncellendi. Bölge analizleri ve iş yükü metrikleri anında yenilendi.')
+      const updated = await apiRequest<MyBranchOverviewResponse>("/api/analytics/my-branch/profile", {
+        method: "PUT",
+        body: JSON.stringify({ staff_count: Math.round(parsed) }),
+      });
+      setData(updated);
+      setStaffCountInput(String(updated.operational.staff_count));
+      setEditing(false);
+      toast.success("Vardiya çalışan sayısı güncellendi. İş yükü ve bölge analizleri anında yenilendi.");
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Güncelleme başarısız.')
+      toast.error(err instanceof Error ? err.message : "Vardiya çalışan sayısı güncellenemedi.");
     } finally {
-      setSaving(false)
+      setSaving(false);
     }
   }
 
   if (loading && !data) {
-    return (
-      <div className="flex h-64 items-center justify-center text-sm text-slate-500 dark:text-zinc-400 dark:text-zinc-400">
-        Yükleniyor...
-      </div>
-    )
+    return <DashboardSkeleton />;
   }
 
   if (error || !data) {
     return (
-      <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-sm text-red-700">
-        {error || 'Veri alınamadı.'}
+      <div className="rounded-xl bg-error-primary p-6 text-sm text-error-primary ring-1 ring-error_subtle">
+        {error || "Veri alınamadı."}
       </div>
-    )
+    );
   }
 
+  const maxSubIssue = data.top_sub_issues?.[0]?.count || 1;
+  const maxProduct = data.top_products?.[0]?.count || 1;
+  const topIssueTone =
+    data.kpis.top_issue_rate >= 30 ? "error" : data.kpis.top_issue_rate >= 20 ? "warning" : "default";
+
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-1.5">
-            <h1 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-zinc-100 dark:text-white">
-              {data.branch.short_name} Şubesi
-            </h1>
-            <InfoTooltip
-              align="left"
-              text="Yalnızca kendi şubenize ait değerlendirme, güncel operasyon verileri ve atanan aksiyon süreçlerini görüntülüyorsunuz."
+    <div className="space-y-8">
+      {/* Header + Inline Staff Editor grouped so collapse never snaps outer `space-y-8` margin */}
+      <div>
+        <header className="flex flex-col justify-between gap-4 border-b border-secondary pb-6 sm:flex-row sm:items-end">
+          <div className="min-w-0 space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="text-display-xs font-semibold tracking-tight text-primary">
+                {data.branch.short_name} Şubesi
+              </h1>
+              <Badge color="gray" type="modern" size="sm" className="tabular-nums">
+                <span className="inline-flex items-center gap-1">
+                  <Star01 className="size-3.5 text-fg-warning-primary" />
+                  {data.kpis.avg_rating.toFixed(2)}
+                </span>
+              </Badge>
+              <InfoHelp
+                title="Şubem Görünümü"
+                text="Yalnızca kendi şubenize ait değerlendirmeleri, güncel operasyon verilerini ve atanan aksiyonları görüntülüyorsunuz."
+              />
+            </div>
+            <p className="text-sm text-tertiary">
+              {data.branch.address}
+              <span className="mx-2 text-quaternary">·</span>
+              <span className="tabular-nums">{data.kpis.total_reviews.toLocaleString("tr-TR")} müşteri yorumu</span>
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Button
+              color="secondary"
+              size="sm"
+              iconLeading={Edit02}
+              onPress={() => setEditing((v) => !v)}
+            >
+              {editing ? "Düzenlemeyi Kapat" : "Vardiya Kadrosunu Güncelle"}
+            </Button>
+            {data.kpis.waiting_my_action > 0 && (
+              <Button
+                color="primary"
+                size="sm"
+                iconLeading={BellRinging01}
+                iconTrailing={ArrowRight}
+                onPress={onOpenProcesses}
+              >
+                {data.kpis.waiting_my_action} Aksiyon Bekliyor
+              </Button>
+            )}
+          </div>
+        </header>
+
+        <AnimatePresence initial={false}>
+          {editing && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={EASE_OUT_FAST}
+              className="overflow-hidden"
+            >
+              <div className="pt-6">
+                <div className="rounded-xl bg-primary p-6 shadow-xs ring-1 ring-secondary">
+                  <div className="mb-4 flex items-center gap-2">
+                    <h2 className="text-md font-semibold text-primary">Güncel Vardiya Kadrosu</h2>
+                    <InfoHelp text="Personel giriş-çıkışı veya vardiya değişimi olduğunda çalışan sayısını buradan güncelleyebilirsiniz." />
+                  </div>
+                  <form onSubmit={handleSaveStaff} className="flex flex-wrap items-end justify-between gap-4">
+                    <div className="w-full max-w-xs">
+                      <Input
+                        label="Vardiya Çalışan Sayısı"
+                        hint="Min. 3 – Maks. 80 kişi"
+                        type="number"
+                        size="sm"
+                        isRequired
+                        value={staffCountInput}
+                        onChange={setStaffCountInput}
+                        inputClassName="font-semibold tabular-nums"
+                      />
+                    </div>
+                    <div className="flex items-center gap-2.5">
+                      <Button
+                        color="secondary"
+                        size="sm"
+                        onPress={() => {
+                          setStaffCountInput(String(data.operational.staff_count));
+                          setEditing(false);
+                        }}
+                      >
+                        İptal
+                      </Button>
+                      <Button
+                        type="submit"
+                        color="primary"
+                        size="sm"
+                        isLoading={saving}
+                        showTextWhileLoading
+                        iconLeading={Save01}
+                      >
+                        {saving ? "Kaydediliyor..." : "Kaydet"}
+                      </Button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
+      {/* 4 Spacious KPI Metric Tiles */}
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <MetricCard
+          label="Şikâyet Oranı"
+          value={data.kpis.top_issue_rate}
+          decimals={1}
+          prefix="%"
+          count={topCategory?.neg_count}
+          tone={topIssueTone}
+          subtitle={data.kpis.top_issue_label}
+          tooltip="Şubede en yüksek orana sahip şikâyet kategorisi. İlgili yorumları incelemek için tıklayın."
+          onClick={
+            topCategory
+              ? () => openReviewsModal({ category: topCategory.category, sentiment: "negative" })
+              : undefined
+          }
+        />
+        <MetricCard
+          label="Personel Yükü"
+          value={data.operational.orders_per_staff}
+          decimals={1}
+          suffix=" sip./kişi"
+          subtitle={`${data.operational.daily_orders.toLocaleString("tr-TR")} günlük sipariş`}
+          tooltip="Günlük sipariş adedinin vardiya çalışan sayısına bölünmesiyle hesaplanır."
+        />
+        <MetricCard
+          label="Vardiya Çalışanı"
+          value={data.operational.staff_count}
+          decimals={0}
+          suffix=" kişi"
+          subtitle={editing ? "Düzenleme açık" : "Güncellemek için tıklayın"}
+          tooltip="Aktif vardiyadaki personel sayısı. Güncellendiğinde iş yükü anında yeniden hesaplanır."
+          onClick={() => setEditing((v) => !v)}
+        />
+        <MetricCard
+          label="Hazırlık Süresi"
+          value={data.operational.avg_prep_minutes}
+          decimals={1}
+          suffix=" dk"
+          subtitle={`${data.kpis.active_cases} açık aksiyon süreci`}
+          tooltip="Ortalama mutfak sipariş hazırlık süresi."
+          onClick={data.kpis.active_cases > 0 ? onOpenProcesses : undefined}
+        />
+      </div>
+
+      {/* Row 1 (Airy 2-Column): Category Distribution + Platform Trend */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <section className="flex flex-col rounded-xl bg-primary p-6 shadow-xs ring-1 ring-secondary lg:col-span-5">
+          <div className="mb-5 flex items-center justify-between gap-2">
+            <div>
+              <div className="flex items-center gap-1.5">
+                <h2 className="text-md font-semibold text-primary">Kategori Dağılımı</h2>
+                <InfoHelp text="Tüm platformlardan gelen olumsuz yorumların kategorilere göre oranı. İlgili yorumları görmek için tıklayın." />
+              </div>
+              <p className="mt-0.5 text-xs text-tertiary">Olumsuz yorum oranı ve adet kırılımı</p>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            {data.category_breakdown.map((c) => {
+              const severity = c.rate_pct >= 30 ? "error" : c.rate_pct >= 20 ? "warning" : "success";
+              const barColor =
+                severity === "error"
+                  ? "bg-error-solid"
+                  : severity === "warning"
+                    ? "bg-warning-solid"
+                    : "bg-success-solid";
+              const rateColor =
+                severity === "error"
+                  ? "text-error-primary"
+                  : severity === "warning"
+                    ? "text-warning-primary"
+                    : "text-primary";
+
+              return (
+                <button
+                  key={c.category}
+                  type="button"
+                  onClick={() => openReviewsModal({ category: c.category, sentiment: "negative" })}
+                  className="group block w-full cursor-pointer rounded-lg px-3 py-2.5 text-left transition duration-100 ease-linear hover:bg-primary_hover"
+                >
+                  <div className="mb-1.5 flex items-center justify-between gap-2 text-xs tabular-nums">
+                    <span className="flex min-w-0 items-center gap-2 font-medium text-primary">
+                      {severity === "error" ? (
+                        <AlertOctagon className="size-4 shrink-0 text-fg-error-primary" />
+                      ) : severity === "warning" ? (
+                        <AlertCircle className="size-4 shrink-0 text-fg-warning-primary" />
+                      ) : (
+                        <CheckCircle className="size-4 shrink-0 text-fg-success-primary" />
+                      )}
+                      <span className="truncate">{c.label}</span>
+                    </span>
+                    <span className="inline-flex shrink-0 items-center gap-1 text-tertiary">
+                      <strong className={cx("font-semibold", rateColor)}>%{c.rate_pct.toFixed(1)}</strong>
+                      <span className="text-quaternary">({c.neg_count})</span>
+                      <ChevronRight className="size-3.5 text-quaternary opacity-0 transition group-hover:translate-x-0.5 group-hover:opacity-100" />
+                    </span>
+                  </div>
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary">
+                    <div
+                      className={cx("h-full rounded-full transition-all", barColor)}
+                      style={{ width: `${Math.min(100, c.rate_pct)}%` }}
+                    />
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        <section className="flex flex-col rounded-xl bg-primary p-6 shadow-xs ring-1 ring-secondary lg:col-span-7">
+          <div className="mb-5 flex items-center justify-between gap-2">
+            <div>
+              <div className="flex items-center gap-1.5">
+                <h2 className="text-md font-semibold text-primary">Platform Bazında Seyir</h2>
+                <InfoHelp text="İçi boş nokta ve kesikli çizgiler düşük örneklemli ayları gösterir; güven aralığı ipucunda yer alır." />
+              </div>
+              <p className="mt-0.5 text-xs text-tertiary">Aylık olumsuz yorum oranlarının kanallara göre eğilimi</p>
+            </div>
+          </div>
+
+          <div className="flex-1">
+            <PlatformTrendChart
+              months={data.platform_time_series.months}
+              platforms={data.platform_time_series.platforms}
+              height={280}
             />
           </div>
-          <p className="text-xs text-slate-500 dark:text-zinc-400 dark:text-zinc-400">{data.branch.branch_type}</p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => {
-              setEditing((v) => !v)
-              setSaveMsg(null)
-            }}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white dark:border-zinc-800 dark:bg-zinc-900 px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-zinc-300 transition hover:bg-slate-100 dark:hover:bg-zinc-800"
-          >
-            <Edit3 className="h-3.5 w-3.5" />
-            {editing ? 'Düzenlemeyi Kapat' : 'Şube & Kadro Bilgilerini Düzenle'}
-          </button>
-
-          {data.kpis.waiting_my_action > 0 && (
-            <button
-              type="button"
-              onClick={onOpenProcesses}
-              className="inline-flex items-center gap-2 rounded-xl bg-amber-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-amber-700"
-            >
-              <Bell className="h-3.5 w-3.5" />
-              {data.kpis.waiting_my_action} Süreç Geri Bildiriminizi Bekliyor
-              <ArrowRight className="h-3.5 w-3.5" />
-            </button>
-          )}
-        </div>
+        </section>
       </div>
 
-      {saveMsg && (
-        <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-800">
-          <CheckCircle2 className="h-4 w-4 shrink-0" />
-          {saveMsg}
-        </div>
-      )}
-
-      {/* Editable Branch Staff & Profile (Orders & Prep Time are read-only from POS/KDS) */}
-      {editing && (
-        <Card
-          title="Şube Profili & Güncel Kadro"
-          tooltip="Personel giriş-çıkışı veya kurye değişikliklerini buradan güncelleyin. Günlük sipariş ve hazırlık süresi POS/KDS sisteminden otomatik okunur."
-        >
-          <form onSubmit={handleSaveProfile} className="space-y-4">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-zinc-300 dark:text-zinc-300">Şube Tipi</label>
-                <select
-                  value={form.branch_type}
-                  onChange={(e) => setForm({ ...form, branch_type: e.target.value })}
-                  className="w-full rounded-xl border border-slate-300 bg-white dark:border-zinc-700 dark:bg-zinc-950 px-3 py-2 text-xs text-slate-900 dark:text-zinc-100 outline-none focus:border-slate-900"
-                >
-                  {!BRANCH_TYPES.includes(form.branch_type) && (
-                    <option value={form.branch_type}>{form.branch_type}</option>
-                  )}
-                  {BRANCH_TYPES.map((t) => (
-                    <option key={t} value={t}>
-                      {t}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-zinc-300 dark:text-zinc-300">
-                  Aktif Çalışan Sayısı
-                </label>
-                <input
-                  type="number"
-                  min={3}
-                  max={80}
-                  required
-                  value={form.staff_count}
-                  onChange={(e) => setForm({ ...form, staff_count: Number(e.target.value) })}
-                  className="w-full rounded-xl border border-slate-300 bg-white dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 px-3 py-2 text-xs font-semibold tabular-nums outline-none focus:border-slate-900"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-zinc-300 dark:text-zinc-300">
-                  Aktif Kurye Sayısı
-                </label>
-                <input
-                  type="number"
-                  min={1}
-                  max={40}
-                  required
-                  value={form.courier_count}
-                  onChange={(e) => setForm({ ...form, courier_count: Number(e.target.value) })}
-                  className="w-full rounded-xl border border-slate-300 bg-white dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 px-3 py-2 text-xs font-semibold tabular-nums outline-none focus:border-slate-900"
-                />
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 dark:border-zinc-800 pt-3">
-              <span className="text-[11px] text-slate-400">
-                Günlük sipariş ({data.operational.daily_orders}) ve hazırlık süresi ({data.operational.avg_prep_minutes} dk) POS/KDS verisinden gelir, elle değiştirilemez.
-              </span>
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    hydrateForm(data)
-                    setEditing(false)
-                  }}
-                  className="rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-medium text-slate-600 dark:text-zinc-400 hover:bg-slate-50 dark:hover:bg-zinc-800/60"
-                >
-                  İptal
-                </button>
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#0a4c75] hover:bg-[#063554] dark:bg-sky-500 dark:text-zinc-950 dark:hover:bg-sky-400 px-4 py-2 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-60"
-                >
-                  <Save className="h-3.5 w-3.5" />
-                  {saving ? 'Kaydediliyor...' : 'Kaydet'}
-                </button>
-              </div>
-            </div>
-          </form>
-        </Card>
-      )}
-
-      {/* KPI Strip */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-2xl border border-slate-200 bg-white dark:border-zinc-800 dark:bg-zinc-900 p-5 tabular-nums">
-          <div className="text-xs font-medium text-slate-500 dark:text-zinc-400 dark:text-zinc-400">Şube Puanı</div>
-          <div className="mt-2 text-2xl font-semibold text-slate-900 dark:text-zinc-100 dark:text-white">
-            {data.kpis.avg_rating.toFixed(2)}★
-          </div>
-          <div className="mt-1 text-xs text-slate-500 dark:text-zinc-400 dark:text-zinc-400">{data.kpis.total_reviews} yorum</div>
-        </div>
-
-        <div className="rounded-2xl border border-slate-200 bg-white dark:border-zinc-800 dark:bg-zinc-900 p-5 tabular-nums">
-          <div className="text-xs font-medium text-slate-500 dark:text-zinc-400 dark:text-zinc-400">En Yüksek Sorun</div>
-          <div className="mt-2 text-2xl font-semibold text-red-700">
-            %{data.kpis.top_issue_rate.toFixed(1)}
-          </div>
-          <div className="mt-1 text-xs text-slate-600 dark:text-zinc-400 dark:text-zinc-400">{data.kpis.top_issue_label}</div>
-        </div>
-
-        <div className="rounded-2xl border border-slate-200 bg-white dark:border-zinc-800 dark:bg-zinc-900 p-5 tabular-nums">
-          <div className="flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-zinc-400 dark:text-zinc-400">
-            <Users className="h-3.5 w-3.5" /> Personel Yükü
-          </div>
-          <div className="mt-2 text-2xl font-semibold text-slate-900 dark:text-zinc-100 dark:text-white">
-            {data.operational.orders_per_staff}{' '}
-            <span className="text-xs font-normal text-slate-500 dark:text-zinc-400 dark:text-zinc-400">sip./kişi</span>
-          </div>
-          <div className="mt-1 text-xs text-slate-500 dark:text-zinc-400 dark:text-zinc-400">
-            {data.operational.staff_count} çalışan · {data.operational.daily_orders} fiş/gün
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-slate-200 bg-white dark:border-zinc-800 dark:bg-zinc-900 p-5 tabular-nums">
-          <div className="flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-zinc-400 dark:text-zinc-400">
-            <Clock className="h-3.5 w-3.5" /> Hazırlık & Kurye
-          </div>
-          <div className="mt-2 text-2xl font-semibold text-slate-900 dark:text-zinc-100 dark:text-white">
-            {data.operational.avg_prep_minutes}{' '}
-            <span className="text-xs font-normal text-slate-500 dark:text-zinc-400 dark:text-zinc-400">dk</span>
-          </div>
-          <div className="mt-1 text-xs text-slate-500 dark:text-zinc-400 dark:text-zinc-400">
-            {data.operational.courier_count} kurye · {data.kpis.active_cases} açık süreç
-          </div>
-        </div>
-      </div>
-
-      {/* Breakdown & Platform Time Series */}
+      {/* Row 2 (Airy 2-Column): Channel Rates & Breakdowns (Monochrome Neutral Bars) + Recent Customer Reviews */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <Card
-          className="lg:col-span-5"
-          title="Sorun Dağılımı"
-          tooltip="Tüm platformlardan gelen olumsuz yorumların kategorilere göre oranı."
-        >
-          <div className="space-y-3.5">
-            {data.category_breakdown.map((c) => (
-              <div key={c.category}>
-                <div className="mb-1 flex justify-between text-xs tabular-nums">
-                  <span className="font-medium text-slate-800 dark:text-zinc-200 dark:text-zinc-200">{c.label}</span>
-                  <span className="text-slate-600 dark:text-zinc-400 dark:text-zinc-400">
-                    <strong className="text-slate-900 dark:text-zinc-100 dark:text-white">%{c.rate_pct.toFixed(1)}</strong> ({c.neg_count})
-                  </span>
-                </div>
-                <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-zinc-800">
-                  <div
-                    className={`h-full rounded-full ${c.rate_pct >= 30 ? 'bg-red-600' : 'bg-slate-800'}`}
-                    style={{ width: `${Math.min(100, c.rate_pct)}%` }}
-                  />
-                </div>
-              </div>
-            ))}
+        <section className="rounded-xl bg-primary p-6 shadow-xs ring-1 ring-secondary lg:col-span-5">
+          <div className="mb-5">
+            <div className="flex items-center gap-1.5">
+              <h2 className="text-md font-semibold text-primary">Kanal Oranları & Alt Kırılımlar</h2>
+              <InfoHelp text="Platform bazlı şikâyet oranları ile vardiya başı toplantısında öncelik vereceğiniz alt-sorun ve ürünler." />
+            </div>
+            <p className="mt-0.5 text-xs text-tertiary">İlgili yorumlara gitmek için herhangi bir alt başlığa tıklayın</p>
           </div>
-        </Card>
 
-        <Card
-          className="lg:col-span-7"
-          title="Platform Seyri"
-          tooltip="Şubenizin Yemeksepeti, Trendyol ve Migros kanallarındaki aylık şikâyet oranı."
-        >
-          <PlatformTrendChart
-            months={data.platform_time_series.months}
-            platforms={data.platform_time_series.platforms}
-            height={265}
-          />
-        </Card>
+          <div className="divide-y divide-secondary">
+            {/* Channels */}
+            <div className="pb-5">
+              <h3 className="mb-3 text-xs font-semibold uppercase tracking-wide text-quaternary">
+                Kanal Bazlı Şikâyet Oranı
+              </h3>
+              <div className="space-y-3">
+                {(data.platform_breakdown ?? []).map((p) => (
+                  <div key={p.platform}>
+                    <div className="mb-1.5 flex items-center justify-between text-xs tabular-nums">
+                      <span className="font-medium text-primary">{p.label}</span>
+                      <span className="text-tertiary">
+                        <strong className="font-semibold text-primary">%{p.rate_pct.toFixed(1)}</strong>{" "}
+                        <span className="text-quaternary">
+                          ({p.neg_count}/{p.total})
+                        </span>
+                      </span>
+                    </div>
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary">
+                      <div
+                        className="h-full rounded-full bg-neutral-900 transition-all dark:bg-neutral-100"
+                        style={{ width: `${Math.min(100, p.rate_pct)}%` }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Top Sub-Issues */}
+            <div className="py-5">
+              <h3 className="mb-2.5 text-xs font-semibold uppercase tracking-wide text-quaternary">
+                En Sık Tekrarlayan Alt-Sorunlar
+              </h3>
+              <div className="space-y-1">
+                {(data.top_sub_issues ?? []).slice(0, 5).map((item) => (
+                  <button
+                    key={item.sub_issue}
+                    type="button"
+                    onClick={() => openReviewsModal({ subIssue: item.sub_issue, sentiment: "negative" })}
+                    className="group block w-full cursor-pointer rounded-lg px-2 py-1.5 text-left transition hover:bg-primary_hover"
+                  >
+                    <div className="mb-1 flex items-center justify-between gap-2 text-xs tabular-nums">
+                      <span className="truncate font-medium text-primary">{item.label}</span>
+                      <span className="inline-flex shrink-0 items-center gap-0.5 font-semibold text-secondary">
+                        {item.count}
+                        <ChevronRight className="size-3.5 text-quaternary opacity-0 transition group-hover:translate-x-0.5 group-hover:opacity-100" />
+                      </span>
+                    </div>
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary">
+                      <div
+                        className="h-full rounded-full bg-neutral-600 transition-all dark:bg-neutral-400"
+                        style={{ width: `${Math.max(10, (item.count / maxSubIssue) * 100)}%` }}
+                      />
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Top Products */}
+            <div className="pt-5">
+              <h3 className="mb-2.5 text-xs font-semibold uppercase tracking-wide text-quaternary">
+                En Çok Şikâyet Alan Ürünler
+              </h3>
+              <div className="space-y-1">
+                {(data.top_products ?? []).slice(0, 5).map((item) => (
+                  <button
+                    key={item.product}
+                    type="button"
+                    onClick={() => openReviewsModal({ product: item.product, sentiment: "negative" })}
+                    className="group block w-full cursor-pointer rounded-lg px-2 py-1.5 text-left transition hover:bg-primary_hover"
+                  >
+                    <div className="mb-1 flex items-center justify-between gap-2 text-xs tabular-nums">
+                      <span className="truncate font-medium text-primary">{item.product}</span>
+                      <span className="inline-flex shrink-0 items-center gap-0.5 font-semibold text-secondary">
+                        {item.count}
+                        <ChevronRight className="size-3.5 text-quaternary opacity-0 transition group-hover:translate-x-0.5 group-hover:opacity-100" />
+                      </span>
+                    </div>
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary">
+                      <div
+                        className="h-full rounded-full bg-neutral-400 transition-all dark:bg-neutral-500"
+                        style={{ width: `${Math.max(10, (item.count / maxProduct) * 100)}%` }}
+                      />
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Recent Customer Reviews */}
+        <section className="flex flex-col overflow-hidden rounded-xl bg-primary shadow-xs ring-1 ring-secondary lg:col-span-7">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-secondary px-6 py-5">
+            <div>
+              <div className="flex items-center gap-1.5">
+                <h2 className="text-md font-semibold text-primary">Son Müşteri Yorumları</h2>
+                <InfoHelp text="Şubenize son dönemde gelen olumsuz yorumlar ve öne çıkan müşteri ifadeleri." />
+              </div>
+              <p className="mt-0.5 text-xs text-tertiary">Öne çıkan şikâyet ifadeleri otomatik vurgulanır</p>
+            </div>
+            <Button
+              color="secondary"
+              size="sm"
+              iconTrailing={ArrowRight}
+              onPress={() => openReviewsModal({ sentiment: "all" })}
+            >
+              Tüm Yorumları Gör ({data.kpis.total_reviews.toLocaleString("tr-TR")})
+            </Button>
+          </div>
+
+          {data.recent_reviews.length === 0 ? (
+            <EmptyState
+              icon={MessageChatSquare}
+              size="sm"
+              title="Henüz müşteri yorumu yok"
+              description="Şubenize gelen yeni müşteri değerlendirmeleri burada listelenir."
+            />
+          ) : (
+            <div className="divide-y divide-secondary">
+              {data.recent_reviews.map((rev) => {
+                const firstQuote = rev.aspects.find((a) => a.rationale_quote)?.rationale_quote ?? null;
+                return (
+                  <article key={rev.id} className="space-y-2.5 px-6 py-4 transition hover:bg-secondary_subtle">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs tabular-nums">
+                      <div className="flex flex-wrap items-center gap-2 text-tertiary">
+                        <span className="font-semibold text-primary">{rev.review_code}</span>
+                        <span className="text-quaternary">·</span>
+                        <span>{rev.platform}</span>
+                        <span className="text-quaternary">·</span>
+                        <span>{rev.review_date}</span>
+                        <span className="text-quaternary">·</span>
+                        <span className="inline-flex items-center gap-1 font-semibold text-primary">
+                          <Star01 className="size-3.5 text-fg-warning-primary" />
+                          {rev.rating.toFixed(1)}
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {rev.aspects.map((a) => (
+                          <Badge key={a.id} size="sm" type="modern" color="gray">
+                            {a.category_label}
+                          </Badge>
+                        ))}
+                      </div>
+                    </div>
+                    <p className="text-sm leading-relaxed text-secondary">
+                      <HighlightQuote text={rev.text} quote={firstQuote} />
+                    </p>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </section>
       </div>
 
-      {/* Recent Negative Reviews */}
-      <Card
-        title="Son Müşteri Yorumları"
-        tooltip="Şubenize son dönemde gelen olumsuz yorumlar ve öne çıkan müşteri ifadeleri."
-      >
-        <div className="divide-y divide-slate-100 dark:divide-zinc-800">
-          {data.recent_reviews.map((rev) => (
-            <div key={rev.id} className="py-3.5 first:pt-0 last:pb-0">
-              <div className="mb-1 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-zinc-400 dark:text-zinc-400">
-                <div className="flex items-center gap-2 tabular-nums">
-                  <span className="font-semibold text-slate-700 dark:text-zinc-300 dark:text-zinc-300">{rev.review_code}</span>
-                  <span>·</span>
-                  <span>{rev.platform}</span>
-                  <span>·</span>
-                  <span>{rev.review_date}</span>
-                  <span>·</span>
-                  <span className="font-semibold text-slate-900 dark:text-zinc-100 dark:text-white">{rev.rating.toFixed(1)}★</span>
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {rev.aspects.map((a) => (
-                    <span
-                      key={a.id}
-                      className="rounded-md bg-slate-100 dark:bg-zinc-800 px-2 py-0.5 text-[11px] text-slate-700 dark:text-zinc-300 dark:text-zinc-300"
-                    >
-                      {a.category_label}
-                    </span>
-                  ))}
-                </div>
-              </div>
-              <p className="text-sm leading-relaxed text-slate-800 dark:text-zinc-200 dark:text-zinc-200">
-                <HighlightQuote
-                  text={rev.text}
-                  quotes={rev.aspects.map((a) => a.rationale_quote)}
-                />
-              </p>
-            </div>
-          ))}
-        </div>
-      </Card>
+      <BranchReviewsModal
+        open={reviewsModalOpen}
+        onClose={() => setReviewsModalOpen(false)}
+        branchId={data.branch.id}
+        branchName={data.branch.short_name}
+        preset={modalPreset}
+      />
     </div>
-  )
+  );
 }

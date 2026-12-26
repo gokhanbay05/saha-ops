@@ -1,4 +1,4 @@
-export type UserRole = 'group_manager' | 'branch_manager' | 'analyst'
+export type UserRole = 'group_manager' | 'branch_manager' | 'analyst' | 'super_admin'
 
 export interface User {
   id: number
@@ -82,6 +82,8 @@ export interface TimePoint {
   total: number
   neg_count: number
   low_sample?: boolean
+  ci_low?: number | null
+  ci_high?: number | null
   rate_pct: number | null
 }
 
@@ -173,11 +175,24 @@ export interface BranchDiagnosisResponse {
   branches_list: { id: number; short_name: string; name: string; rate_pct?: number; status?: string }[]
   selected_category: string
   selected_category_label: string
+  all_issues_rate_pct?: number
+  branch_open_cases?: {
+    id: number
+    case_code: string
+    category: string
+    category_label: string
+    title: string
+    current_step: number
+    status: string
+    baseline_rate_pct: number
+    target_rate_pct: number
+  }[]
   branch_categories: {
     category: string
     label: string
     short: string
     rate_pct: number
+    region_avg_pct?: number
     neg_count: number
     delta_pp: number
     status: string
@@ -408,6 +423,15 @@ export interface MyBranchOverviewResponse {
     neg_count: number
     rate_pct: number
   }[]
+  platform_breakdown?: {
+    platform: string
+    label: string
+    total: number
+    neg_count: number
+    rate_pct: number
+  }[]
+  top_sub_issues?: { sub_issue: string; label: string; count: number }[]
+  top_products?: { product: string; count: number }[]
   platform_time_series: {
     months: string[]
     platforms: PlatformSeries[]

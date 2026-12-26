@@ -200,3 +200,52 @@ class AiRecommendation(Base):
 
     branch = relationship("Branch")
     generated_by = relationship("User")
+
+
+class AnalyticsRuleLog(Base):
+    __tablename__ = "analytics_rule_logs"
+
+    id = Column(Integer, primary_key=True, index=True)
+    actor_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    changes_json = Column(Text, nullable=False, default="{}")
+    created_at = Column(DateTime(timezone=True), nullable=False, default=utcnow)
+
+    actor = relationship("User")
+
+
+class AbsaGoldDataset(Base):
+    __tablename__ = "absa_gold_dataset"
+
+    id = Column(Integer, primary_key=True, index=True)
+    review_id = Column(Integer, ForeignKey("reviews.id"), nullable=False, index=True)
+    aspect_id = Column(Integer, nullable=True)
+    action = Column(String(30), nullable=False, default="verified")  # verified | updated | added | deleted
+    old_category = Column(String(60), nullable=False, default="")
+    new_category = Column(String(60), nullable=False, default="")
+    old_sentiment = Column(String(20), nullable=False, default="")
+    new_sentiment = Column(String(20), nullable=False, default="")
+    sub_issue = Column(String(120), nullable=False, default="")
+    rationale_quote = Column(Text, nullable=False, default="")
+    verified_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    created_at = Column(DateTime(timezone=True), nullable=False, default=utcnow)
+
+    review = relationship("Review")
+    verified_by = relationship("User")
+
+
+class AuditLog(Base):
+    __tablename__ = "audit_logs"
+
+    id = Column(Integer, primary_key=True, index=True)
+    # rules | data | absa | organization | users | security | actions
+    category = Column(String(40), nullable=False, index=True)
+    action = Column(String(60), nullable=False, index=True)
+    summary = Column(Text, nullable=False)
+    target_label = Column(String(120), nullable=False, default="")
+    detail_json = Column(Text, nullable=False, default="{}")
+    actor_id = Column(Integer, ForeignKey("users.id"), nullable=True, index=True)
+    actor_name = Column(String(120), nullable=False, default="Sistem")
+    actor_role = Column(String(40), nullable=False, default="system")
+    created_at = Column(DateTime(timezone=True), nullable=False, default=utcnow, index=True)
+
+    actor = relationship("User")

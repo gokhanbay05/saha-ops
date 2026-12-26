@@ -140,11 +140,19 @@ def run_seed(reset: bool = False, pilot_only: bool = False):
             email="analist@qsr.local",
             password_hash=pw_hash,
             full_name="Emre Şahin",
-            title="Operasyon Veri Analisti",
+            title="Veri Analisti",
             role="analyst",
             region_id=region.id,
         )
-        db.add_all([gm_user, analyst_user])
+        super_admin_user = User(
+            email="admin@qsr.local",
+            password_hash=pw_hash,
+            full_name="Gökhan Bay",
+            title="Sistem Yöneticisi",
+            role="super_admin",
+            region_id=region.id,
+        )
+        db.add_all([gm_user, analyst_user, super_admin_user])
         db.flush()
 
         branch_specs = list(PILOT_BRANCH_SEEDS)
@@ -328,34 +336,18 @@ def run_seed(reset: bool = False, pilot_only: bool = False):
                 step_number=1,
                 actor_user_id=gm_user.id,
                 action_type="created",
-                note="Cebeci şubesi eksik ürün anomalisi ve yüksek çalışan iş yükü bulgusuyla süreç başlatıldı.",
-                created_at=now - timedelta(days=5),
-            ),
-            ActionStepLog(
-                case_id=case1.id,
-                step_number=1,
-                actor_user_id=gm_user.id,
-                action_type="approved",
-                note="Kök nedenin şube içi paketleme ve stok senkronizasyonu kaynaklı olduğu onaylandı.",
-                created_at=now - timedelta(days=4, hours=20),
-            ),
-            ActionStepLog(
-                case_id=case1.id,
-                step_number=2,
-                actor_user_id=gm_user.id,
-                action_type="approved",
-                note="3 maddelik saha planı onaylandı ve Cebeci Restoran Müdürüne iletildi.",
+                note="3 maddelik paketleme ve stok kontrol planı oluşturularak Cebeci Şube Müdürüne iletildi.",
                 created_at=now - timedelta(days=4),
             ),
             ActionStepLog(
                 case_id=case1.id,
-                step_number=3,
+                step_number=2,
                 actor_user_id=manager_by_code["BK-CEBECI"].id,
                 action_type="branch_feedback",
                 note=(
                     "Akşam vardiyasında dış poşet kontrol listesi uygulamasına geçildi ve vardiya liderine "
                     "Trendyol/YS anlık stok kapama yetkisi tanımlandı. İlk 3 günde içecek ikame hatası yarıya düştü; "
-                    "hafta sonu ek toplayıcı vardiyası için onayınızı bekliyoruz."
+                    "hafta sonu ek toplayıcı vardiyası için değerlendirmenizi bekliyoruz."
                 ),
                 created_at=now - timedelta(hours=4),
             ),
@@ -368,8 +360,7 @@ def run_seed(reset: bool = False, pilot_only: bool = False):
             title="Saraçoğlu Yoğun Saat Kurye Çıkış ve Hazırlık Senkronizasyonu",
             root_cause_type="ic_sistemik",
             root_cause_summary=(
-                "Saraçoğlu şubesinde teslimat hızı şikâyetleri bölge ortalamasının üzerinde. "
-                "Şubenin aktif kurye kapasitesi (4) diğer şubelere göre düşük seyrediyor."
+                "Saraçoğlu şubesinde teslimat hızı şikâyetleri bölge ortalamasının üzerinde seyrediyor."
             ),
             action_plan=(
                 "1) Öğle (12:00–14:30) ve akşam (18:30–21:00) pik saatlerinde paket sipariş hazırlık önceliğinin ayrılması.\n"
@@ -378,10 +369,10 @@ def run_seed(reset: bool = False, pilot_only: bool = False):
             ),
             baseline_rate_pct=20.5,
             target_rate_pct=13.0,
-            current_step=3,
+            current_step=2,
             status="waiting_branch_feedback",
             created_by_id=gm_user.id,
-            created_at=now - timedelta(days=2),
+            created_at=now - timedelta(days=1),
             updated_at=now - timedelta(days=1),
         )
         db.add(case2)
@@ -392,23 +383,7 @@ def run_seed(reset: bool = False, pilot_only: bool = False):
                 step_number=1,
                 actor_user_id=gm_user.id,
                 action_type="created",
-                note="Saraçoğlu teslimat hızı anomalisi incelenmek üzere açıldı.",
-                created_at=now - timedelta(days=2),
-            ),
-            ActionStepLog(
-                case_id=case2.id,
-                step_number=1,
-                actor_user_id=gm_user.id,
-                action_type="approved",
-                note="Kök neden incelemesi onaylandı.",
-                created_at=now - timedelta(days=1, hours=18),
-            ),
-            ActionStepLog(
-                case_id=case2.id,
-                step_number=2,
-                actor_user_id=gm_user.id,
-                action_type="approved",
-                note="Saha uygulama planı onaylandı ve Saraçoğlu Restoran Müdürüne atandı.",
+                note="Saha uygulama planı oluşturuldu ve Saraçoğlu Şube Müdürüne iletildi.",
                 created_at=now - timedelta(days=1),
             ),
         ])
@@ -430,10 +405,10 @@ def run_seed(reset: bool = False, pilot_only: bool = False):
                 ),
                 baseline_rate_pct=24.0,
                 target_rate_pct=12.0,
-                current_step=2,
+                current_step=3,
                 status="waiting_manager_approval",
                 created_by_id=gm_user.id,
-                created_at=now - timedelta(days=1),
+                created_at=now - timedelta(days=2),
                 updated_at=now - timedelta(hours=6),
             )
             db.add(case3)
@@ -444,15 +419,15 @@ def run_seed(reset: bool = False, pilot_only: bool = False):
                     step_number=1,
                     actor_user_id=gm_user.id,
                     action_type="created",
-                    note="Balgat tekil platform (Trendyol) kurye gecikmesi için süreç açıldı.",
-                    created_at=now - timedelta(days=1),
+                    note="Trendyol tekil platform kurye gecikmesi için aksiyon planı Balgat şubesine iletildi.",
+                    created_at=now - timedelta(days=2),
                 ),
                 ActionStepLog(
                     case_id=case3.id,
-                    step_number=1,
-                    actor_user_id=gm_user.id,
-                    action_type="approved",
-                    note="Sorunun şube içi değil Trendyol 3P kurye kaynaklı olduğu doğrulandı.",
+                    step_number=2,
+                    actor_user_id=manager_by_code["BK-BALGAT"].id,
+                    action_type="branch_feedback",
+                    note="Son 15 günün Trendyol kurye bekleme kayıtları çıkarılıp operasyon temsilcisine iletildi; öğle pik saat tahmini teslimat süresi +5 dk güncellendi.",
                     created_at=now - timedelta(hours=6),
                 ),
             ])

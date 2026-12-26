@@ -2,12 +2,15 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
-from app.database import Base, engine
+from app.audit import backfill_initial_audit_logs
+from app.auth import hash_password
+from app.database import Base, SessionLocal, engine
+from app.models import User
 from app.routers import ai_router, analyst_router, analytics_router, auth_router, cases_router
 
 Base.metadata.create_all(bind=engine)
 
-# Safe lightweight column migration for existing SQLite databases
+# Safe lightweight column migration & default super_admin bootstrap for existing SQLite databases
 with engine.begin() as _conn:
     _cols = {
         row[1]
@@ -21,6 +24,23 @@ with engine.begin() as _conn:
         _conn.execute(
             text("ALTER TABLE ai_recommendations ADD COLUMN manager_focus TEXT NOT NULL DEFAULT ''")
         )
+
+with SessionLocal() as _db:
+    if not _db.query(User).filter(User.email == "admin@qsr.local").first():
+        _db.add(
+            User(
+                email="admin@qsr.local",
+                password_hash=hash_password("123456"),
+                full_name="Gökhan Bay",
+                title="Sistem Yöneticisi",
+                role="super_admin",
+                region_id=None,
+                branch_id=None,
+                is_active=True,
+            )
+        )
+        _db.commit()
+    backfill_initial_audit_logs(_db)
 
 app = FastAPI(
     title="QSR Operasyonel Karar Destek Sistemi API",

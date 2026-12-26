@@ -25,6 +25,17 @@ class LoginResponse(BaseModel):
     user: UserOut
 
 
+class ProfileUpdateRequest(BaseModel):
+    full_name: str | None = Field(None, min_length=2, max_length=120)
+    email: str | None = Field(None, min_length=5, max_length=160)
+    current_password: str | None = None
+    new_password: str | None = Field(None, min_length=4, max_length=80)
+
+
+class ForgotPasswordRequest(BaseModel):
+    email: str = Field(..., min_length=5, max_length=160)
+
+
 class AnalyticsRuleUpdate(BaseModel):
     anomaly_delta_pp: float = Field(..., ge=1.0, le=25.0)
     chronic_threshold_pct: float = Field(..., ge=5.0, le=80.0)
@@ -41,16 +52,58 @@ class OperationalMetricUpdate(BaseModel):
 
 
 class BranchProfileUpdate(BaseModel):
-    branch_type: str = Field(..., min_length=2, max_length=80)
     staff_count: int = Field(..., ge=3, le=80)
-    courier_count: int = Field(..., ge=1, le=40)
+    branch_type: str | None = None
+    courier_count: int | None = None
+
+
+class RegionCreateRequest(BaseModel):
+    name: str = Field(..., min_length=3, max_length=120)
+    city: str = Field("Ankara", min_length=2, max_length=80)
+
+
+class BranchCreateRequest(BaseModel):
+    short_name: str = Field(..., min_length=2, max_length=80)
+    address: str = Field(..., min_length=3, max_length=255)
+    district: str = Field("Çankaya", min_length=2, max_length=80)
+    region_id: int | None = None
+    lat: float = Field(..., ge=39.5, le=40.3)
+    lng: float = Field(..., ge=32.4, le=33.2)
+    staff_count: int = Field(14, ge=3, le=80)
+    daily_orders: int = Field(320, ge=20, le=2000)
+    avg_prep_minutes: float = Field(13.5, ge=3.0, le=60.0)
+
+
+class UserCreateRequest(BaseModel):
+    full_name: str = Field(..., min_length=2, max_length=120)
+    email: str = Field(..., min_length=5, max_length=160)
+    password: str = Field(..., min_length=4, max_length=80)
+    role: str = Field("branch_manager")
+    region_id: int | None = None
+    branch_id: int | None = None
+    replace_existing: bool = False
+
+
+class UserReassignRequest(BaseModel):
+    region_id: int | None = None
+    branch_id: int | None = None
+    replace_existing: bool = False
 
 
 class AspectUpdate(BaseModel):
     category: str
     sentiment: str
     sub_issue: str = ""
+    rationale_quote: str | None = None
     verified_by_analyst: bool = True
+
+
+class AspectCreateRequest(BaseModel):
+    review_id: int
+    category: str
+    sentiment: str = "negative"
+    sub_issue: str = ""
+    rationale_quote: str = ""
 
 
 class CaseCreateRequest(BaseModel):

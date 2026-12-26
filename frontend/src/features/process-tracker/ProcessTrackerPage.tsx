@@ -1,668 +1,657 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from "react";
+import { useAutoAnimate } from "@formkit/auto-animate/react";
 import {
   AlertCircle,
   Check,
-  CheckCircle2,
+  CheckCircle,
+  CheckDone01,
   Clock,
-  MessageSquare,
-  RotateCcw,
-  Search,
-  Send,
-  Trash2,
-} from 'lucide-react'
-import { apiRequest } from '../../api/client'
-import { useAuth } from '../../context/AuthContext'
-import type { ActionCase } from '../../types/api'
-import { Card } from '../../components/ui/Card'
-import { InfoTooltip } from '../../components/ui/InfoTooltip'
+  MessageChatSquare,
+  RefreshCcw01,
+  SearchLg,
+  Send01,
+  Trash01,
+} from "@untitledui/icons";
+import { apiRequest } from "@/api/client";
+import { useAuth } from "@/context/AuthContext";
+import { useToast } from "@/context/ToastContext";
+import type { ActionCase } from "@/types/api";
+import { Button } from "@/components/base/buttons/button";
+import { BadgeWithDot } from "@/components/base/badges/badges";
+import type { BadgeColors } from "@/components/base/badges/badge-types";
+import { Input } from "@/components/base/input/input";
+import { TextArea } from "@/components/base/textarea/textarea";
+import { Tabs } from "@/components/application/tabs/tabs";
+import { EmptyState } from "@/components/application/empty-state/empty-state";
+import { InfoHelp, RootCauseBadge } from "@/components/domain";
+import { cx } from "@/utils/cx";
 
 interface ProcessTrackerPageProps {
-  initialCaseId?: number | null
-  onCasesChanged?: () => void
+  initialCaseId?: number | null;
+  onCasesChanged?: () => void;
 }
 
-function statusBadge(status: ActionCase['status']) {
-  switch (status) {
-    case 'waiting_manager_approval':
-      return {
-        label: 'Yönetici Onayı',
-        cls: 'bg-sky-50 text-[#0a4c75] border-sky-200 dark:bg-sky-950/50 dark:text-sky-300 dark:border-sky-900',
-      }
-    case 'waiting_branch_feedback':
-      return {
-        label: 'Şube Bekliyor',
-        cls: 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-900',
-      }
-    case 'revision_requested':
-      return {
-        label: 'Revizyon',
-        cls: 'bg-red-50 text-red-700 border-red-200 dark:bg-red-950/50 dark:text-red-300 dark:border-red-900',
-      }
-    case 'closed':
-      return {
-        label: 'Kapandı',
-        cls: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-900',
-      }
-  }
-}
+type StatusTabKey = "all" | "active" | "waiting_manager_approval" | "closed";
 
-function actionTypeLabel(actionType: string): string {
-  switch (actionType) {
-    case 'created':
-      return 'Başlatıldı'
-    case 'approved':
-      return 'Onaylandı'
-    case 'branch_feedback':
-      return 'Şube Bildirimi'
-    case 'revision_requested':
-      return 'Revizyon İstendi'
-    case 'reopened':
-      return 'Geri Besleme'
-    case 'closed':
-      return 'Kapatıldı'
-    default:
-      return actionType
-  }
-}
+const STATUS_META: Record<ActionCase["status"], { label: string; color: BadgeColors }> = {
+  waiting_manager_approval: { label: "Onay Bekliyor", color: "brand" },
+  waiting_branch_feedback: { label: "Şube Bekliyor", color: "warning" },
+  revision_requested: { label: "Revizyon İstendi", color: "error" },
+  closed: { label: "Tamamlandı", color: "success" },
+};
 
-function formatDateTime(iso: string) {
+const ACTION_LABELS: Record<string, string> = {
+  created: "Başlatıldı",
+  approved: "Onaylandı",
+  branch_feedback: "Şube Bildirimi",
+  revision_requested: "Revizyon İstendi",
+  reopened: "Geri Besleme",
+  closed: "Kapatıldı",
+};
+
+const STEP_FALLBACKS: Record<number, string> = {
+  1: "Planlandı",
+  2: "Saha Uygulaması",
+  3: "Değerlendirme & Kapanış",
+};
+
+function formatDateTime(iso: string): string {
   try {
-    return new Intl.DateTimeFormat('tr-TR', {
-      day: '2-digit',
-      month: 'short',
-      hour: '2-digit',
-      minute: '2-digit',
-    }).format(new Date(iso))
+    return new Intl.DateTimeFormat("tr-TR", {
+      day: "2-digit",
+      month: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+    }).format(new Date(iso));
   } catch {
-    return iso
+    return iso;
   }
 }
 
+/**
+ * Closed-loop 3-step PDCA action tracker with airy Untitled UI layout:
+ * open header, underline status tabs + search bar below header, and
+ * equal-height 12-column Master-Detail workspace.
+ */
 export function ProcessTrackerPage({
   initialCaseId = null,
   onCasesChanged,
 }: ProcessTrackerPageProps) {
-  const { user } = useAuth()
-  const [cases, setCases] = useState<ActionCase[]>([])
-  const [selectedId, setSelectedId] = useState<number | null>(initialCaseId)
-  const [statusFilter, setStatusFilter] = useState('all')
-  const [caseSearch, setCaseSearch] = useState('')
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const [listRef] = useAutoAnimate<HTMLDivElement>();
 
-  const [note, setNote] = useState('')
-  const [planDraft, setPlanDraft] = useState('')
-  const [targetDraft, setTargetDraft] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [feedbackError, setFeedbackError] = useState<string | null>(null)
+  const [allCases, setAllCases] = useState<ActionCase[]>([]);
+  const [selectedId, setSelectedId] = useState<number | null>(initialCaseId);
+  const [statusTab, setStatusTab] = useState<StatusTabKey>("all");
+  const [caseSearch, setCaseSearch] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [note, setNote] = useState("");
+  const [planDraft, setPlanDraft] = useState("");
+  const [targetDraft, setTargetDraft] = useState("");
+  const [busy, setBusy] = useState(false);
 
   async function loadCases(keepSelectionId?: number | null) {
-    setLoading(true)
-    setError(null)
+    setLoading(true);
+    setError(null);
     try {
-      const res = await apiRequest<{ items: ActionCase[] }>(
-        `/api/cases?status=${encodeURIComponent(statusFilter)}`,
-      )
-      setCases(res.items)
-      const desired = keepSelectionId ?? selectedId
-      if (desired && res.items.some((c) => c.id === desired)) {
-        setSelectedId(desired)
-      } else {
-        setSelectedId(res.items[0]?.id ?? null)
-      }
+      const res = await apiRequest<{ items: ActionCase[] }>("/api/cases?status=all");
+      setAllCases(res.items);
+      const desired = keepSelectionId ?? selectedId;
+      setSelectedId(
+        desired && res.items.some((c) => c.id === desired)
+          ? desired
+          : (res.items[0]?.id ?? null),
+      );
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Süreçler yüklenemedi.')
+      setError(err instanceof Error ? err.message : "Süreçler yüklenemedi.");
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
   }
 
   useEffect(() => {
-    loadCases(initialCaseId)
+    void loadCases(initialCaseId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [statusFilter, initialCaseId])
+  }, [initialCaseId]);
+
+  const tabCounts = useMemo(() => {
+    let active = 0;
+    let approval = 0;
+    let closed = 0;
+    for (const c of allCases) {
+      if (c.status === "waiting_branch_feedback" || c.status === "revision_requested") active += 1;
+      else if (c.status === "waiting_manager_approval") approval += 1;
+      else if (c.status === "closed") closed += 1;
+    }
+    return { all: allCases.length, active, waiting_manager_approval: approval, closed };
+  }, [allCases]);
 
   const filteredCases = useMemo(() => {
-    const q = caseSearch.trim().toLocaleLowerCase('tr-TR')
-    if (!q) return cases
-    return cases.filter(
-      (c) =>
-        c.branch_name.toLocaleLowerCase('tr-TR').includes(q) ||
-        c.title.toLocaleLowerCase('tr-TR').includes(q) ||
-        c.case_code.toLocaleLowerCase('tr-TR').includes(q),
-    )
-  }, [cases, caseSearch])
+    const q = caseSearch.trim().toLocaleLowerCase("tr-TR");
+    return allCases.filter((c) => {
+      if (statusTab === "active") {
+        if (c.status !== "waiting_branch_feedback" && c.status !== "revision_requested") return false;
+      } else if (statusTab === "waiting_manager_approval") {
+        if (c.status !== "waiting_manager_approval") return false;
+      } else if (statusTab === "closed") {
+        if (c.status !== "closed") return false;
+      }
+      if (!q) return true;
+      return `${c.branch_name} ${c.title} ${c.case_code} ${c.category_label}`
+        .toLocaleLowerCase("tr-TR")
+        .includes(q);
+    });
+  }, [allCases, statusTab, caseSearch]);
 
-  const selectedCase = filteredCases.find((c) => c.id === selectedId) ?? filteredCases[0] ?? null
+  const selectedCase =
+    filteredCases.find((c) => c.id === selectedId) ?? filteredCases[0] ?? null;
 
   useEffect(() => {
-    if (selectedCase) {
-      setPlanDraft(selectedCase.action_plan)
-      setTargetDraft(String(selectedCase.target_rate_pct))
-      setNote('')
-      setFeedbackError(null)
-    }
-  }, [selectedCase?.id, selectedCase?.current_step, selectedCase?.status])
+    if (!selectedCase) return;
+    setPlanDraft(selectedCase.action_plan);
+    setTargetDraft(String(selectedCase.target_rate_pct));
+    setNote("");
+  }, [selectedCase?.id, selectedCase?.current_step, selectedCase?.status]);
 
-  async function handleApprove() {
-    if (!selectedCase) return
-    setBusy(true)
-    setFeedbackError(null)
+  async function runCasePost(
+    endpoint: string,
+    body: Record<string, unknown>,
+    okMsg: string,
+    errMsg: string,
+  ) {
+    if (!selectedCase) return;
+    setBusy(true);
     try {
-      const updated = await apiRequest<ActionCase>(`/api/cases/${selectedCase.id}/approve`, {
-        method: 'POST',
-        body: JSON.stringify({
-          note,
-          action_plan: selectedCase.current_step === 2 ? planDraft : undefined,
-          target_rate_pct:
-            selectedCase.current_step === 2 && targetDraft ? Number(targetDraft) : undefined,
-        }),
-      })
-      setCases((prev) => prev.map((c) => (c.id === updated.id ? updated : c)))
-      setNote('')
-      onCasesChanged?.()
+      const updated = await apiRequest<ActionCase>(`/api/cases/${selectedCase.id}/${endpoint}`, {
+        method: "POST",
+        body: JSON.stringify(body),
+      });
+      setAllCases((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
+      setNote("");
+      toast.success(okMsg);
+      onCasesChanged?.();
     } catch (err) {
-      setFeedbackError(err instanceof Error ? err.message : 'Onay başarısız.')
+      toast.error(err instanceof Error ? err.message : errMsg);
     } finally {
-      setBusy(false)
+      setBusy(false);
     }
   }
 
-  async function handleRequestRevision() {
-    if (!selectedCase) return
+  function handleRequestRevision() {
+    if (!selectedCase) return;
     if (note.trim().length < 5) {
-      setFeedbackError('Lütfen revizyon gerekçesini yazın.')
-      return
+      toast.error("Lütfen revizyon gerekçesini yazın.");
+      return;
     }
-    setBusy(true)
-    setFeedbackError(null)
-    try {
-      const updated = await apiRequest<ActionCase>(
-        `/api/cases/${selectedCase.id}/request-revision`,
-        {
-          method: 'POST',
-          body: JSON.stringify({ note }),
-        },
-      )
-      setCases((prev) => prev.map((c) => (c.id === updated.id ? updated : c)))
-      setNote('')
-      onCasesChanged?.()
-    } catch (err) {
-      setFeedbackError(err instanceof Error ? err.message : 'Revizyon gönderilemedi.')
-    } finally {
-      setBusy(false)
-    }
+    void runCasePost(
+      "request-revision",
+      {
+        note,
+        action_plan: planDraft !== selectedCase.action_plan ? planDraft : undefined,
+        target_rate_pct:
+          targetDraft && Number(targetDraft) !== selectedCase.target_rate_pct
+            ? Number(targetDraft)
+            : undefined,
+      },
+      "Revizyon talebi şubeye geri gönderildi.",
+      "Revizyon gönderilemedi.",
+    );
   }
 
-  async function handleBranchFeedback() {
-    if (!selectedCase) return
+  function handleBranchFeedback() {
     if (note.trim().length < 5) {
-      setFeedbackError('Lütfen saha uygulama notunuzu yazın.')
-      return
+      toast.error("Lütfen saha uygulama notunuzu yazın.");
+      return;
     }
-    setBusy(true)
-    setFeedbackError(null)
-    try {
-      const updated = await apiRequest<ActionCase>(
-        `/api/cases/${selectedCase.id}/branch-feedback`,
-        {
-          method: 'POST',
-          body: JSON.stringify({ note }),
-        },
-      )
-      setCases((prev) => prev.map((c) => (c.id === updated.id ? updated : c)))
-      setNote('')
-      onCasesChanged?.()
-    } catch (err) {
-      setFeedbackError(err instanceof Error ? err.message : 'Bildirim gönderilemedi.')
-    } finally {
-      setBusy(false)
-    }
+    void runCasePost(
+      "branch-feedback",
+      { note },
+      "Saha uygulama bildirimi gönderildi.",
+      "Bildirim gönderilemedi.",
+    );
   }
 
   async function handleDelete(id: number) {
-    setBusy(true)
+    setBusy(true);
     try {
-      await apiRequest(`/api/cases/${id}`, { method: 'DELETE' })
-      await loadCases(null)
-      onCasesChanged?.()
+      await apiRequest(`/api/cases/${id}`, { method: "DELETE" });
+      await loadCases(null);
+      toast.success("Aksiyon süreci silindi.");
+      onCasesChanged?.();
     } catch (err) {
-      setFeedbackError(err instanceof Error ? err.message : 'Silinemedi.')
+      toast.error(err instanceof Error ? err.message : "Silinemedi.");
     } finally {
-      setBusy(false)
+      setBusy(false);
     }
   }
 
-  const isGroupManager = user?.role === 'group_manager'
-  const isBranchManager = user?.role === 'branch_manager'
+  const isGroupManager = user?.role === "group_manager";
+  const isBranchManager = user?.role === "branch_manager";
+  const canBranchSubmit = Boolean(
+    selectedCase &&
+      selectedCase.current_step === 2 &&
+      (selectedCase.status === "waiting_branch_feedback" ||
+        selectedCase.status === "revision_requested"),
+  );
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      {/* Open Page Header */}
+      <header className="space-y-1">
         <div className="flex items-center gap-2">
-          <h1 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-zinc-100 dark:text-white">
-            {isBranchManager ? 'Atanan Süreçler' : 'Süreç Takibi & Onaylar'}
-          </h1>
-          <InfoTooltip
-            align="left"
+          <h1 className="text-display-xs font-semibold tracking-tight text-primary">Aksiyonlar</h1>
+          <InfoHelp
+            title="Kapalı Devre PDCA Takibi"
             text="Her adım yönetici onayıyla ilerler. Uygulama veya etki yetersizse süreç notla birlikte önceki adıma geri gönderilir."
           />
         </div>
+        <p className="text-sm text-tertiary">
+          3 adımlı kapalı devre saha takip, uygulama ve kapanış süreci
+        </p>
+      </header>
 
-        <div className="flex items-center gap-1 rounded-xl border border-slate-200 bg-white dark:border-zinc-800 dark:bg-zinc-900 p-1 text-xs">
-          {[
-            { key: 'all', label: 'Tümü' },
-            { key: 'waiting_manager_approval', label: 'Onay' },
-            { key: 'waiting_branch_feedback', label: 'Şube' },
-            { key: 'revision_requested', label: 'Revizyon' },
-            { key: 'closed', label: 'Kapalı' },
-          ].map((f) => (
-            <button
-              key={f.key}
-              type="button"
-              onClick={() => setStatusFilter(f.key)}
-              className={`rounded-lg px-2.5 py-1.5 font-medium transition ${
-                statusFilter === f.key
-                  ? 'bg-[#0a4c75] text-white dark:bg-sky-500 dark:text-zinc-950'
-                  : 'text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800'
-              }`}
+      {/* Clean Filter Row: Untitled UI Underline Tabs + Search Input Below Header */}
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <Tabs
+          selectedKey={statusTab}
+          onSelectionChange={(k) => setStatusTab(String(k) as StatusTabKey)}
+          className="w-auto flex-1"
+        >
+          <Tabs.List type="underline" size="sm" className="gap-5">
+            <Tabs.Item id="all" badge={tabCounts.all > 0 ? tabCounts.all : undefined}>
+              Tümü
+            </Tabs.Item>
+            <Tabs.Item id="active" badge={tabCounts.active > 0 ? tabCounts.active : undefined}>
+              Aktif
+            </Tabs.Item>
+            <Tabs.Item
+              id="waiting_manager_approval"
+              badge={tabCounts.waiting_manager_approval > 0 ? tabCounts.waiting_manager_approval : undefined}
             >
-              {f.label}
-            </button>
-          ))}
+              Onay Bekleyen
+            </Tabs.Item>
+            <Tabs.Item id="closed" badge={tabCounts.closed > 0 ? tabCounts.closed : undefined}>
+              Tamamlanan
+            </Tabs.Item>
+          </Tabs.List>
+        </Tabs>
+
+        <div className="w-full sm:w-72">
+          <Input
+            size="sm"
+            icon={SearchLg}
+            value={caseSearch}
+            onChange={setCaseSearch}
+            placeholder="Şube, kod veya başlık ara..."
+          />
         </div>
       </div>
 
       {error && (
-        <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+        <div className="rounded-xl bg-error-primary px-4 py-3 text-sm text-error-primary ring-1 ring-error_subtle">
           {error}
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Left Searchable Case List (scales to 30+ branches) */}
-        <div className="space-y-3 lg:col-span-4">
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-            <input
-              type="text"
-              value={caseSearch}
-              onChange={(e) => setCaseSearch(e.target.value)}
-              placeholder="Şube, kod veya başlık ara..."
-              className="w-full rounded-xl border border-slate-200 bg-white dark:border-zinc-800 dark:bg-zinc-900 py-2 pl-9 pr-3 text-xs text-slate-900 dark:text-zinc-100 outline-none focus:border-slate-400"
-            />
+      {/* Equal-Height 12-Col Master-Detail Workspace */}
+      <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
+        {/* Left Master Rail (4 cols) */}
+        <aside className="flex min-h-[520px] flex-col overflow-hidden rounded-xl bg-primary shadow-xs ring-1 ring-secondary lg:col-span-4">
+          <div className="flex items-center justify-between border-b border-secondary bg-secondary_subtle px-4 py-3">
+            <span className="text-xs font-semibold text-secondary">Aksiyon Listesi</span>
+            <span className="text-xs text-quaternary tabular-nums">
+              {filteredCases.length} kayıt
+            </span>
           </div>
 
-          <div className="max-h-[640px] space-y-2.5 overflow-y-auto pr-0.5">
-            {loading && cases.length === 0 && (
-              <div className="rounded-2xl border border-slate-200 bg-white dark:border-zinc-800 dark:bg-zinc-900 p-6 text-center text-xs text-slate-500 dark:text-zinc-400 dark:text-zinc-400">
-                Yükleniyor...
-              </div>
-            )}
-
-            {!loading && filteredCases.length === 0 && (
-              <div className="rounded-2xl border border-slate-200 bg-white dark:border-zinc-800 dark:bg-zinc-900 p-6 text-center text-xs text-slate-500 dark:text-zinc-400 dark:text-zinc-400">
-                Kayıt bulunamadı.
-              </div>
-            )}
-
-            {filteredCases.map((c) => {
-              const badge = statusBadge(c.status)
-              const active = c.id === selectedCase?.id
-              return (
-                <button
-                  key={c.id}
-                  type="button"
-                  onClick={() => setSelectedId(c.id)}
-                  className={`w-full rounded-2xl border p-4 text-left transition ${
-                    active
-                      ? 'border-[#0a4c75] bg-white dark:border-sky-400 dark:bg-zinc-900 shadow-sm ring-1 ring-slate-900/10'
-                      : 'border-slate-200 bg-white dark:border-zinc-800 dark:bg-zinc-900 hover:border-slate-300'
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="font-semibold text-slate-500 dark:text-zinc-400 tabular-nums">{c.case_code}</span>
-                    <span
-                      className={`rounded-md border px-2 py-0.5 text-[11px] font-medium ${badge.cls}`}
+          <div className="relative min-h-[420px] flex-1">
+            <div
+              ref={listRef}
+              className="max-h-[560px] divide-y divide-secondary overflow-y-auto lg:absolute lg:inset-0 lg:max-h-none"
+            >
+              {loading && allCases.length === 0 ? (
+                <div className="py-12 text-center text-sm text-tertiary">Yükleniyor...</div>
+              ) : filteredCases.length === 0 ? (
+                <EmptyState
+                  icon={CheckDone01}
+                  size="sm"
+                  title="Aksiyon kaydı yok"
+                  description="Seçilen durum veya arama kriterine uygun süreç bulunamadı."
+                />
+              ) : (
+                filteredCases.map((c) => {
+                  const meta = STATUS_META[c.status];
+                  const active = c.id === selectedCase?.id;
+                  return (
+                    <button
+                      key={c.id}
+                      type="button"
+                      onClick={() => setSelectedId(c.id)}
+                      className={cx(
+                        "block w-full cursor-pointer px-4 py-4 text-left transition duration-100 ease-linear",
+                        active ? "bg-active" : "bg-primary hover:bg-primary_hover",
+                      )}
                     >
-                      {badge.label}
-                    </span>
-                  </div>
-                  <div className="mt-1.5 text-sm font-semibold text-slate-900 dark:text-zinc-100 dark:text-white">{c.title}</div>
-                  <div className="mt-1 flex items-center justify-between text-xs text-slate-500 dark:text-zinc-400 tabular-nums">
-                    <span>{c.branch_name}</span>
-                    <span>Adım {c.current_step}/4</span>
-                  </div>
-                </button>
-              )
-            })}
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-semibold text-quaternary tabular-nums">
+                          {c.case_code}
+                        </span>
+                        <BadgeWithDot color={meta.color} type="pill-color" size="sm">
+                          {meta.label}
+                        </BadgeWithDot>
+                      </div>
+                      <div className="mt-2 line-clamp-2 text-sm font-semibold text-primary">
+                        {c.title}
+                      </div>
+                      <div className="mt-2 flex items-center justify-between gap-2 text-xs text-tertiary tabular-nums">
+                        <span className="truncate">{c.branch_name}</span>
+                        <span className="shrink-0 font-medium text-quaternary">
+                          Adım {c.current_step}/3
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })
+              )}
+            </div>
           </div>
-        </div>
+        </aside>
 
-        {/* Right Detail */}
-        <div className="lg:col-span-8">
+        {/* Right Detail Panel (8 cols) */}
+        <section className="flex flex-col lg:col-span-8">
           {selectedCase ? (
-            <div className="space-y-6">
-              <Card>
-                <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 dark:border-zinc-800 pb-4">
-                  <div>
-                    <div className="text-xs text-slate-500 dark:text-zinc-400 tabular-nums">
-                      <strong className="text-slate-700 dark:text-zinc-300 dark:text-zinc-300">{selectedCase.case_code}</strong> ·{' '}
-                      {selectedCase.branch_name} · {selectedCase.category_label}
-                    </div>
-                    <h2 className="mt-1 text-lg font-semibold text-slate-900 dark:text-zinc-100 dark:text-white">
-                      {selectedCase.title}
-                    </h2>
-                    <div className="mt-1 text-xs text-slate-500 dark:text-zinc-400 tabular-nums">
-                      Baz <strong>%{selectedCase.baseline_rate_pct}</strong> → Hedef{' '}
-                      <strong className="text-emerald-700">%{selectedCase.target_rate_pct}</strong>
-                    </div>
+            <div className="flex flex-1 flex-col space-y-6 rounded-xl bg-primary p-6 shadow-xs ring-1 ring-secondary">
+              {/* Case Header */}
+              <div className="flex flex-wrap items-start justify-between gap-4 border-b border-secondary pb-5">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-tertiary tabular-nums">
+                    <span className="font-semibold text-primary">{selectedCase.case_code}</span>
+                    <span className="text-quaternary">·</span>
+                    <span>{selectedCase.branch_name}</span>
+                    <span className="text-quaternary">·</span>
+                    <span>{selectedCase.category_label}</span>
                   </div>
-
-                  <div className="flex items-center gap-2">
-                    <span
-                      className={`rounded-lg border px-2.5 py-1 text-xs font-semibold ${
-                        statusBadge(selectedCase.status).cls
-                      }`}
+                  <h2 className="mt-1.5 text-lg font-semibold tracking-tight text-primary">
+                    {selectedCase.title}
+                  </h2>
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <RootCauseBadge code={selectedCase.root_cause_type} size="sm" />
+                    <BadgeWithDot
+                      color={STATUS_META[selectedCase.status].color}
+                      type="pill-color"
+                      size="sm"
                     >
-                      {statusBadge(selectedCase.status).label}
-                    </span>
-                    {isGroupManager && (
-                      <button
-                        type="button"
-                        onClick={() => handleDelete(selectedCase.id)}
-                        title="Süreci Sil"
-                        className="rounded-lg border border-slate-200 p-1.5 text-slate-400 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
-                    )}
+                      {STATUS_META[selectedCase.status].label}
+                    </BadgeWithDot>
+                  </div>
+
+                  {/* Baseline → Target Bar */}
+                  <div className="mt-5 max-w-md space-y-1.5 text-xs tabular-nums">
+                    <div className="flex items-center justify-between gap-4 text-tertiary">
+                      <span>
+                        Baz{" "}
+                        <strong className="font-semibold text-primary">
+                          %{selectedCase.baseline_rate_pct}
+                        </strong>{" "}
+                        → Hedef{" "}
+                        <strong className="font-semibold text-success-primary">
+                          %{selectedCase.target_rate_pct}
+                        </strong>
+                      </span>
+                      <span className="font-semibold text-success-primary">
+                        -{Math.max(0, selectedCase.baseline_rate_pct - selectedCase.target_rate_pct).toFixed(1)}p hedef düşüş
+                      </span>
+                    </div>
+                    <div className="relative h-2 w-full overflow-hidden rounded-full bg-secondary">
+                      <div
+                        className="h-full rounded-full bg-error-solid/80"
+                        style={{ width: `${Math.min(100, selectedCase.baseline_rate_pct)}%` }}
+                      />
+                      <div
+                        className="absolute top-0 bottom-0 w-0.5 bg-success-solid"
+                        style={{ left: `${Math.min(100, selectedCase.target_rate_pct)}%` }}
+                      />
+                    </div>
                   </div>
                 </div>
 
-                {/* 4-Step Visual Progress */}
-                <div className="py-5">
-                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                    {selectedCase.step_definitions.map((s) => {
-                      const isDone =
-                        selectedCase.status === 'closed' || s.step < selectedCase.current_step
-                      const isCurrent =
-                        selectedCase.status !== 'closed' && s.step === selectedCase.current_step
-                      const isRev = isCurrent && selectedCase.status === 'revision_requested'
-                      return (
-                        <div
-                          key={s.step}
-                          className={`rounded-xl border p-3 ${
+                {isGroupManager && (
+                  <Button
+                    color="tertiary-destructive"
+                    size="sm"
+                    iconLeading={Trash01}
+                    isDisabled={busy}
+                    aria-label="Süreci Sil"
+                    onPress={() => void handleDelete(selectedCase.id)}
+                  />
+                )}
+              </div>
+
+              {/* Crisp 3-Step Horizontal Stepper */}
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                {selectedCase.step_definitions.map((s) => {
+                  const isDone =
+                    selectedCase.status === "closed" || s.step < selectedCase.current_step;
+                  const isCurrent =
+                    selectedCase.status !== "closed" && s.step === selectedCase.current_step;
+                  const isRev = isCurrent && selectedCase.status === "revision_requested";
+
+                  return (
+                    <div
+                      key={s.step}
+                      className={cx(
+                        "rounded-xl p-4 ring-1 transition",
+                        isDone
+                          ? "bg-success-primary ring-utility-green-200"
+                          : isRev
+                            ? "bg-error-primary ring-error_subtle"
+                            : isCurrent
+                              ? "bg-secondary_subtle ring-brand"
+                              : "bg-secondary_subtle/60 opacity-70 ring-secondary",
+                      )}
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <span
+                          className={cx(
+                            "flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold",
                             isDone
-                              ? 'border-emerald-200 bg-emerald-50/50 dark:border-emerald-900/60 dark:bg-emerald-950/25'
+                              ? "bg-success-solid text-white"
                               : isRev
-                                ? 'border-red-300 bg-red-50/60 dark:border-red-900 dark:bg-red-950/30'
+                                ? "bg-error-solid text-white"
                                 : isCurrent
-                                  ? 'border-sky-300 bg-sky-50/60 dark:border-sky-800 dark:bg-sky-950/30'
-                                  : 'border-slate-200 bg-slate-50/50 dark:border-zinc-800 dark:bg-zinc-950/40 opacity-70'
-                          }`}
-                        >
-                          <div className="flex items-center gap-2">
-                            <span
-                              className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${
-                                isDone
-                                  ? 'bg-emerald-600 text-white'
-                                  : isRev
-                                    ? 'bg-red-600 text-white'
-                                    : isCurrent
-                                      ? 'bg-blue-600 text-white'
-                                      : 'bg-slate-200 text-slate-600'
-                              }`}
-                            >
-                              {isDone ? <Check className="h-3 w-3" /> : s.step}
-                            </span>
-                            <span className="text-[11px] font-semibold text-slate-500 dark:text-zinc-400 dark:text-zinc-400">
-                              Adım {s.step}
-                            </span>
-                          </div>
-                          <div className="mt-1.5 text-xs font-semibold text-slate-900 dark:text-zinc-100 dark:text-white">{s.title}</div>
-                        </div>
-                      )
-                    })}
-                  </div>
-                </div>
-
-                {/* Plan & Root Cause */}
-                <div className="grid grid-cols-1 gap-4 border-t border-slate-100 dark:border-zinc-800 pt-4 md:grid-cols-2">
-                  <div className="rounded-xl border border-slate-200 bg-slate-50/60 dark:border-zinc-800 dark:bg-zinc-950/60 p-3.5">
-                    <div className="text-xs font-semibold text-slate-700 dark:text-zinc-300 dark:text-zinc-300">Kök Neden</div>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-zinc-400 dark:text-zinc-400">
-                      {selectedCase.root_cause_summary || '—'}
-                    </p>
-                  </div>
-                  <div className="rounded-xl border border-slate-200 bg-slate-50/60 dark:border-zinc-800 dark:bg-zinc-950/60 p-3.5">
-                    <div className="text-xs font-semibold text-slate-700 dark:text-zinc-300 dark:text-zinc-300">Aksiyon Planı</div>
-                    <p className="mt-1 whitespace-pre-line text-xs leading-relaxed text-slate-700 dark:text-zinc-300 dark:text-zinc-300">
-                      {selectedCase.action_plan}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Role-Based Approval / Feedback Action Box */}
-                {selectedCase.status !== 'closed' && (
-                  <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 dark:border-zinc-800 dark:bg-zinc-950/60 p-4">
-                    {isGroupManager && selectedCase.status === 'waiting_manager_approval' && (
-                      <div className="space-y-3.5">
-                        <div className="flex items-center gap-2 text-xs font-semibold text-slate-900 dark:text-zinc-100 dark:text-white">
-                          <CheckCircle2 className="h-4 w-4 text-blue-600" />
-                          Adım {selectedCase.current_step} · Yönetici Onayı
-                        </div>
-
-                        {selectedCase.current_step === 2 && (
-                          <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
-                            <textarea
-                              rows={3}
-                              value={planDraft}
-                              onChange={(e) => setPlanDraft(e.target.value)}
-                              className="rounded-xl border border-slate-300 bg-white dark:border-zinc-700 dark:bg-zinc-950 px-3 py-2 text-xs text-slate-900 dark:text-zinc-100 outline-none focus:border-slate-900 sm:col-span-3"
-                            />
-                            <input
-                              type="number"
-                              step="0.5"
-                              value={targetDraft}
-                              onChange={(e) => setTargetDraft(e.target.value)}
-                              className="rounded-xl border border-slate-300 bg-white dark:border-zinc-700 dark:bg-zinc-950 px-3 py-2 text-xs tabular-nums outline-none focus:border-slate-900"
-                              placeholder="Hedef %"
-                            />
-                          </div>
-                        )}
-
-                        <textarea
-                          rows={2}
-                          value={note}
-                          onChange={(e) => setNote(e.target.value)}
-                          placeholder="Onay veya revizyon notu..."
-                          className="w-full rounded-xl border border-slate-300 bg-white dark:border-zinc-700 dark:bg-zinc-950 px-3 py-2 text-xs text-slate-900 dark:text-zinc-100 outline-none focus:border-slate-900"
-                        />
-
-                        {feedbackError && (
-                          <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
-                            {feedbackError}
-                          </div>
-                        )}
-
-                        <div className="flex flex-wrap gap-2.5">
-                          <button
-                            type="button"
-                            disabled={busy}
-                            onClick={handleApprove}
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0a4c75] hover:bg-[#063554] dark:bg-sky-500 dark:text-zinc-950 dark:hover:bg-sky-400 px-4 py-2 text-xs font-medium text-white transition hover:bg-slate-800 disabled:opacity-60"
-                          >
-                            <Check className="h-3.5 w-3.5" />
-                            {selectedCase.current_step === 1 && 'Onayla → Adım 2'}
-                            {selectedCase.current_step === 2 && 'Planı Onayla & Şubeye İlet'}
-                            {selectedCase.current_step === 3 && 'Uygulamayı Onayla → Adım 4'}
-                            {selectedCase.current_step === 4 && 'Onayla & Süreci Kapat'}
-                          </button>
-
-                          {selectedCase.current_step >= 2 && (
-                            <button
-                              type="button"
-                              disabled={busy}
-                              onClick={handleRequestRevision}
-                              className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-white px-4 py-2 text-xs font-medium text-red-700 transition hover:bg-red-50 disabled:opacity-60"
-                            >
-                              <RotateCcw className="h-3.5 w-3.5" />
-                              {selectedCase.current_step === 4
-                                ? 'Adım 2’ye Geri Besle'
-                                : 'Revizyon İste'}
-                            </button>
+                                  ? "bg-brand-solid text-primary_on-brand"
+                                  : "bg-secondary text-quaternary ring-1 ring-secondary",
                           )}
+                        >
+                          {isDone ? <Check className="size-3.5 stroke-[2.5px]" /> : s.step}
+                        </span>
+                        <span className="truncate text-xs font-semibold text-primary">
+                          Adım {s.step} · {s.title || STEP_FALLBACKS[s.step]}
+                        </span>
+                      </div>
+                      <p className="mt-2 text-xs text-tertiary">{s.owner}</p>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Root Cause & Action Plan */}
+              <div className="grid grid-cols-1 gap-4 border-t border-secondary pt-5 md:grid-cols-2">
+                <div className="rounded-xl bg-secondary_subtle p-4 ring-1 ring-secondary">
+                  <div className="text-xs font-semibold text-primary">Kök Neden</div>
+                  <p className="mt-1.5 text-sm leading-relaxed text-secondary">
+                    {selectedCase.root_cause_summary || "—"}
+                  </p>
+                </div>
+                <div className="rounded-xl bg-secondary_subtle p-4 ring-1 ring-secondary">
+                  <div className="text-xs font-semibold text-primary">Aksiyon Planı</div>
+                  <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-secondary">
+                    {selectedCase.action_plan}
+                  </p>
+                </div>
+              </div>
+
+              {/* Role-Based Action Panel */}
+              {selectedCase.status !== "closed" && (
+                <div className="rounded-xl bg-secondary_subtle p-5 ring-1 ring-secondary">
+                  {isGroupManager &&
+                    selectedCase.current_step === 3 &&
+                    selectedCase.status === "waiting_manager_approval" && (
+                      <div className="space-y-4">
+                        <div className="flex items-center gap-2 text-sm font-semibold text-primary">
+                          <CheckCircle className="size-4 text-fg-brand-primary" />
+                          <span>Adım 3 · Değerlendirme & Kapanış</span>
+                        </div>
+                        <TextArea
+                          size="sm"
+                          rows={3}
+                          value={note}
+                          onChange={setNote}
+                          placeholder="Değerlendirme, kapanış veya revizyon gerekçesi notunuzu yazın..."
+                        />
+                        <div className="flex flex-wrap items-center gap-2.5">
+                          <Button
+                            color="primary"
+                            size="sm"
+                            isLoading={busy}
+                            showTextWhileLoading
+                            iconLeading={Check}
+                            onPress={() =>
+                              void runCasePost(
+                                "approve",
+                                { note },
+                                "Aksiyon süreci onaylandı ve kapatıldı.",
+                                "Onay başarısız.",
+                              )
+                            }
+                          >
+                            Onayla & Süreci Kapat
+                          </Button>
+                          <Button
+                            color="secondary-destructive"
+                            size="sm"
+                            isDisabled={busy}
+                            iconLeading={RefreshCcw01}
+                            onPress={handleRequestRevision}
+                          >
+                            Revizyon İste → Şubeye Gönder
+                          </Button>
                         </div>
                       </div>
                     )}
 
-                    {isGroupManager &&
-                      (selectedCase.status === 'waiting_branch_feedback' ||
-                        (selectedCase.status === 'revision_requested' &&
-                          selectedCase.current_step === 3)) && (
-                        <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-zinc-400 dark:text-zinc-400">
-                          <Clock className="h-4 w-4 shrink-0 text-amber-600" />
-                          <span>
-                            <strong>{selectedCase.branch_name}</strong> şube müdürünün saha geri bildirimi bekleniyor.
-                          </span>
-                        </div>
-                      )}
+                  {isGroupManager && canBranchSubmit && (
+                    <div className="flex items-center gap-2.5 text-sm text-secondary">
+                      <Clock className="size-4 shrink-0 text-fg-warning-primary" />
+                      <span>
+                        <strong className="font-semibold text-primary">
+                          {selectedCase.branch_name}
+                        </strong>{" "}
+                        şube müdürünün saha uygulaması ve geri bildirimi bekleniyor.
+                      </span>
+                    </div>
+                  )}
 
-                    {isGroupManager &&
-                      selectedCase.status === 'revision_requested' &&
-                      selectedCase.current_step <= 2 && (
-                        <div className="space-y-3">
-                          <div className="flex items-center gap-2 text-xs font-semibold text-red-700">
-                            <AlertCircle className="h-4 w-4" />
-                            Adım {selectedCase.current_step} Revizyonu
-                          </div>
-                          {selectedCase.current_step === 2 && (
-                            <textarea
-                              rows={3}
-                              value={planDraft}
-                              onChange={(e) => setPlanDraft(e.target.value)}
-                              className="w-full rounded-xl border border-slate-300 bg-white dark:border-zinc-700 dark:bg-zinc-950 px-3 py-2 text-xs"
-                            />
-                          )}
-                          <textarea
-                            rows={2}
-                            value={note}
-                            onChange={(e) => setNote(e.target.value)}
-                            placeholder="Onay notu..."
-                            className="w-full rounded-xl border border-slate-300 bg-white dark:border-zinc-700 dark:bg-zinc-950 px-3 py-2 text-xs"
-                          />
-                          <button
-                            type="button"
-                            disabled={busy}
-                            onClick={handleApprove}
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0a4c75] hover:bg-[#063554] dark:bg-sky-500 dark:text-zinc-950 dark:hover:bg-sky-400 px-4 py-2 text-xs font-medium text-white hover:bg-slate-800"
-                          >
-                            <Check className="h-3.5 w-3.5" />
-                            Onayla ve İlerlet
-                          </button>
-                        </div>
-                      )}
+                  {isBranchManager && canBranchSubmit && (
+                    <div className="space-y-4">
+                      <div className="flex items-center gap-2 text-sm font-semibold text-primary">
+                        {selectedCase.status === "revision_requested" ? (
+                          <AlertCircle className="size-4 text-fg-error-primary" />
+                        ) : (
+                          <MessageChatSquare className="size-4 text-fg-warning-primary" />
+                        )}
+                        <span>
+                          {selectedCase.status === "revision_requested"
+                            ? "Revizyon Talebi — Güncel Saha Bildirimi Gönderin"
+                            : "Adım 2 · Saha Uygulama Geri Bildirimi"}
+                        </span>
+                      </div>
+                      <TextArea
+                        size="sm"
+                        rows={3}
+                        value={note}
+                        onChange={setNote}
+                        placeholder="Sahada uyguladığınız adımları ve ilk gözlemlerinizi yazın..."
+                      />
+                      <Button
+                        color="primary"
+                        size="sm"
+                        isLoading={busy}
+                        showTextWhileLoading
+                        iconLeading={Send01}
+                        onPress={handleBranchFeedback}
+                      >
+                        Uygulamayı Gönder
+                      </Button>
+                    </div>
+                  )}
 
-                    {isBranchManager &&
-                      selectedCase.current_step === 3 &&
-                      (selectedCase.status === 'waiting_branch_feedback' ||
-                        selectedCase.status === 'revision_requested') && (
-                        <div className="space-y-3">
-                          <div className="flex items-center gap-2 text-xs font-semibold text-slate-900 dark:text-zinc-100 dark:text-white">
-                            <MessageSquare className="h-4 w-4 text-amber-600" />
-                            {selectedCase.status === 'revision_requested'
-                              ? 'Revizyon Talebi — Güncel Saha Bildirimi Gönderin'
-                              : 'Saha Uygulama Geri Bildirimi'}
-                          </div>
-                          <textarea
-                            rows={3}
-                            value={note}
-                            onChange={(e) => setNote(e.target.value)}
-                            placeholder="Sahada yapılan uygulamayı ve gözlemlerinizi yazın..."
-                            className="w-full rounded-xl border border-slate-300 bg-white dark:border-zinc-700 dark:bg-zinc-950 px-3 py-2 text-xs text-slate-900 dark:text-zinc-100 outline-none focus:border-slate-900"
-                          />
-                          {feedbackError && (
-                            <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
-                              {feedbackError}
-                            </div>
-                          )}
-                          <button
-                            type="button"
-                            disabled={busy}
-                            onClick={handleBranchFeedback}
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0a4c75] hover:bg-[#063554] dark:bg-sky-500 dark:text-zinc-950 dark:hover:bg-sky-400 px-4 py-2 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-60"
-                          >
-                            <Send className="h-3.5 w-3.5" />
-                            Bildirimi Gönder
-                          </button>
-                        </div>
-                      )}
+                  {isBranchManager && !canBranchSubmit && (
+                    <div className="flex items-center gap-2.5 text-sm text-secondary">
+                      <Clock className="size-4 shrink-0 text-fg-brand-primary" />
+                      <span>Grup müdürü değerlendirmesi bekleniyor.</span>
+                    </div>
+                  )}
+                </div>
+              )}
 
-                    {isBranchManager &&
-                      !(
-                        selectedCase.current_step === 3 &&
-                        (selectedCase.status === 'waiting_branch_feedback' ||
-                          selectedCase.status === 'revision_requested')
-                      ) && (
-                        <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-zinc-400 dark:text-zinc-400">
-                          <Clock className="h-4 w-4 text-blue-600" />
-                          Grup müdürü onayı bekleniyor.
-                        </div>
-                      )}
-                  </div>
-                )}
-              </Card>
-
-              {/* Chronological Audit Timeline */}
-              <Card title="Süreç Geçmişi">
-                <ol className="relative space-y-4 border-l-2 border-slate-200 dark:border-zinc-800 pl-6">
+              {/* Chronological Case History Timeline */}
+              <div className="border-t border-secondary pt-5">
+                <h3 className="mb-4 text-sm font-semibold text-primary">Süreç Geçmişi</h3>
+                <ol className="relative space-y-5 border-l border-secondary pl-6">
                   {[...selectedCase.logs].reverse().map((log) => {
-                    const dotColor =
-                      log.action_type === 'revision_requested' || log.action_type === 'reopened'
-                        ? 'bg-red-600'
-                        : log.action_type === 'branch_feedback'
-                          ? 'bg-amber-500'
-                          : log.action_type === 'closed' || log.action_type === 'approved'
-                            ? 'bg-emerald-600'
-                            : 'bg-slate-900'
-
+                    const dotTone =
+                      log.action_type === "revision_requested" || log.action_type === "reopened"
+                        ? "bg-error-solid"
+                        : log.action_type === "branch_feedback"
+                          ? "bg-warning-solid"
+                          : log.action_type === "closed" || log.action_type === "approved"
+                            ? "bg-success-solid"
+                            : "bg-brand-solid";
                     return (
                       <li key={log.id} className="relative">
                         <span
-                          className={`absolute -left-[31px] top-1.5 h-3 w-3 rounded-full ring-4 ring-white dark:ring-zinc-900 ${dotColor}`}
+                          className={cx(
+                            "absolute top-1.5 -left-[29px] size-2.5 rounded-full ring-4 ring-white dark:ring-neutral-950",
+                            dotTone,
+                          )}
                         />
                         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                          <span className="font-semibold text-slate-900 dark:text-zinc-100 dark:text-white">
-                            Adım {log.step_number} · {actionTypeLabel(log.action_type)}
-                            <span className="ml-1.5 font-normal text-slate-500 dark:text-zinc-400 dark:text-zinc-400">
+                          <span className="font-semibold text-primary">
+                            Adım {log.step_number} ·{" "}
+                            {ACTION_LABELS[log.action_type] ?? log.action_type}
+                            <span className="ml-1.5 font-normal text-tertiary">
                               ({log.actor_name})
                             </span>
                           </span>
-                          <span className="text-slate-400 tabular-nums">
+                          <span className="text-quaternary tabular-nums">
                             {formatDateTime(log.created_at)}
                           </span>
                         </div>
                         {log.note && (
-                          <p className="mt-1 rounded-xl border border-slate-100 dark:border-zinc-800 bg-slate-50 dark:border-zinc-800 dark:bg-zinc-950/60 px-3 py-2 text-xs leading-relaxed text-slate-700 dark:text-zinc-300 dark:text-zinc-300">
+                          <p className="mt-2 rounded-lg bg-secondary_subtle px-3.5 py-2.5 text-sm leading-relaxed text-secondary ring-1 ring-secondary">
                             {log.note}
                           </p>
                         )}
                       </li>
-                    )
+                    );
                   })}
                 </ol>
-              </Card>
+              </div>
             </div>
           ) : (
-            <Card>
-              <div className="py-12 text-center text-xs text-slate-500 dark:text-zinc-400 dark:text-zinc-400">
-                Soldan bir süreç seçin.
-              </div>
-            </Card>
+            <div className="flex flex-1 items-center justify-center rounded-xl bg-primary p-8 shadow-xs ring-1 ring-secondary">
+              <EmptyState
+                icon={CheckDone01}
+                title="Bir aksiyon süreci seçin"
+                description="Detayları, PDCA adımlarını ve süreç geçmişini görüntülemek için soldaki listeden bir kayıt seçin."
+              />
+            </div>
           )}
-        </div>
+        </section>
       </div>
     </div>
-  )
+  );
 }
