@@ -141,6 +141,19 @@ class AiRecommendRequest(BaseModel):
     manager_focus: str = ""
 
 
+class AssistantChatMessage(BaseModel):
+    role: str = Field(..., pattern="^(user|assistant)$")
+    content: str = Field(..., min_length=1, max_length=1200)
+
+
+class AssistantChatRequest(BaseModel):
+    message: str = Field(..., min_length=1, max_length=600)
+    active_tab: str = Field("", max_length=60)
+    active_branch_id: int | None = None
+    active_category: str = Field("", max_length=60)
+    history: list[AssistantChatMessage] = Field(default_factory=list, max_length=12)
+
+
 class ConnectorUpdateRequest(BaseModel):
     endpoint_url: str | None = Field(None, min_length=8, max_length=500)
     api_key: str | None = Field(None, max_length=255)

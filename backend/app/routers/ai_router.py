@@ -6,10 +6,11 @@ from app.ai_advisor import (
     get_ai_status,
     get_cached_recommendation,
 )
-from app.auth import require_roles
+from app.ai_assistant import ask_read_only_assistant
+from app.auth import get_current_user, require_roles
 from app.database import get_db
 from app.models import User
-from app.schemas import AiRecommendRequest
+from app.schemas import AiRecommendRequest, AssistantChatRequest
 
 router = APIRouter(prefix="/api/ai", tags=["ai"])
 
@@ -50,5 +51,26 @@ def create_recommendation(
         return {"recommendation_record": record, "ai_status": get_ai_status()}
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc))
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc))
+
+
+@router.post("/assistant")
+def chat_with_assistant(
+    payload: AssistantChatRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Read-only, tenant-isolated & RBAC-scoped Owl assistant endpoint."""
+    try:
+        return ask_read_only_assistant(
+            db,
+            user=current_user,
+            message=payload.message,
+            history=[m.model_dump() for m in payload.history],
+            active_tab=payload.active_tab,
+            active_branch_id=payload.active_branch_id,
+            active_category=payload.active_category,
+        )
     except RuntimeError as exc:
         raise HTTPException(status_code=503, detail=str(exc))

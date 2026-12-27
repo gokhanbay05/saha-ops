@@ -176,6 +176,20 @@ function AuthenticatedWorkspace() {
       <AppShell
         tabs={tabs}
         activeTab={activeTab}
+        activeBranchId={
+          activeTab === "diagnosis"
+            ? selectedBranchId
+            : activeTab === "my-branch"
+              ? (user.branch_id ?? null)
+              : null
+        }
+        activeCategory={
+          activeTab === "diagnosis"
+            ? diagnosisCategory
+            : activeTab === "issues"
+              ? selectedCategory
+              : ""
+        }
         onSelectTab={handleSelectTab}
       >
       <AnimatePresence mode="wait">

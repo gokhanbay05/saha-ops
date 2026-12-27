@@ -8,6 +8,7 @@ import { cx } from "@/utils/cx";
 import { useAuth } from "@/context/AuthContext";
 import { useBrand } from "@/context/BrandContext";
 import { useTheme } from "@/context/ThemeContext";
+import { SidebarOwlAssistant } from "@/features/assistant/SidebarOwlAssistant";
 import { ProfileModal } from "./ProfileModal";
 
 export interface NavSubItem {
@@ -29,6 +30,8 @@ export interface NavTab {
 interface AppShellProps {
   tabs: NavTab[];
   activeTab: string;
+  activeBranchId?: number | null;
+  activeCategory?: string;
   onSelectTab: (id: string) => void;
   children: ReactNode;
 }
@@ -60,6 +63,8 @@ function getInitials(name?: string | null): string {
 export function AppShell({
   tabs,
   activeTab,
+  activeBranchId = null,
+  activeCategory = "",
   onSelectTab,
   children,
 }: AppShellProps) {
@@ -326,6 +331,12 @@ export function AppShell({
           </div>
 
           {renderNavList(collapsed)}
+          <SidebarOwlAssistant
+            activeTab={activeTab}
+            activeBranchId={activeBranchId}
+            activeCategory={activeCategory}
+            collapsed={collapsed}
+          />
           {renderFooter(collapsed, true)}
         </aside>
 
