@@ -1,0 +1,240 @@
+/* =====================================================================
+   Saha Guided Tour (driver.js) — Monochrome Untitled UI Luxury Theme
+   Supports both Light and Dark (`.dark-mode` / `.dark`) + White-Label Accent
+   ===================================================================== */
+
+.driver-popover.saha-tour-popover {
+  font-family: var(--font-body, "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  background-color: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-border-secondary);
+  border-radius: 14px;
+  padding: 18px 20px 16px;
+  min-width: 310px;
+  max-width: 396px;
+  box-shadow:
+    0 20px 44px -12px rgba(10, 13, 18, 0.16),
+    0 4px 12px -2px rgba(10, 13, 18, 0.06);
+}
+
+.dark-mode .driver-popover.saha-tour-popover,
+.dark .driver-popover.saha-tour-popover {
+  background-color: var(--color-bg-primary);
+  border-color: var(--color-border-primary);
+  box-shadow:
+    0 24px 52px -12px rgba(0, 0, 0, 0.72),
+    0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+/* Title & Close Button */
+.driver-popover.saha-tour-popover .driver-popover-title {
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.015em;
+  color: var(--color-text-primary);
+  padding-right: 30px;
+  margin: 0;
+}
+
+.driver-popover.saha-tour-popover .driver-popover-close-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--color-text-quaternary);
+  background: transparent;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.driver-popover.saha-tour-popover .driver-popover-close-btn:hover,
+.driver-popover.saha-tour-popover .driver-popover-close-btn:focus-visible {
+  background-color: var(--color-bg-secondary_hover);
+  color: var(--color-text-primary);
+  outline: none;
+}
+
+/* Body Description */
+.driver-popover.saha-tour-popover .driver-popover-description {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+  margin-top: 8px;
+}
+
+.driver-popover.saha-tour-popover .driver-popover-description strong {
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.driver-popover.saha-tour-popover .saha-tour-role-tag {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--color-text-tertiary);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.driver-popover.saha-tour-popover .saha-tour-hint {
+  display: block;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--color-border-secondary);
+  font-size: 12px;
+  color: var(--color-text-tertiary);
+}
+
+/* Footer & Progress */
+.driver-popover.saha-tour-popover .driver-popover-footer {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.driver-popover.saha-tour-popover .driver-popover-progress-text {
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-text-tertiary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.driver-popover.saha-tour-popover .driver-popover-navigation-btns {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+
+.driver-popover.saha-tour-popover .driver-popover-navigation-btns button + button {
+  margin-inline-start: 0;
+}
+
+/* Buttons */
+.driver-popover.saha-tour-popover .driver-popover-footer-btn,
+.driver-popover.saha-tour-popover .saha-tour-skip-btn {
+  all: unset;
+  box-sizing: border-box;
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  font-size: 12.5px;
+  line-height: 1.3;
+  white-space: nowrap;
+  cursor: pointer;
+  text-shadow: none;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease,
+    opacity 120ms ease;
+}
+
+/* Primary Next / Done */
+.driver-popover.saha-tour-popover .driver-popover-next-btn {
+  background-color: var(--color-bg-brand-solid);
+  color: var(--color-text-primary_on-brand);
+  border: 1px solid transparent;
+  padding: 6px 12px;
+  font-weight: 600;
+}
+
+.driver-popover.saha-tour-popover .driver-popover-next-btn:hover,
+.driver-popover.saha-tour-popover .driver-popover-next-btn:focus-visible {
+  background-color: var(--color-bg-brand-solid_hover);
+  outline: none;
+}
+
+/* Secondary Previous */
+.driver-popover.saha-tour-popover .driver-popover-prev-btn {
+  background-color: var(--color-bg-primary);
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-border-primary);
+  padding: 6px 11px;
+  font-weight: 500;
+}
+
+.driver-popover.saha-tour-popover .driver-popover-prev-btn:hover,
+.driver-popover.saha-tour-popover .driver-popover-prev-btn:focus-visible {
+  background-color: var(--color-bg-primary_hover);
+  color: var(--color-text-primary);
+  outline: none;
+}
+
+/* Subtle Skip */
+.driver-popover.saha-tour-popover .saha-tour-skip-btn {
+  background-color: transparent;
+  color: var(--color-text-tertiary);
+  border: 1px solid transparent;
+  padding: 6px 8px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.driver-popover.saha-tour-popover .saha-tour-skip-btn:hover,
+.driver-popover.saha-tour-popover .saha-tour-skip-btn:focus-visible {
+  background-color: var(--color-bg-primary_hover);
+  color: var(--color-text-primary);
+  outline: none;
+}
+
+.driver-popover.saha-tour-popover .driver-popover-footer .driver-popover-btn-disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+/* Popover Arrow */
+.driver-popover.saha-tour-popover .driver-popover-arrow {
+  border-color: var(--color-bg-primary);
+}
+
+.driver-popover.saha-tour-popover .driver-popover-arrow-side-left {
+  border-top-color: transparent;
+  border-bottom-color: transparent;
+  border-right-color: transparent;
+}
+
+.driver-popover.saha-tour-popover .driver-popover-arrow-side-right {
+  border-top-color: transparent;
+  border-bottom-color: transparent;
+  border-left-color: transparent;
+}
+
+.driver-popover.saha-tour-popover .driver-popover-arrow-side-top {
+  border-bottom-color: transparent;
+  border-left-color: transparent;
+  border-right-color: transparent;
+}
+
+.driver-popover.saha-tour-popover .driver-popover-arrow-side-bottom {
+  border-top-color: transparent;
+  border-left-color: transparent;
+  border-right-color: transparent;
+}
+
+@media (max-width: 640px) {
+  .driver-popover.saha-tour-popover {
+    min-width: 280px;
+    max-width: calc(100vw - 24px);
+    padding: 16px;
+  }
+}

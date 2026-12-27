@@ -1,6 +1,6 @@
 import type { FormEvent } from "react";
 import { useEffect, useState } from "react";
-import { AlertCircle, CheckCircle, Lock01, Mail01, ShieldTick, User01 } from "@untitledui/icons";
+import { AlertCircle, CheckCircle, Compass03, Lock01, Mail01, ShieldTick, User01 } from "@untitledui/icons";
 import { Avatar } from "@/components/base/avatar/avatar";
 import { Badge, BadgeWithIcon } from "@/components/base/badges/badges";
 import { Button } from "@/components/base/buttons/button";
@@ -8,7 +8,9 @@ import { Input } from "@/components/base/input/input";
 import { AppModal } from "@/components/domain";
 import { apiRequest } from "../../api/client";
 import { useAuth } from "../../context/AuthContext";
+import { useBrand } from "../../context/BrandContext";
 import { useToast } from "../../context/ToastContext";
+import { useTour } from "../../context/TourContext";
 import type { User } from "../../types/api";
 
 interface ProfileModalProps {
@@ -41,7 +43,9 @@ function getInitials(name?: string | null): string {
  */
 export function ProfileModal({ open, onClose, roleLabel, scopeLabel }: ProfileModalProps) {
   const { user, updateSession } = useAuth();
+  const { workspace } = useBrand();
   const { toast } = useToast();
+  const { startTour } = useTour();
 
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -239,6 +243,26 @@ export function ProfileModal({ open, onClose, roleLabel, scopeLabel }: ProfileMo
           />
         </div>
       </form>
+
+      {workspace.is_demo_mode && (
+        <div className="mt-5 flex items-center justify-between gap-3 rounded-xl bg-secondary_subtle px-3.5 py-2.5 ring-1 ring-secondary">
+          <div className="min-w-0">
+            <div className="text-xs font-medium text-primary">Uygulama Rehber Turu</div>
+            <div className="text-[11px] text-tertiary">Tüm rolleri ve ekranları adım adım tekrar gez</div>
+          </div>
+          <Button
+            color="secondary"
+            size="xs"
+            iconLeading={Compass03}
+            onPress={() => {
+              onClose();
+              window.setTimeout(() => startTour("demo"), 220);
+            }}
+          >
+            Turu Başlat
+          </Button>
+        </div>
+      )}
     </AppModal>
   );
 }

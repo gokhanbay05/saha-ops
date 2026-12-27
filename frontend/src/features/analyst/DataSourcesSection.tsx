@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { CheckCircle, Trash01 } from "@untitledui/icons";
+import { CheckCircle, Code02, Trash01, UploadCloud01 } from "@untitledui/icons";
 import { apiRequest } from "@/api/client";
 import { useToast } from "@/context/ToastContext";
 import type {
@@ -14,6 +14,8 @@ import { Button } from "@/components/base/buttons/button";
 import { SearchableSelect, type SearchableOption } from "@/components/domain";
 import { DataSourceConnectorCard, type ConnectorDraft } from "./DataSourceConnectorCard";
 import { DataSourceLogsTable } from "./DataSourceLogsTable";
+import { ApiContractModal } from "./ApiContractModal";
+import { CsvImportModal } from "./CsvImportModal";
 
 const SCENARIO_ORDER = ["normal", "positive_recovery", "partial_improvement", "platform_crisis"] as const;
 const errMsg = (err: unknown, fallback: string) => (err instanceof Error ? err.message : fallback);
@@ -56,6 +58,8 @@ export function DataSourcesSection() {
   const [testingId, setTestingId] = useState<number | null>(null);
   const [savingScenario, setSavingScenario] = useState(false);
   const [resetting, setResetting] = useState(false);
+  const [csvOpen, setCsvOpen] = useState(false);
+  const [contractOpen, setContractOpen] = useState(false);
   const initIds = useRef<Set<number>>(new Set());
 
   const loadAll = useCallback(
@@ -233,7 +237,7 @@ export function DataSourcesSection() {
     data.workspace.demo_target_branch_id != null ? String(data.workspace.demo_target_branch_id) : "all";
 
   return (
-    <div className="space-y-6">
+    <div data-tour="sys-sources" className="space-y-6">
       {/* Clean SaaS KPI Strip */}
       <section className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <div className="rounded-2xl bg-primary px-5 py-4 ring-1 ring-secondary">
@@ -324,6 +328,34 @@ export function DataSourcesSection() {
         </section>
       )}
 
+      {/* Historical CSV Import Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-primary px-5 py-3.5 ring-1 ring-secondary">
+        <div className="space-y-0.5">
+          <h3 className="text-sm font-semibold text-primary">API Bağlantıları & Toplu Veri Aktarımı</h3>
+          <p className="text-xs text-tertiary">
+            Canlı uç noktaları yapılandırın veya geçmiş yorum ve operasyon verilerini CSV ile yükleyin.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            color="secondary"
+            size="sm"
+            iconLeading={Code02}
+            onPress={() => setContractOpen(true)}
+          >
+            API Formatı
+          </Button>
+          <Button
+            color="secondary"
+            size="sm"
+            iconLeading={UploadCloud01}
+            onPress={() => setCsvOpen(true)}
+          >
+            Geçmiş Veri Yükle (CSV)
+          </Button>
+        </div>
+      </div>
+
       {/* Connector Cards */}
       <section className="grid grid-cols-1 gap-5 xl:grid-cols-2">
         {data.connectors.map((c) => {
@@ -352,6 +384,14 @@ export function DataSourcesSection() {
         formatTime={formatSyncTime}
         onRefresh={() => void loadAll(false)}
       />
+
+      <CsvImportModal
+        open={csvOpen}
+        onClose={() => setCsvOpen(false)}
+        onImported={() => void loadAll(false)}
+      />
+
+      <ApiContractModal open={contractOpen} onClose={() => setContractOpen(false)} />
     </div>
   );
 }

@@ -168,3 +168,35 @@ class SimulationRequest(BaseModel):
 
 class SimulationEvaluateRequest(BaseModel):
     force_include_all_recent: bool = False
+
+
+class WorkspaceBrandingUpdate(BaseModel):
+    brand_name: str = Field(..., min_length=1, max_length=120)
+    logo_data_url: str = Field("", max_length=600_000)
+    accent_color: str = Field("#171717", min_length=4, max_length=20)
+    backdrop_url: str = Field("/wallpapers/default-backdrop.jpg", max_length=2_000_000)
+    backdrop_position: str = Field("50% 50%", max_length=32)
+
+
+class WorkspaceSetupBranch(BaseModel):
+    short_name: str = Field(..., min_length=2, max_length=80)
+    district: str = Field("Merkez", min_length=2, max_length=80)
+    address: str = Field("", max_length=255)
+    staff_count: int = Field(12, ge=3, le=80)
+    lat: float | None = None
+    lng: float | None = None
+
+
+class WorkspaceSetupRequest(BaseModel):
+    brand_name: str = Field(..., min_length=2, max_length=120)
+    logo_data_url: str = Field("", max_length=600_000)
+    accent_color: str = Field("#171717", min_length=4, max_length=20)
+    backdrop_url: str = Field("/wallpapers/default-backdrop.jpg", max_length=2_000_000)
+    backdrop_position: str = Field("50% 50%", max_length=32)
+    admin_full_name: str = Field(..., min_length=2, max_length=120)
+    admin_email: str = Field(..., min_length=5, max_length=160)
+    admin_password: str = Field(..., min_length=4, max_length=80)
+    region_name: str = Field("", max_length=120)
+    city: str = Field("İstanbul", max_length=80)
+    branches: list[WorkspaceSetupBranch] = Field(default_factory=list)
+    platforms: list[str] = Field(default_factory=lambda: ["yemeksepeti", "trendyol", "migros", "pos_kds"])

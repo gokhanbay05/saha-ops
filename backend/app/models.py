@@ -254,13 +254,17 @@ class AuditLog(Base):
 
 
 class WorkspaceConfig(Base):
-    """Global workspace settings controlling demo mode, active demo scenario, and future branding."""
+    """Global workspace settings controlling demo mode, active demo scenario, and white-label branding."""
 
     __tablename__ = "workspace_config"
 
     id = Column(Integer, primary_key=True, index=True)
     is_demo_mode = Column(Boolean, nullable=False, default=True)
     brand_name = Column(String(120), nullable=False, default="saha")
+    logo_data_url = Column(Text, nullable=False, default="")
+    accent_color = Column(String(20), nullable=False, default="#171717")
+    backdrop_url = Column(Text, nullable=False, default="/wallpapers/default-backdrop.jpg")
+    backdrop_position = Column(String(32), nullable=False, default="50% 50%")
     demo_scenario = Column(String(40), nullable=False, default="normal")
     demo_target_branch_id = Column(Integer, ForeignKey("branches.id"), nullable=True)
     updated_at = Column(DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow)

@@ -20,6 +20,8 @@ venv/
 *.db
 *.db-wal
 *.db-shm
+backend/tenants/
+backend/tenants_registry.db*
 
 # Env
 .env

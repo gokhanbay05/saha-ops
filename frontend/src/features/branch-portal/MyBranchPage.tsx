@@ -114,7 +114,7 @@ export function MyBranchPage({ onOpenProcesses }: MyBranchPageProps) {
   return (
     <div className="space-y-8">
       {/* Header + Inline Staff Editor grouped so collapse never snaps outer `space-y-8` margin */}
-      <div>
+      <div data-tour="my-branch-hero">
         <header className="flex flex-col justify-between gap-4 border-b border-secondary pb-6 sm:flex-row sm:items-end">
           <div className="min-w-0 space-y-1.5">
             <div className="flex flex-wrap items-center gap-2.5">

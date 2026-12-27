@@ -3,8 +3,10 @@ import { AnimatePresence, motion } from "motion/react";
 import { LayoutLeft, LogOut01, Menu01, Moon01, Sun, XClose } from "@untitledui/icons";
 import { Avatar } from "@/components/base/avatar/avatar";
 import { Badge } from "@/components/base/badges/badges";
+import { BrandMark } from "@/components/foundations/brand-mark";
 import { cx } from "@/utils/cx";
 import { useAuth } from "@/context/AuthContext";
+import { useBrand } from "@/context/BrandContext";
 import { useTheme } from "@/context/ThemeContext";
 import { ProfileModal } from "./ProfileModal";
 
@@ -50,25 +52,6 @@ function getInitials(name?: string | null): string {
     .join("");
 }
 
-/** Bare geometric 3-slash brand mark. */
-function SlashMark({ className }: { className?: string }) {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 20 16"
-      fill="none"
-      className={cx("h-4 w-5 shrink-0 text-primary", className)}
-    >
-      <path
-        d="M3.5 14L7.2 2M8.8 14L12.5 2M14.1 14L17.8 2"
-        stroke="currentColor"
-        strokeWidth="2.1"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
 /**
  * 120Hz Safari-optimized macOS Frosted Glass Sidebar + Pure Flush Workspace Sheet.
  * - Uses a pre-blurred fixed GPU background layer instead of live full-screen `backdrop-filter`.
@@ -81,6 +64,7 @@ export function AppShell({
   children,
 }: AppShellProps) {
   const { user, logout } = useAuth();
+  const { workspace } = useBrand();
   const { theme, toggleTheme } = useTheme();
 
   const [collapsed, setCollapsed] = useState<boolean>(() => {
@@ -122,13 +106,14 @@ export function AppShell({
             : `${user.region_name} Bölgesi`
           : "Ankara Çankaya Bölgesi";
 
+  const brandName = workspace.brand_name || "saha";
   const activeLabel = (() => {
     for (const t of tabs) {
       if (!t.children?.length && t.id === activeTab) return t.label;
       const sub = t.children?.find((c) => c.id === activeTab);
       if (sub) return sub.label;
     }
-    return "saha";
+    return brandName;
   })();
 
   const initials = getInitials(user?.full_name);
@@ -316,21 +301,28 @@ export function AppShell({
             collapsed ? "w-[64px]" : "w-[248px]",
           )}
         >
-          <div className="flex shrink-0 items-start gap-2.5 overflow-hidden px-5 pt-5 pb-4">
-            <SlashMark className="mt-0.5" />
-            <div
-              className={cx(
-                "min-w-0 flex-1 select-none transition-opacity duration-150",
-                collapsed ? "pointer-events-none w-0 overflow-hidden opacity-0" : "opacity-100",
-              )}
-            >
-              <div className="truncate text-[16px] leading-tight font-semibold tracking-[-0.025em] text-primary">
-                saha
+          <div
+            className={cx(
+              "flex shrink-0 items-center overflow-hidden pt-5 pb-4",
+              collapsed ? "justify-center gap-0 px-2" : "gap-2.5 px-5",
+            )}
+          >
+            <BrandMark
+              logoUrl={workspace.logo_data_url}
+              brandName={brandName}
+              size="md"
+              showMonogram={collapsed}
+            />
+            {!collapsed && (
+              <div className="min-w-0 flex-1 select-none">
+                <div className="font-display truncate text-[19px] leading-snug font-bold tracking-[-0.04em] text-primary">
+                  {brandName}
+                </div>
+                <div className="truncate text-[11.5px] leading-tight font-medium text-secondary">
+                  {scopeLabel}
+                </div>
               </div>
-              <div className="mt-0.5 truncate text-[11.5px] leading-tight font-medium text-secondary">
-                {scopeLabel}
-              </div>
-            </div>
+            )}
           </div>
 
           {renderNavList(collapsed)}
@@ -351,7 +343,11 @@ export function AppShell({
                 >
                   <Menu01 className="size-5" />
                 </button>
-                <SlashMark className="h-3.5 w-4" />
+                <BrandMark
+                  logoUrl={workspace.logo_data_url}
+                  brandName={brandName}
+                  size="sm"
+                />
                 <span className="truncate text-sm font-semibold text-primary">{activeLabel}</span>
               </div>
               <Badge color="gray" type="modern" size="sm">
@@ -387,11 +383,19 @@ export function AppShell({
             >
               <div className="app-glass-veil flex h-full flex-col backdrop-blur-xl">
                 <div className="flex items-center justify-between px-4 py-4">
-                  <div className="flex items-center gap-2.5">
-                    <SlashMark />
-                    <div>
-                      <div className="text-[15px] leading-tight font-semibold text-primary">saha</div>
-                      <div className="text-[11px] leading-tight text-secondary">{scopeLabel}</div>
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <BrandMark
+                      logoUrl={workspace.logo_data_url}
+                      brandName={brandName}
+                      size="md"
+                    />
+                    <div className="min-w-0">
+                      <div className="truncate text-[15px] leading-tight font-semibold text-primary">
+                        {brandName}
+                      </div>
+                      <div className="truncate text-[11px] leading-tight text-secondary">
+                        {scopeLabel}
+                      </div>
                     </div>
                   </div>
                   <button

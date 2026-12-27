@@ -773,3 +773,33 @@ export interface SimulationEvaluateResponse {
     confidence_delta_pct: number
   }
 }
+
+/* ---------- Phase 3: White-Label Workspace, Setup Wizard & CSV Import ---------- */
+
+export interface WorkspaceBranding {
+  is_demo_mode: boolean
+  brand_name: string
+  logo_data_url: string
+  accent_color: string
+  backdrop_url: string
+  backdrop_position?: string
+  branch_count: number
+  review_count: number
+  updated_at: string | null
+}
+
+export interface WorkspaceSetupResponse {
+  access_token: string
+  token_type: string
+  user: User
+  workspace: WorkspaceBranding
+}
+
+export interface CsvImportResponse {
+  ok: boolean
+  import_type: 'reviews' | 'metrics'
+  imported_count: number
+  skipped_count: number
+  errors: string[]
+  message: string
+}

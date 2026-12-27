@@ -2,7 +2,6 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy import text
 
 from app.audit import backfill_initial_audit_logs
 from app.auth import hash_password
@@ -22,24 +21,14 @@ from app.routers import (
     ingestion_router,
     mock_provider_router,
     simulation_router,
+    workspace_router,
 )
 from app.simulation_engine import ensure_initial_calibrations
+from app.tenants import ensure_schema_columns, init_registry
 
 Base.metadata.create_all(bind=engine)
-
-
-def _ensure_column(conn, table: str, column: str, definition: str) -> None:
-    cols = {row[1] for row in conn.execute(text(f"PRAGMA table_info({table})")).fetchall()}
-    if cols and column not in cols:
-        conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {column} {definition}"))
-
-
-# Safe lightweight column migrations for existing SQLite databases
-with engine.begin() as _conn:
-    _ensure_column(_conn, "ai_recommendations", "tool_trace_json", "TEXT NOT NULL DEFAULT '[]'")
-    _ensure_column(_conn, "ai_recommendations", "manager_focus", "TEXT NOT NULL DEFAULT ''")
-    _ensure_column(_conn, "reviews", "is_live_stream", "BOOLEAN NOT NULL DEFAULT 0")
-    _ensure_column(_conn, "branch_operational_metrics", "is_live_stream", "BOOLEAN NOT NULL DEFAULT 0")
+ensure_schema_columns(engine)
+init_registry()
 
 with SessionLocal() as _db:
     if not _db.query(User).filter(User.email == "admin@qsr.local").first():
@@ -98,6 +87,7 @@ app.include_router(ai_router.router)
 app.include_router(mock_provider_router.router)
 app.include_router(ingestion_router.router)
 app.include_router(simulation_router.router)
+app.include_router(workspace_router.router)
 
 
 @app.get("/")

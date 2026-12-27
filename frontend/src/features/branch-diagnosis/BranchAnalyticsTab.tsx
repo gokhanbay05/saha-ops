@@ -243,7 +243,7 @@ export function BranchAnalyticsTab({
       ) : (
         <>
           {/* Minimalist 3-Column Kelley Summary Strip */}
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          <div data-tour="branch-kelley-cards" className="grid grid-cols-1 gap-4 md:grid-cols-3">
             {diagnosis.pillars.map((p) => {
               const PillarIcon = PILLAR_ICONS[p.key as keyof typeof PILLAR_ICONS] ?? Building07;
               return (
@@ -284,7 +284,7 @@ export function BranchAnalyticsTab({
           </div>
 
           {/* Open 2-Column Analytics (No outer cards) */}
-          <div className="grid grid-cols-1 gap-10 xl:grid-cols-12">
+          <div data-tour="branch-platform-breakdown" className="grid grid-cols-1 gap-10 xl:grid-cols-12">
             <section className="space-y-3 xl:col-span-7">
               <div className="flex items-center gap-1.5">
                 <h2 className="text-[15px] font-semibold text-primary">Platform Bazında Seyir</h2>
@@ -334,7 +334,7 @@ export function BranchAnalyticsTab({
       )}
 
       {/* Open Operational Cross-Analysis Section */}
-      <section className="space-y-6 border-t border-secondary pt-8">
+      <section data-tour="branch-cross-ops" className="space-y-6 border-t border-secondary pt-8">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <div className="flex items-center gap-1.5">

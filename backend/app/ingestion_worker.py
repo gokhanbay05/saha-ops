@@ -92,20 +92,22 @@ def ensure_default_workspace_and_connectors(db: Session) -> WorkspaceConfig:
         db.flush()
         changed = True
 
-    defaults = [
-        ("reviews_yemeksepeti", "Yemeksepeti Yorum API", "http://127.0.0.1:8000/mock-provider/v1/reviews?platform=yemeksepeti", 20, 2),
-        ("reviews_trendyol", "Trendyol Yemek Yorum API", "http://127.0.0.1:8000/mock-provider/v1/reviews?platform=trendyol", 20, 2),
-        ("reviews_migros", "Migros Yemek Yorum API", "http://127.0.0.1:8000/mock-provider/v1/reviews?platform=migros", 25, 2),
-        ("pos_kds", "POS / KDS Operasyon Telemetrisi", "http://127.0.0.1:8000/mock-provider/v1/pos-metrics", 30, 15),
-    ]
-    existing_types = {c.source_type for c in db.query(DataSourceConnector).all()}
-    for src_type, name, url, interval, batch in defaults:
-        if src_type not in existing_types:
-            db.add(DataSourceConnector(
-                name=name, source_type=src_type, endpoint_url=url, api_key=DEFAULT_DEMO_API_KEY,
-                poll_interval_sec=interval, batch_size=batch, is_active=False, last_status="idle",
-            ))
-            changed = True
+    # Only seed mock-provider connectors in Demo mode — never pollute fresh custom tenants!
+    if ws.is_demo_mode:
+        defaults = [
+            ("reviews_yemeksepeti", "Yemeksepeti Yorum API", "http://127.0.0.1:8000/mock-provider/v1/reviews?platform=yemeksepeti", 20, 2),
+            ("reviews_trendyol", "Trendyol Yemek Yorum API", "http://127.0.0.1:8000/mock-provider/v1/reviews?platform=trendyol", 20, 2),
+            ("reviews_migros", "Migros Yemek Yorum API", "http://127.0.0.1:8000/mock-provider/v1/reviews?platform=migros", 25, 2),
+            ("pos_kds", "POS / KDS Operasyon Telemetrisi", "http://127.0.0.1:8000/mock-provider/v1/pos-metrics", 30, 15),
+        ]
+        existing_types = {c.source_type for c in db.query(DataSourceConnector).all()}
+        for src_type, name, url, interval, batch in defaults:
+            if src_type not in existing_types:
+                db.add(DataSourceConnector(
+                    name=name, source_type=src_type, endpoint_url=url, api_key=DEFAULT_DEMO_API_KEY,
+                    poll_interval_sec=interval, batch_size=batch, is_active=False, last_status="idle",
+                ))
+                changed = True
 
     if changed:
         db.commit()

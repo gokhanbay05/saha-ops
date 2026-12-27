@@ -156,7 +156,7 @@ export function IssuesOverviewPage({
       </header>
 
       {/* Clean Single-Row Underline Category Tabs (Zero icon spam, fits comfortably) */}
-      <div className="border-b border-secondary">
+      <div data-tour="overview-categories" className="border-b border-secondary">
         <div
           role="tablist"
           aria-label="Sorun kategorileri"
@@ -206,7 +206,7 @@ export function IssuesOverviewPage({
       </div>
 
       {/* 3 Calm, Minimalist Untitled UI KPI Cards */}
-      <section className="grid grid-cols-1 gap-5 md:grid-cols-3">
+      <section data-tour="overview-kpis" className="grid grid-cols-1 gap-5 md:grid-cols-3">
         <MetricCard
           label={isAllView ? "Genel Şikâyet Oranı" : data.selected_category_label}
           value={kpis.region_avg_pct}
@@ -286,7 +286,7 @@ export function IssuesOverviewPage({
 
       {/* Open 2-Column Spatial & Comparative Analytics (Zero heavy nested frames) */}
       <section className="grid grid-cols-1 gap-8 xl:grid-cols-12">
-        <div className="space-y-3 xl:col-span-7">
+        <div data-tour="overview-map" className="space-y-3 xl:col-span-7">
           <div className="flex items-center justify-between gap-2">
             <div>
               <div className="flex items-center gap-1.5">
@@ -311,7 +311,7 @@ export function IssuesOverviewPage({
           />
         </div>
 
-        <div className="space-y-3 xl:col-span-5">
+        <div data-tour="overview-bar" className="space-y-3 xl:col-span-5">
           <div>
             <div className="flex items-center gap-1.5">
               <h2 className="text-[15px] font-semibold text-primary">Şube Oran Kıyaslaması</h2>
@@ -331,7 +331,7 @@ export function IssuesOverviewPage({
       </section>
 
       {/* Frameless Open Monthly Trend Section (Untitled UI `Site traffic` layout) */}
-      <section className="space-y-4 border-t border-secondary pt-8">
+      <section data-tour="overview-trend" className="space-y-4 border-t border-secondary pt-8">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div>
             <div className="flex items-center gap-1.5">
@@ -355,7 +355,7 @@ export function IssuesOverviewPage({
       </section>
 
       {/* Clean Untitled UI TableCard */}
-      <section className="pt-2">
+      <section data-tour="overview-table" className="pt-2">
         <BranchHealthTable
           rows={data.table_rows}
           categoriesSummary={data.categories_summary}

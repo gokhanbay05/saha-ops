@@ -38,7 +38,7 @@ export function BranchReviewsTab({
   const items = reviews?.items ?? [];
 
   return (
-    <section className="overflow-hidden rounded-xl bg-primary shadow-xs ring-1 ring-secondary">
+    <section data-tour="branch-reviews-panel" className="overflow-hidden rounded-xl bg-primary shadow-xs ring-1 ring-secondary">
       {/* Header + Canonical Filter Bar */}
       <div className="space-y-4 border-b border-secondary px-5 py-4">
         <div>

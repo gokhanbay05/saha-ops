@@ -84,7 +84,7 @@ export function BranchSummaryHero({
   const isCriticalRate = heroSeverity === "anomaly" || diagnosis.delta_pp >= 4;
 
   return (
-    <div className="space-y-6">
+    <div data-tour="branch-hero" className="space-y-6">
       {/* Top Controls: Back + Searchable Branch Switcher */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5">

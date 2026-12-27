@@ -26,6 +26,8 @@ import { BranchSolutionTab } from "./BranchSolutionTab";
 interface BranchDiagnosisPageProps {
   branchId: number;
   category: string;
+  requestedSubTab?: DiagnosisSubTab;
+  onSubTabChange?: (tab: DiagnosisSubTab) => void;
   onChangeBranch: (branchId: number) => void;
   onChangeCategory: (category: string) => void;
   onBackToIssues: () => void;
@@ -58,6 +60,8 @@ const BASE_FILTERS: ReviewFilterValues = {
 export function BranchDiagnosisPage({
   branchId,
   category,
+  requestedSubTab,
+  onSubTabChange,
   onChangeBranch,
   onChangeCategory,
   onBackToIssues,
@@ -67,7 +71,18 @@ export function BranchDiagnosisPage({
   const { user } = useAuth();
   const isOverview = category === "ALL";
 
-  const [activeSubTab, setActiveSubTab] = useState<DiagnosisSubTab>("analytics");
+  const [activeSubTab, setActiveSubTab] = useState<DiagnosisSubTab>(requestedSubTab ?? "analytics");
+
+  useEffect(() => {
+    if (requestedSubTab) {
+      setActiveSubTab(requestedSubTab);
+    }
+  }, [requestedSubTab]);
+
+  function changeSubTab(next: DiagnosisSubTab) {
+    setActiveSubTab(next);
+    onSubTabChange?.(next);
+  }
   const [xMetric, setXMetric] = useState("orders_per_staff");
   const [data, setData] = useState<BranchDiagnosisResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -211,17 +226,18 @@ export function BranchDiagnosisPage({
         onChangeBranch={onChangeBranch}
         onChangeCategory={onChangeCategory}
         onBackToIssues={onBackToIssues}
-        onOpenReviews={() => setActiveSubTab("reviews")}
+        onOpenReviews={() => changeSubTab("reviews")}
         onOpenProcess={onOpenProcess}
       />
 
       {/* Truly Centered 4-Tab Workspace Switcher */}
       <div className="flex justify-center">
-        <Tabs
-          selectedKey={activeSubTab}
-          onSelectionChange={(key) => setActiveSubTab(String(key) as DiagnosisSubTab)}
-          className="w-auto"
-        >
+        <div data-tour="diagnosis-tabs" className="inline-flex">
+          <Tabs
+            selectedKey={activeSubTab}
+            onSelectionChange={(key) => changeSubTab(String(key) as DiagnosisSubTab)}
+            className="w-auto"
+          >
           <Tabs.List aria-label="Şube analizi sekmeleri" type="button-border" size="sm">
             <Tabs.Item id="analytics" icon={LineChartUp02}>
               Analiz & Grafikler
@@ -245,7 +261,8 @@ export function BranchDiagnosisPage({
               ) : null}
             </Tabs.Item>
           </Tabs.List>
-        </Tabs>
+          </Tabs>
+        </div>
       </div>
 
       <AnimatePresence mode="wait">
@@ -258,22 +275,24 @@ export function BranchDiagnosisPage({
           transition={EASE_OUT_FAST}
         >
           {activeSubTab === "analytics" && (
-            <BranchAnalyticsTab
-              data={data}
-              isOverview={effectiveIsOverview}
-              xMetric={xMetric}
-              onChangeXMetric={setXMetric}
-              onChangeBranch={onChangeBranch}
-              onChangeCategory={onChangeCategory}
-              onFilterBySubIssue={(subIssue) => {
-                setReviewFilters((prev) => ({ ...prev, product: "", subIssue }));
-                setActiveSubTab("reviews");
-              }}
-              onFilterByProduct={(product) => {
-                setReviewFilters((prev) => ({ ...prev, subIssue: "", product }));
-                setActiveSubTab("reviews");
-              }}
-            />
+            <div data-tour="branch-analytics">
+              <BranchAnalyticsTab
+                data={data}
+                isOverview={effectiveIsOverview}
+                xMetric={xMetric}
+                onChangeXMetric={setXMetric}
+                onChangeBranch={onChangeBranch}
+                onChangeCategory={onChangeCategory}
+                onFilterBySubIssue={(subIssue) => {
+                  setReviewFilters((prev) => ({ ...prev, product: "", subIssue }));
+                  changeSubTab("reviews");
+                }}
+                onFilterByProduct={(product) => {
+                  setReviewFilters((prev) => ({ ...prev, subIssue: "", product }));
+                  changeSubTab("reviews");
+                }}
+              />
+            </div>
           )}
 
           {activeSubTab === "reviews" && (
@@ -288,19 +307,21 @@ export function BranchDiagnosisPage({
           )}
 
           {activeSubTab === "solution" && (
-            <BranchSolutionTab
-              data={data}
-              isOverview={effectiveIsOverview}
-              userRole={user?.role}
-              aiRecord={aiRecord}
-              aiConfigured={aiConfigured}
-              onAiSynced={(rec, cfg) => {
-                setAiRecord(rec);
-                setAiConfigured(cfg);
-              }}
-              onSelectCategory={onChangeCategory}
-              onCaseCreated={onCaseCreated}
-            />
+            <div data-tour="tab-solution">
+              <BranchSolutionTab
+                data={data}
+                isOverview={effectiveIsOverview}
+                userRole={user?.role}
+                aiRecord={aiRecord}
+                aiConfigured={aiConfigured}
+                onAiSynced={(rec, cfg) => {
+                  setAiRecord(rec);
+                  setAiConfigured(cfg);
+                }}
+                onSelectCategory={onChangeCategory}
+                onCaseCreated={onCaseCreated}
+              />
+            </div>
           )}
         </motion.div>
       </AnimatePresence>

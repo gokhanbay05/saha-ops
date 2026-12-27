@@ -12,6 +12,14 @@ from app.schemas import (
     ProfileUpdateRequest,
     UserOut,
 )
+from app.tenants import (
+    DEMO_TENANT_ID,
+    is_email_registered_elsewhere,
+    open_tenant_session,
+    register_email,
+    resolve_tenant_for_email,
+    unregister_email,
+)
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -31,17 +39,21 @@ def _serialize_user(user: User) -> UserOut:
 
 
 @router.post("/login", response_model=LoginResponse)
-def login(payload: LoginRequest, db: Session = Depends(get_db)):
+def login(payload: LoginRequest):
     email = payload.email.strip().lower()
-    user = db.query(User).filter(User.email == email, User.is_active.is_(True)).first()
-    if not user or not verify_password(payload.password, user.password_hash):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="E-posta veya şifre hatalı.",
-        )
-
-    token = create_access_token(user)
-    return LoginResponse(access_token=token, user=_serialize_user(user))
+    tenant_id = resolve_tenant_for_email(email)
+    db = open_tenant_session(tenant_id)
+    try:
+        user = db.query(User).filter(User.email == email, User.is_active.is_(True)).first()
+        if not user or not verify_password(payload.password, user.password_hash):
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="E-posta veya şifre hatalı.",
+            )
+        token = create_access_token(user, tenant_id=tenant_id)
+        return LoginResponse(access_token=token, user=_serialize_user(user))
+    finally:
+        db.close()
 
 
 @router.get("/me", response_model=UserOut)
@@ -55,10 +67,12 @@ def update_profile(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    tenant_id = str(db.info.get("tenant_id", DEMO_TENANT_ID))
     user = db.query(User).filter(User.id == current_user.id).first()
     if not user:
         raise HTTPException(status_code=404, detail="Kullanıcı bulunamadı.")
 
+    old_email = user.email
     changed_fields: list[str] = []
     if payload.full_name is not None and payload.full_name.strip() and payload.full_name.strip() != user.full_name:
         user.full_name = payload.full_name.strip()
@@ -68,7 +82,7 @@ def update_profile(
         new_email = payload.email.strip().lower()
         if new_email != user.email:
             exists = db.query(User).filter(User.email == new_email, User.id != user.id).first()
-            if exists:
+            if exists or is_email_registered_elsewhere(new_email, tenant_id):
                 raise HTTPException(status_code=400, detail="Bu e-posta adresi başka bir hesapta kayıtlı.")
             user.email = new_email
             changed_fields.append("e-posta")
@@ -94,25 +108,32 @@ def update_profile(
 
     db.commit()
     db.refresh(user)
-    token = create_access_token(user)
+    if tenant_id != DEMO_TENANT_ID and user.email != old_email:
+        unregister_email(old_email)
+        register_email(user.email, tenant_id)
+    token = create_access_token(user, tenant_id=tenant_id)
     return LoginResponse(access_token=token, user=_serialize_user(user))
 
 
 @router.post("/forgot-password")
-def forgot_password(payload: ForgotPasswordRequest, db: Session = Depends(get_db)):
-    # Always return a safe, non-enumerating confirmation message
+def forgot_password(payload: ForgotPasswordRequest):
     email = payload.email.strip().lower()
-    matched = db.query(User).filter(User.email == email).first()
-    if matched:
-        log_audit(
-            db,
-            category="security",
-            action="password_reset_requested",
-            summary=f"{matched.full_name} ({email}) için şifre sıfırlama talebi oluşturuldu.",
-            actor=matched,
-            target_label=email,
-        )
-        db.commit()
+    tenant_id = resolve_tenant_for_email(email)
+    db = open_tenant_session(tenant_id)
+    try:
+        matched = db.query(User).filter(User.email == email).first()
+        if matched:
+            log_audit(
+                db,
+                category="security",
+                action="password_reset_requested",
+                summary=f"{matched.full_name} ({email}) için şifre sıfırlama talebi oluşturuldu.",
+                actor=matched,
+                target_label=email,
+            )
+            db.commit()
+    finally:
+        db.close()
     return {
         "message": (
             f"{email} adresi için şifre sıfırlama talebi alındı. "

@@ -12,8 +12,9 @@ import {
   type AdminUserItem,
 } from "./OrganizationSection";
 import { AuditLogSection } from "./AuditLogSection";
+import { BrandSettingsSection } from "./BrandSettingsSection";
 
-export type SystemTab = "rules" | "data" | "sources" | "absa" | "org" | "logs";
+export type SystemTab = "rules" | "data" | "sources" | "absa" | "org" | "brand" | "logs";
 
 interface AnalystRulesPageProps {
   activeTab: SystemTab;
@@ -50,6 +51,10 @@ const SECTION_META: Record<SystemTab, { title: string; subtitle: string }> = {
   org: {
     title: "Organizasyon & Ekip",
     subtitle: "Bölgeleri, şubeleri ve kullanıcı yetkilerini tek merkezden yönetin.",
+  },
+  brand: {
+    title: "Marka & Görünüm",
+    subtitle: "Kurumsal marka adı, logo, vurgu rengi ve arayüz arka planını özelleştirin.",
   },
   logs: {
     title: "İşlem Geçmişi",
@@ -105,32 +110,42 @@ export function AnalystRulesPage({
           />
         )}
 
-        {activeTab === "data" && <DataAuditSection />}
+        {activeTab === "data" && (
+          <div data-tour="sys-audit">
+            <DataAuditSection />
+          </div>
+        )}
 
         {activeTab === "sources" && <DataSourcesSection />}
 
         {activeTab === "absa" && (
-          <AbsaVerifySection
-            branches={(adminData?.branches ?? []).map((b) => ({
-              id: b.id,
-              short_name: b.short_name,
-            }))}
-            verifiedCount={adminData?.quality.verified_aspects ?? 0}
-            onDataChanged={loadAdminOverview}
-          />
+          <div data-tour="sys-absa">
+            <AbsaVerifySection
+              branches={(adminData?.branches ?? []).map((b) => ({
+                id: b.id,
+                short_name: b.short_name,
+              }))}
+              verifiedCount={adminData?.quality.verified_aspects ?? 0}
+              onDataChanged={loadAdminOverview}
+            />
+          </div>
         )}
 
         {activeTab === "org" && (
-          <OrganizationSection
-            regions={adminData?.regions ?? []}
-            branches={adminData?.branches ?? []}
-            users={adminData?.users ?? []}
-            canManagePrivilegedRoles={Boolean(adminData?.can_manage_privileged_roles)}
-            currentUserId={user?.id ?? 0}
-            onRefresh={loadAdminOverview}
-            onOpenBranchDiagnosis={onOpenBranchDiagnosis}
-          />
+          <div data-tour="sys-org">
+            <OrganizationSection
+              regions={adminData?.regions ?? []}
+              branches={adminData?.branches ?? []}
+              users={adminData?.users ?? []}
+              canManagePrivilegedRoles={Boolean(adminData?.can_manage_privileged_roles)}
+              currentUserId={user?.id ?? 0}
+              onRefresh={loadAdminOverview}
+              onOpenBranchDiagnosis={onOpenBranchDiagnosis}
+            />
+          </div>
         )}
+
+        {activeTab === "brand" && <BrandSettingsSection />}
 
         {activeTab === "logs" && <AuditLogSection initialCategory={auditInitialCategory} />}
       </div>

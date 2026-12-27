@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session, joinedload
 
 from app.analytics import CATEGORY_META, OPERATIONAL_CATEGORIES, get_or_create_rules, month_label_tr
 from app.audit import AUDIT_CATEGORY_LABELS, AUDIT_ROLE_LABELS, log_audit
+from app.tenants import DEMO_TENANT_ID, is_email_registered_elsewhere, register_email
 from app.auth import hash_password, require_roles
 from app.database import get_db
 from app.models import (
@@ -699,7 +700,8 @@ def create_user(
     db: Session = Depends(get_db),
 ):
     email = payload.email.strip().lower()
-    if db.query(User).filter(User.email == email).first():
+    tenant_id = str(db.info.get("tenant_id", DEMO_TENANT_ID))
+    if db.query(User).filter(User.email == email).first() or is_email_registered_elsewhere(email, tenant_id):
         raise HTTPException(status_code=400, detail="Bu e-posta adresi zaten kayıtlı.")
 
     if payload.role not in TITLE_MAP:
@@ -801,6 +803,8 @@ def create_user(
     )
     db.commit()
     db.refresh(user)
+    if tenant_id != DEMO_TENANT_ID:
+        register_email(user.email, tenant_id)
     return {
         "id": user.id,
         "full_name": user.full_name,

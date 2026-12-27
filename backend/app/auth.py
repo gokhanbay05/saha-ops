@@ -37,7 +37,7 @@ def verify_password(password: str, stored_hash: str) -> bool:
         return False
 
 
-def create_access_token(user: User) -> str:
+def create_access_token(user: User, tenant_id: str = "demo") -> str:
     now = datetime.now(timezone.utc)
     payload = {
         "sub": str(user.id),
@@ -45,6 +45,7 @@ def create_access_token(user: User) -> str:
         "role": user.role,
         "branch_id": user.branch_id,
         "region_id": user.region_id,
+        "tenant_id": tenant_id,
         "iat": int(now.timestamp()),
         "exp": int((now + timedelta(hours=JWT_EXPIRE_HOURS)).timestamp()),
     }

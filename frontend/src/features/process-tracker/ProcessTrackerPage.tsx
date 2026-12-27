@@ -309,7 +309,7 @@ export function ProcessTrackerPage({
       )}
 
       {/* Equal-Height 12-Col Master-Detail Workspace */}
-      <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
+      <div data-tour="actions-workspace" className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
         {/* Left Master Rail (4 cols) */}
         <aside className="flex min-h-[520px] flex-col overflow-hidden rounded-xl bg-primary shadow-xs ring-1 ring-secondary lg:col-span-4">
           <div className="flex items-center justify-between border-b border-secondary bg-secondary_subtle px-4 py-3">

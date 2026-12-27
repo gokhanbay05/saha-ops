@@ -2,6 +2,8 @@
 @import "maplibre-gl/dist/maplibre-gl.css";
 @import "./styles/theme.css";
 @import "./styles/typography.css";
+@import "driver.js/dist/driver.css";
+@import "./styles/tour.css";
 
 @plugin "tailwindcss-react-aria-components";
 @plugin "tailwindcss-animate";
@@ -25,9 +27,33 @@
   transition-timing-function: inherit;
 }
 
+@utility font-display {
+  font-family: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+}
+
+@utility font-hand {
+  font-family: "Caveat", cursive;
+}
+
+.tech-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(23, 23, 23, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(23, 23, 23, 0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+.dark-mode .tech-grid-bg,
+.dark .tech-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
 :root {
   /* White-label customizable wallpaper visible through the frosted glass sidebar */
   --brand-backdrop-url: url("/wallpapers/default-backdrop.jpg");
+  --brand-backdrop-pos: 50% 50%;
   --glass-veil-bg: rgba(255, 255, 255, 0.56);
 }
 
@@ -113,9 +139,9 @@ body::-webkit-scrollbar,
 }
 
 /*
- * 120Hz Safari-friendly Frosted Glass Architecture:
- * Instead of full-viewport live `backdrop-filter` (which forces Safari to re-blur on every scroll frame),
- * we render a single GPU-cached pre-blurred fixed background layer behind a translucent tint veil.
+ * 120Hz Safari-friendly Frosted Glass Architecture with Sidebar Focal Point + Mirrored Ambient Edge:
+ * The focal area stays centered inside the left sidebar while the right sheet margin continues
+ * with a horizontally mirrored ambient reflection so there is no hard seam.
  */
 .app-glass-bg-layer {
   position: fixed;
@@ -123,18 +149,43 @@ body::-webkit-scrollbar,
   z-index: 0;
   pointer-events: none;
   background-color: #dbe3ee;
+  transform: translate3d(0, 0, 0);
+}
+
+.app-glass-bg-layer::before,
+.app-glass-bg-layer::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
   background-image:
     var(--brand-backdrop-url),
     linear-gradient(155deg, #6b8cae 0%, #d4a373 52%, #2f3640 100%);
   background-size: cover;
-  background-position: center;
-  filter: blur(22px) saturate(1.35);
-  transform: translate3d(0, 0, 0);
+  background-position: var(--brand-backdrop-pos, 50% 50%);
+  filter: blur(22px) saturate(1.32);
+}
+
+.app-glass-bg-layer::before {
+  left: 0;
+  width: 340px;
+}
+
+.app-glass-bg-layer::after {
+  left: 332px;
+  right: 0;
+  transform: scaleX(-1);
 }
 
 .dark-mode .app-glass-bg-layer,
 .dark .app-glass-bg-layer {
   background-color: #0b0c10;
+}
+
+.dark-mode .app-glass-bg-layer::before,
+.dark-mode .app-glass-bg-layer::after,
+.dark .app-glass-bg-layer::before,
+.dark .app-glass-bg-layer::after {
   filter: blur(24px) saturate(1.25) brightness(0.68);
 }
 

@@ -338,7 +338,7 @@ export function BranchSolutionTab({
   return (
     <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
       {/* Left: AI Action Recommendation Engine */}
-      <section className="rounded-xl bg-primary p-5 shadow-xs ring-1 ring-secondary xl:col-span-6">
+      <section data-tour="solution-ai-panel" className="rounded-xl bg-primary p-5 shadow-xs ring-1 ring-secondary xl:col-span-6">
         <div className="mb-4 flex items-center justify-between gap-3">
           <div className="flex items-center gap-1.5">
             <h2 className="text-md font-semibold text-primary">AI Aksiyon Önerisi</h2>
@@ -630,7 +630,7 @@ export function BranchSolutionTab({
       </section>
 
       {/* Right Column: Live Forecast Preview + Action Case Form */}
-      <div className="space-y-5 xl:col-span-6">
+      <div data-tour="solution-impact-form" className="space-y-5 xl:col-span-6">
         <AiImpactPreviewCard
           result={impactResult}
           loading={impactLoading}

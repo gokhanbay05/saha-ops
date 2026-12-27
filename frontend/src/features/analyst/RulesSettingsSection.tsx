@@ -154,7 +154,7 @@ export function RulesSettingsSection({ onOpenAuditHistory }: RulesSettingsSectio
   }
 
   return (
-    <section className="max-w-3xl border-t border-secondary">
+    <section data-tour="sys-rules" className="max-w-3xl border-t border-secondary">
 
       {!rules ? (
         <div className="px-6 py-12 text-center text-sm text-tertiary">

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
   Building02,
@@ -8,8 +8,11 @@ import {
   Sliders04,
 } from "@untitledui/icons";
 import { AuthProvider, useAuth } from "./context/AuthContext";
+import { BrandProvider } from "./context/BrandContext";
 import { ThemeProvider } from "./context/ThemeContext";
 import { ToastProvider } from "./context/ToastContext";
+import { TourProvider } from "./context/TourContext";
+import type { DiagnosisSubTab, TourNavigator } from "./features/tour/tourSteps";
 import { apiRequest } from "./api/client";
 import type { ActionCase } from "./types/api";
 import { LoginPage } from "./features/auth/LoginPage";
@@ -26,6 +29,7 @@ const SYSTEM_TAB_IDS: Record<string, SystemTab> = {
   "sys-sources": "sources",
   "sys-absa": "absa",
   "sys-org": "org",
+  "sys-brand": "brand" as SystemTab,
   "sys-logs": "logs",
 };
 
@@ -39,9 +43,25 @@ function AuthenticatedWorkspace() {
   const [activeTab, setActiveTab] = useState<string>("");
   const [selectedCategory, setSelectedCategory] = useState<string>("Siparis_Dogrulugu_Eksik");
   const [diagnosisCategory, setDiagnosisCategory] = useState<string>("ALL");
+  const [diagnosisSubTab, setDiagnosisSubTab] = useState<DiagnosisSubTab>("analytics");
   const [selectedBranchId, setSelectedBranchId] = useState<number>(1);
   const [focusedCaseId, setFocusedCaseId] = useState<number | null>(null);
   const [pendingBadgeCount, setPendingBadgeCount] = useState<number>(0);
+
+  const tourNavigator = useMemo<TourNavigator>(
+    () => ({
+      setActiveTab: (tabId) => setActiveTab(tabId),
+      openBranchDiagnosis: (branchId, category, subTab) => {
+        setSelectedBranchId(branchId);
+        setDiagnosisCategory(category);
+        setDiagnosisSubTab(subTab ?? "analytics");
+        setActiveTab("diagnosis");
+      },
+      setDiagnosisSubTab: (subTab) => setDiagnosisSubTab(subTab),
+      selectOverviewCategory: (category) => setSelectedCategory(category),
+    }),
+    [],
+  );
 
   useEffect(() => {
     if (!user) return;
@@ -134,6 +154,7 @@ function AuthenticatedWorkspace() {
                 { id: "sys-sources", label: "Veri Kaynakları" },
                 { id: "sys-absa", label: "ABSA Doğrulama" },
                 { id: "sys-org", label: "Organizasyon & Ekip" },
+                { id: "sys-brand", label: "Marka & Görünüm" },
                 { id: "sys-logs", label: "İşlem Geçmişi" },
               ],
             },
@@ -145,16 +166,18 @@ function AuthenticatedWorkspace() {
   function handleSelectTab(tabId: string) {
     if (tabId === "diagnosis") {
       setDiagnosisCategory("ALL");
+      setDiagnosisSubTab("analytics");
     }
     setActiveTab(tabId);
   }
 
   return (
-    <AppShell
-      tabs={tabs}
-      activeTab={activeTab}
-      onSelectTab={handleSelectTab}
-    >
+    <TourProvider navigator={tourNavigator}>
+      <AppShell
+        tabs={tabs}
+        activeTab={activeTab}
+        onSelectTab={handleSelectTab}
+      >
       <AnimatePresence mode="wait">
         <motion.div
           key={activeTab}
@@ -171,6 +194,7 @@ function AuthenticatedWorkspace() {
               onOpenBranchDiagnosis={(branchId, cat) => {
                 setSelectedBranchId(branchId);
                 setDiagnosisCategory(cat);
+                setDiagnosisSubTab("analytics");
                 setActiveTab("diagnosis");
               }}
               onOpenProcesses={
@@ -183,6 +207,8 @@ function AuthenticatedWorkspace() {
             <BranchDiagnosisPage
               branchId={selectedBranchId}
               category={diagnosisCategory}
+              requestedSubTab={diagnosisSubTab}
+              onSubTabChange={setDiagnosisSubTab}
               onChangeBranch={setSelectedBranchId}
               onChangeCategory={setDiagnosisCategory}
               onBackToIssues={() => setActiveTab("issues")}
@@ -229,7 +255,8 @@ function AuthenticatedWorkspace() {
           )}
         </motion.div>
       </AnimatePresence>
-    </AppShell>
+      </AppShell>
+    </TourProvider>
   );
 }
 
@@ -237,9 +264,11 @@ export default function App() {
   return (
     <ThemeProvider>
       <AuthProvider>
-        <ToastProvider>
-          <AuthenticatedWorkspace />
-        </ToastProvider>
+        <BrandProvider>
+          <ToastProvider>
+            <AuthenticatedWorkspace />
+          </ToastProvider>
+        </BrandProvider>
       </AuthProvider>
     </ThemeProvider>
   );

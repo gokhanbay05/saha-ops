@@ -1,12 +1,18 @@
 from __future__ import annotations
 
 from datetime import datetime
+import csv
+import io
+import json
+import secrets
 from typing import Any
 
-from fastapi import APIRouter, Body, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Body, Depends, File, Form, HTTPException, Query, UploadFile, status
+from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel
 from sqlalchemy.orm import Session, joinedload
 
+from app.absa_engine import ALLOWED_CATEGORIES, VALID_SENTIMENTS, classify_reviews_batch
 from app.audit import log_audit
 from app.auth import get_current_user, require_roles
 from app.database import get_db
@@ -310,4 +316,245 @@ def reset_live_stream(
         "deleted_reviews": deleted_reviews,
         "deleted_metrics": deleted_metrics,
         "deleted_logs": deleted_logs,
+    }
+
+
+REVIEWS_CSV_TEMPLATE = (
+    "branch_code,platform,review_date,rating,text,category,sentiment,sub_issue\n"
+    "SUBE-01,yemeksepeti,2026-11-18,2,Patates soğuk geldi ve ekstra sos unutulmuştu.,Siparis_Dogrulugu_Eksik,negative,eksik sos\n"
+    "SUBE-01,trendyol,2026-11-19,5,Hızlı ve sıcak teslim edildi teşekkürler.,Belirsiz,positive,\n"
+)
+
+METRICS_CSV_TEMPLATE = (
+    "branch_code,month_key,staff_count,daily_orders,avg_prep_minutes\n"
+    "SUBE-01,2026-11,14,340,13.5\n"
+)
+
+
+@router.get("/csv-template")
+def download_csv_template(
+    import_type: str = Query("reviews"),
+    _current_user: User = Depends(require_roles("analyst", "super_admin")),
+):
+    """Return a clean UTF-8 CSV template for historical reviews or operational metrics import."""
+    if import_type == "metrics":
+        return PlainTextResponse(content=METRICS_CSV_TEMPLATE, media_type="text/csv; charset=utf-8")
+    return PlainTextResponse(content=REVIEWS_CSV_TEMPLATE, media_type="text/csv; charset=utf-8")
+
+
+@router.post("/import-csv")
+async def import_csv_data(
+    import_type: str = Form("reviews"),
+    file: UploadFile = File(...),
+    current_user: User = Depends(require_roles("analyst", "super_admin")),
+    db: Session = Depends(get_db),
+):
+    """Import historical customer reviews or monthly POS metrics from a UTF-8 CSV file."""
+    raw_bytes = await file.read()
+    if len(raw_bytes) > 2 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="CSV dosyası en fazla 2 MB olabilir.")
+
+    try:
+        decoded = raw_bytes.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        decoded = raw_bytes.decode("latin-1", errors="ignore")
+
+    reader = csv.DictReader(io.StringIO(decoded))
+    if not reader.fieldnames:
+        raise HTTPException(status_code=400, detail="CSV başlık satırı okunamadı.")
+
+    branches = db.query(Branch).filter(Branch.is_active.is_(True)).all()
+    if not branches:
+        raise HTTPException(
+            status_code=400,
+            detail="Önce Organizasyon & Ekip bölümünden en az bir şube oluşturmalısınız.",
+        )
+
+    branch_lookup: dict[str, Branch] = {}
+    for b in branches:
+        branch_lookup[b.code.strip().lower()] = b
+        branch_lookup[b.short_name.strip().lower()] = b
+        branch_lookup[b.name.strip().lower()] = b
+
+    imported = 0
+    skipped = 0
+    errors: list[str] = []
+
+    if import_type == "metrics":
+        for idx, row in enumerate(reader, start=2):
+            key = (row.get("branch_code") or row.get("branch") or "").strip().lower()
+            branch = branch_lookup.get(key) or (branches[0] if len(branches) == 1 else None)
+            month_key = (row.get("month_key") or "").strip()[:7]
+            if not branch or len(month_key) != 7:
+                skipped += 1
+                errors.append(f"Satır {idx}: Şube veya ay (YYYY-AA) bulunamadı.")
+                continue
+            try:
+                staff = max(3, int(float(row.get("staff_count") or 12)))
+                orders = max(10, int(float(row.get("daily_orders") or 250)))
+                prep = max(3.0, round(float(row.get("avg_prep_minutes") or 13.0), 1))
+            except ValueError:
+                skipped += 1
+                errors.append(f"Satır {idx}: Sayısal değer geçersiz.")
+                continue
+
+            existing = (
+                db.query(BranchOperationalMetric)
+                .filter(BranchOperationalMetric.branch_id == branch.id, BranchOperationalMetric.month_key == month_key)
+                .first()
+            )
+            if existing:
+                existing.staff_count = staff
+                existing.daily_orders = orders
+                existing.avg_prep_minutes = prep
+                existing.data_source = "csv_import"
+            else:
+                db.add(
+                    BranchOperationalMetric(
+                        branch_id=branch.id,
+                        month_key=month_key,
+                        staff_count=staff,
+                        daily_orders=orders,
+                        avg_prep_minutes=prep,
+                        courier_count=5,
+                        data_source="csv_import",
+                        is_live_stream=False,
+                    )
+                )
+            imported += 1
+    else:
+        pending_ai: list[tuple[Branch, dict[str, Any]]] = []
+        valid_cats = set(ALLOWED_CATEGORIES)
+        for idx, row in enumerate(reader, start=2):
+            if imported + len(pending_ai) >= 60:
+                break
+            text = (row.get("text") or "").strip()
+            if not text:
+                skipped += 1
+                continue
+            key = (row.get("branch_code") or row.get("branch") or "").strip().lower()
+            branch = branch_lookup.get(key) or (branches[0] if len(branches) == 1 else None)
+            if not branch:
+                skipped += 1
+                errors.append(f"Satır {idx}: Şube eşleşmedi ('{key}').")
+                continue
+
+            platform = (row.get("platform") or "yemeksepeti").strip().lower()
+            if platform not in ("yemeksepeti", "trendyol", "migros"):
+                platform = "yemeksepeti"
+            rdate = (row.get("review_date") or "2026-11-15").strip()[:10]
+            mkey = rdate[:7] if len(rdate) >= 7 else "2026-11"
+            try:
+                rating = max(1.0, min(5.0, float(row.get("rating") or 3.0)))
+            except ValueError:
+                rating = 3.0
+
+            cat = (row.get("category") or "").strip()
+            sent = (row.get("sentiment") or "").strip().lower()
+            sub = (row.get("sub_issue") or "").strip()[:120]
+            ext_id = f"CSV-{mkey.replace('-', '')}-{secrets.token_hex(3).upper()}"
+
+            if cat in valid_cats and sent in VALID_SENTIMENTS:
+                rev = Review(
+                    review_code=ext_id,
+                    branch_id=branch.id,
+                    platform=platform,
+                    review_date=rdate,
+                    month_key=mkey,
+                    rating=rating,
+                    text=text,
+                    severity_flag="high" if rating <= 1.5 else ("medium" if rating <= 3.0 else "low"),
+                    mentioned_products_json="[]",
+                    data_origin="csv_import",
+                    is_live_stream=False,
+                )
+                db.add(rev)
+                db.flush()
+                db.add(
+                    ReviewAspect(
+                        review_id=rev.id,
+                        category=cat,
+                        sentiment=sent,
+                        sub_issue=sub,
+                        rationale_quote=text[:140],
+                        verified_by_analyst=False,
+                    )
+                )
+                imported += 1
+            else:
+                pending_ai.append(
+                    (
+                        branch,
+                        {
+                            "external_id": ext_id,
+                            "branch_code": branch.code,
+                            "platform": platform,
+                            "review_date": rdate,
+                            "month_key": mkey,
+                            "rating": rating,
+                            "text": text,
+                        },
+                    )
+                )
+
+        # Classify unlabeled CSV reviews via Gemini ABSA in compact batches of 5
+        for start in range(0, len(pending_ai), 5):
+            chunk = pending_ai[start : start + 5]
+            raw_items = [item for _, item in chunk]
+            try:
+                classified, _ = classify_reviews_batch(db, raw_items)
+                by_id = {c["external_id"]: c for c in classified}
+                for branch, item in chunk:
+                    cls = by_id.get(item["external_id"])
+                    if not cls:
+                        skipped += 1
+                        continue
+                    rev = Review(
+                        review_code=item["external_id"],
+                        branch_id=branch.id,
+                        platform=item["platform"],
+                        review_date=item["review_date"],
+                        month_key=item["month_key"],
+                        rating=item["rating"],
+                        text=item["text"],
+                        severity_flag=cls["severity_flag"],
+                        mentioned_products_json=json.dumps(cls["mentioned_products"], ensure_ascii=False),
+                        data_origin="csv_import",
+                        is_live_stream=False,
+                    )
+                    db.add(rev)
+                    db.flush()
+                    for asp in cls["aspects"]:
+                        db.add(
+                            ReviewAspect(
+                                review_id=rev.id,
+                                category=asp["category"],
+                                sentiment=asp["sentiment"],
+                                sub_issue=asp["sub_issue"],
+                                rationale_quote=asp["rationale_quote"],
+                                verified_by_analyst=False,
+                            )
+                        )
+                    imported += 1
+            except Exception as exc:
+                skipped += len(chunk)
+                errors.append(f"ABSA sınıflandırma hatası: {str(exc)[:140]}")
+
+    log_audit(
+        db,
+        category="data",
+        action="csv_imported",
+        summary=f"CSV ile {imported} {'operasyon kaydı' if import_type == 'metrics' else 'geçmiş yorum'} içe aktarıldı.",
+        actor=current_user,
+        target_label=file.filename or "csv",
+        detail={"import_type": import_type, "imported": imported, "skipped": skipped},
+    )
+    db.commit()
+    return {
+        "ok": True,
+        "import_type": import_type,
+        "imported_count": imported,
+        "skipped_count": skipped,
+        "errors": errors[:5],
+        "message": f"{imported} kayıt başarıyla içe aktarıldı" + (f" ({skipped} satır atlandı)." if skipped else "."),
     }
