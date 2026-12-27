@@ -115,6 +115,7 @@ class CaseCreateRequest(BaseModel):
     action_plan: str = Field(..., min_length=5)
     target_rate_pct: float | None = None
     note: str = ""
+    simulation_run_id: int | None = None
 
 
 class StepActionRequest(BaseModel):
@@ -138,3 +139,32 @@ class AiRecommendRequest(BaseModel):
     category: str
     force_refresh: bool = False
     manager_focus: str = ""
+
+
+class ConnectorUpdateRequest(BaseModel):
+    endpoint_url: str | None = Field(None, min_length=8, max_length=500)
+    api_key: str | None = Field(None, max_length=255)
+    poll_interval_sec: int | None = Field(None, ge=10, le=3600)
+    batch_size: int | None = Field(None, ge=1, le=10)
+    is_active: bool | None = None
+
+
+class DemoScenarioUpdateRequest(BaseModel):
+    demo_scenario: str = Field(..., min_length=3, max_length=40)
+    demo_target_branch_id: int | None = None
+
+
+class SimulationRequest(BaseModel):
+    branch_id: int
+    category: str
+    delta_staff: int = Field(0, ge=-5, le=10)
+    delta_prep_minutes: float = Field(0.0, ge=-8.0, le=5.0)
+    checklist_adoption_pct: float = Field(0.0, ge=0.0, le=100.0)
+    target_rate_pct: float | None = Field(None, ge=1.0, le=95.0)
+    iterations: int = Field(1000, ge=200, le=3000)
+    save_run: bool = False
+    case_id: int | None = None
+
+
+class SimulationEvaluateRequest(BaseModel):
+    force_include_all_recent: bool = False

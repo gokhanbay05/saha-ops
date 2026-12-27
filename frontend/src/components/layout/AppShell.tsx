@@ -74,7 +74,12 @@ function SlashMark({ className }: { className?: string }) {
  * - Uses a pre-blurred fixed GPU background layer instead of live full-screen `backdrop-filter`.
  * - No top breadcrumb bar; scope label lives cleanly under the brand mark and the collapse button sits at the sidebar bottom.
  */
-export function AppShell({ tabs, activeTab, onSelectTab, children }: AppShellProps) {
+export function AppShell({
+  tabs,
+  activeTab,
+  onSelectTab,
+  children,
+}: AppShellProps) {
   const { user, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
 
@@ -311,8 +316,8 @@ export function AppShell({ tabs, activeTab, onSelectTab, children }: AppShellPro
             collapsed ? "w-[64px]" : "w-[248px]",
           )}
         >
-          <div className="flex shrink-0 items-center gap-2.5 overflow-hidden px-5 pt-5 pb-4">
-            <SlashMark />
+          <div className="flex shrink-0 items-start gap-2.5 overflow-hidden px-5 pt-5 pb-4">
+            <SlashMark className="mt-0.5" />
             <div
               className={cx(
                 "min-w-0 flex-1 select-none transition-opacity duration-150",

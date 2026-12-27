@@ -11,7 +11,6 @@ from app.models import (
     Branch,
     BranchOperationalMetric,
     Review,
-    ReviewAspect,
 )
 
 OPERATIONAL_CATEGORIES = [

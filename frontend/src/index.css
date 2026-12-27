@@ -170,7 +170,7 @@ body::-webkit-scrollbar,
 }
 
 /* =====================================================================
-   AI Action Engine Animations (Preserved per user preference)
+   AI Action Engine Animations (Refined Monochrome Surface Motion)
    ===================================================================== */
 @property --ai-angle {
   syntax: "<angle>";
@@ -182,87 +182,103 @@ body::-webkit-scrollbar,
   to { --ai-angle: 360deg; }
 }
 
-@keyframes ai-blob-warp-a {
-  0%, 100% { transform: translate3d(-16%, -10%, 0) scale(1); }
-  50% { transform: translate3d(14%, 10%, 0) scale(1.14); }
-}
-
-@keyframes ai-blob-warp-b {
-  0%, 100% { transform: translate3d(18%, 12%, 0) scale(1.06); }
-  50% { transform: translate3d(-12%, 14%, 0) scale(0.92); }
-}
-
-@keyframes ai-blob-warp-c {
-  0%, 100% { transform: translate3d(0%, 18%, 0) scale(0.95); }
-  50% { transform: translate3d(12%, -12%, 0) scale(1.16); }
-}
-
 @keyframes ai-shimmer-sweep {
-  0% { transform: translateX(-120%) skewX(-18deg); }
-  100% { transform: translateX(220%) skewX(-18deg); }
+  0% { transform: translateX(-120%) skewX(-16deg); }
+  100% { transform: translateX(220%) skewX(-16deg); }
 }
 
 @keyframes ai-infuse-wave {
   0% { opacity: 0; transform: translateX(-100%); }
-  25% { opacity: 0.85; }
+  30% { opacity: 0.75; }
   100% { opacity: 0; transform: translateX(130%); }
 }
 
 @keyframes ai-sparkle-float {
-  0%, 100% { transform: translateY(0) scale(1); }
-  50% { transform: translateY(-2px) scale(1.08); }
+  0%, 100% { transform: translateY(0) scale(1); opacity: 0.9; }
+  50% { transform: translateY(-2px) scale(1.06); opacity: 1; }
 }
 
-.ai-prism-frame {
+.ai-monochrome-frame {
   position: relative;
-  border-radius: 14px;
-  padding: 1.5px;
-  background: conic-gradient(from var(--ai-angle), #38bdf8, #818cf8, #c084fc, #f472b6, #fb923c, #38bdf8);
-  animation: ai-prism-spin 3.8s linear infinite;
+  border-radius: 13px;
+  padding: 1px;
+  background: conic-gradient(
+    from var(--ai-angle),
+    rgba(23, 23, 23, 0.08) 0deg,
+    rgba(23, 23, 23, 0.36) 75deg,
+    rgba(23, 23, 23, 0.08) 155deg,
+    rgba(23, 23, 23, 0.22) 255deg,
+    rgba(23, 23, 23, 0.08) 360deg
+  );
+  animation: ai-prism-spin 4.2s linear infinite;
 }
 
-.ai-warp-blob-a { animation: ai-blob-warp-a 6.5s ease-in-out infinite; filter: blur(26px); will-change: transform; }
-.ai-warp-blob-b { animation: ai-blob-warp-b 7.8s ease-in-out infinite; filter: blur(28px); will-change: transform; }
-.ai-warp-blob-c { animation: ai-blob-warp-c 5.8s ease-in-out infinite; filter: blur(24px); will-change: transform; }
+.dark-mode .ai-monochrome-frame,
+.dark .ai-monochrome-frame {
+  background: conic-gradient(
+    from var(--ai-angle),
+    rgba(255, 255, 255, 0.08) 0deg,
+    rgba(255, 255, 255, 0.42) 75deg,
+    rgba(255, 255, 255, 0.08) 155deg,
+    rgba(255, 255, 255, 0.22) 255deg,
+    rgba(255, 255, 255, 0.08) 360deg
+  );
+}
 
 .ai-shimmer-bar { position: relative; overflow: hidden; }
 .ai-shimmer-bar::after {
   content: "";
   position: absolute;
   inset: 0;
-  width: 55%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
-  animation: ai-shimmer-sweep 1.8s ease-in-out infinite;
+  width: 48%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  animation: ai-shimmer-sweep 1.7s ease-in-out infinite;
 }
-.dark-mode .ai-shimmer-bar::after {
+.dark-mode .ai-shimmer-bar::after,
+.dark .ai-shimmer-bar::after {
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14), transparent);
-}
-
-.ai-gradient-btn {
-  background: linear-gradient(125deg, #171717 0%, #4338ca 58%, #7c3aed 100%);
-  background-size: 170% 170%;
-  transition: background-position 0.35s ease, box-shadow 0.2s ease;
-}
-.ai-gradient-btn:hover:not(:disabled) {
-  background-position: 100% 50%;
 }
 
 .ai-form-infuse {
   position: relative;
-  border-radius: 14px;
-  padding: 2px;
-  background: conic-gradient(from var(--ai-angle), #38bdf8, #818cf8, #c084fc, #f472b6, #38bdf8);
-  animation: ai-prism-spin 2.2s linear infinite;
+  border-radius: 13px;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--ai-angle),
+    rgba(23, 23, 23, 0.1) 0deg,
+    rgba(23, 23, 23, 0.55) 90deg,
+    rgba(23, 23, 23, 0.1) 180deg,
+    rgba(23, 23, 23, 0.35) 270deg,
+    rgba(23, 23, 23, 0.1) 360deg
+  );
+  animation: ai-prism-spin 2s linear infinite;
+}
+
+.dark-mode .ai-form-infuse,
+.dark .ai-form-infuse {
+  background: conic-gradient(
+    from var(--ai-angle),
+    rgba(255, 255, 255, 0.1) 0deg,
+    rgba(255, 255, 255, 0.6) 90deg,
+    rgba(255, 255, 255, 0.1) 180deg,
+    rgba(255, 255, 255, 0.35) 270deg,
+    rgba(255, 255, 255, 0.1) 360deg
+  );
 }
 
 .ai-form-infuse-wave {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(90deg, transparent 0%, rgba(99, 102, 241, 0.2) 45%, rgba(168, 85, 247, 0.2) 65%, transparent 100%);
-  animation: ai-infuse-wave 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  background: linear-gradient(105deg, transparent 15%, rgba(23, 23, 23, 0.06) 45%, rgba(23, 23, 23, 0.1) 50%, transparent 82%);
+  animation: ai-infuse-wave 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.dark-mode .ai-form-infuse-wave,
+.dark .ai-form-infuse-wave {
+  background: linear-gradient(105deg, transparent 15%, rgba(255, 255, 255, 0.06) 45%, rgba(255, 255, 255, 0.11) 50%, transparent 82%);
 }
 
 .ai-sparkle-alive {
-  animation: ai-sparkle-float 2.4s ease-in-out infinite;
+  animation: ai-sparkle-float 2.2s ease-in-out infinite;
 }

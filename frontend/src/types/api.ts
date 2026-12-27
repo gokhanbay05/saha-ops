@@ -390,6 +390,7 @@ export interface ActionCase {
   updated_at: string
   step_definitions: StepDefinition[]
   logs: ActionCaseLog[]
+  simulation?: CaseSimulationComparison | null
 }
 
 export interface MyBranchOverviewResponse {
@@ -473,6 +474,9 @@ export interface AiActionStep {
   detail: string
   owner: string
   timeframe: string
+  staff_delta?: number
+  prep_delta_min?: number
+  process_weight?: number
 }
 
 export interface AiToolTraceItem {
@@ -513,5 +517,259 @@ export interface AiRecommendationResponse {
     fallback_model: string
     mode?: string
     tools_count?: number
+  }
+}
+
+/* ---------- Phase 1: Periodic Live Data Ingestion & Mock Provider ---------- */
+
+export interface DemoScenarioMeta {
+  label: string
+  description: string
+}
+
+export interface DataSourceConnector {
+  id: number
+  name: string
+  source_type: string
+  endpoint_url: string
+  api_key: string
+  poll_interval_sec: number
+  batch_size: number
+  is_active: boolean
+  activated_at: string | null
+  last_synced_at: string | null
+  last_status: 'idle' | 'ok' | 'error'
+  last_error: string
+  total_synced_count: number
+  updated_at: string | null
+}
+
+export interface IngestionStatusResponse {
+  is_demo_mode: boolean
+  demo_scenario: string
+  demo_target_branch_id: number | null
+  any_active: boolean
+  active_connectors: number
+  live_review_count: number
+  live_metric_count: number
+  max_live_reviews: number
+  latest_sync_at: string | null
+}
+
+export interface IngestionConnectorsResponse {
+  workspace: {
+    is_demo_mode: boolean
+    demo_scenario: string
+    demo_target_branch_id: number | null
+    scenarios: Record<string, DemoScenarioMeta>
+  }
+  connectors: DataSourceConnector[]
+  live_review_count: number
+  live_metric_count: number
+  max_live_reviews: number
+  auto_pause_minutes: number
+  branches: { id: number; short_name: string }[]
+}
+
+export interface IngestionRunLogItem {
+  id: number
+  connector_id: number
+  connector_name: string
+  source_type: string
+  status: 'ok' | 'error' | 'skipped'
+  records_fetched: number
+  records_inserted: number
+  absa_duration_ms: number
+  scenario_used: string
+  message: string
+  created_at: string | null
+}
+
+export interface ConnectorTestResponse {
+  ok: boolean
+  latency_ms: number
+  sample_count: number
+  message: string
+}
+
+/* ---------- Phase 2: Monte Carlo Simulation & Bayesian Calibration ---------- */
+
+export interface SimulationHistogramBin {
+  bin_label: string
+  bin_center: number
+  count: number
+  pct: number
+  meets_target: boolean
+}
+
+export interface SimulationCalibrationItem {
+  id: number | null
+  category: string
+  category_label: string
+  intervention_type: 'staff_increase' | 'prep_reduction' | 'process_checklist' | 'combined'
+  intervention_label: string
+  prior_mean: number
+  prior_std: number
+  posterior_mean: number
+  posterior_std: number
+  sample_count: number
+  success_count: number
+  success_rate_pct: number | null
+  avg_abs_error_pp: number
+  confidence_score_pct: number
+  is_calibrated: boolean
+  updated_at: string | null
+}
+
+export interface SimulationRunResponse {
+  run_id: number | null
+  branch_id: number
+  branch_name: string
+  category: string
+  category_label: string
+  intervention_type: 'staff_increase' | 'prep_reduction' | 'process_checklist' | 'combined'
+  intervention_label: string
+  inputs: {
+    delta_staff: number
+    delta_prep_minutes: number
+    checklist_adoption_pct: number
+    target_rate_pct: number
+    iterations: number
+  }
+  baseline: {
+    rate_pct: number
+    staff_count: number
+    daily_orders: number
+    orders_per_staff: number
+    avg_prep_minutes: number
+    projected_staff: number
+    projected_orders_per_staff: number
+    projected_prep_minutes: number
+  }
+  expected_rate_pct: number
+  p10_rate_pct: number
+  p50_rate_pct: number
+  p90_rate_pct: number
+  expected_delta_pp: number
+  target_hit_prob_pct: number
+  confidence_score_pct: number
+  calibration_multiplier: number
+  histogram: SimulationHistogramBin[]
+  effect_breakdown: {
+    staff_pp: number
+    prep_pp: number
+    checklist_pp: number
+    raw_total_pp: number
+    calibrated_total_pp: number
+    ops_slope_used: number
+    prep_slope_used: number
+    noise_std_pp: number
+  }
+  calibration_summary: SimulationCalibrationItem
+}
+
+export interface SimulationHistoryItem {
+  id: number
+  branch_id: number
+  branch_name: string
+  category: string
+  category_label: string
+  case_id: number | null
+  baseline_staff: number
+  baseline_prep_minutes: number
+  iterations: number
+  histogram: SimulationHistogramBin[]
+  created_at: string | null
+  intervention_type: string
+  intervention_label: string
+  delta_staff: number
+  delta_prep_minutes: number
+  checklist_adoption_pct: number
+  baseline_rate_pct: number
+  target_rate_pct: number
+  expected_rate_pct: number
+  p10_rate_pct: number
+  p50_rate_pct: number
+  p90_rate_pct: number
+  expected_delta_pp: number
+  target_hit_prob_pct: number
+  confidence_score_pct: number
+  calibration_multiplier: number
+  evaluation_status: 'pending' | 'evaluated'
+  actual_rate_pct: number | null
+  actual_delta_pp: number | null
+  actual_sample_n: number
+  prediction_error_pp: number | null
+  accuracy_score_pct: number | null
+  outcome_verdict: '' | 'exceeded' | 'on_target' | 'partial' | 'missed'
+  verdict_label: string
+  evaluated_at: string | null
+}
+
+export interface CaseSimulationComparison {
+  run_id: number
+  intervention_type: string
+  intervention_label: string
+  delta_staff: number
+  delta_prep_minutes: number
+  checklist_adoption_pct: number
+  baseline_rate_pct: number
+  target_rate_pct: number
+  expected_rate_pct: number
+  p10_rate_pct: number
+  p50_rate_pct: number
+  p90_rate_pct: number
+  expected_delta_pp: number
+  target_hit_prob_pct: number
+  confidence_score_pct: number
+  calibration_multiplier: number
+  evaluation_status: 'pending' | 'evaluated'
+  actual_rate_pct: number | null
+  actual_delta_pp: number | null
+  actual_sample_n: number
+  prediction_error_pp: number | null
+  accuracy_score_pct: number | null
+  outcome_verdict: '' | 'exceeded' | 'on_target' | 'partial' | 'missed'
+  verdict_label: string
+  evaluated_at: string | null
+  live_preview: {
+    sample_n: number
+    rate_pct: number | null
+    delta_pp: number | null
+    ready_to_evaluate: boolean
+  }
+  monthly_series?: {
+    month: string
+    label: string
+    rate_pct: number
+    total: number
+    neg_count: number
+    is_live: boolean
+  }[]
+}
+
+export interface SimulationCalibrationsResponse {
+  summary: {
+    total_calibrations: number
+    total_evaluated: number
+    total_success: number
+    overall_success_rate_pct: number
+    avg_confidence_pct: number
+    avg_abs_error_pp: number
+  }
+  items: SimulationCalibrationItem[]
+}
+
+export interface SimulationEvaluateResponse {
+  run: SimulationHistoryItem
+  sample_source: 'live_stream' | 'latest_month'
+  observed_multiplier: number | null
+  observation_std: number | null
+  calibration_before: SimulationCalibrationItem
+  calibration_after: SimulationCalibrationItem
+  calibration_delta: {
+    posterior_mean_delta: number
+    posterior_std_delta: number
+    confidence_delta_pct: number
   }
 }

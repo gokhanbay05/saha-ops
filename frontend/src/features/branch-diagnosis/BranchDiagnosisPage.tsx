@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowUpRight, ClipboardCheck, LineChartUp02, MessageChatSquare, Stars02 } from "@untitledui/icons";
+import { LineChartUp02, MessageChatSquare, Stars02 } from "@untitledui/icons";
 import { apiRequest } from "../../api/client";
 import { useAuth } from "../../context/AuthContext";
 import type {
@@ -12,8 +12,6 @@ import type {
 import { EASE_OUT_FAST, PAGE_TRANSITION_VARIANTS } from "../../lib/motion";
 import { cx } from "@/utils/cx";
 import { Badge } from "@/components/base/badges/badges";
-import { Button } from "@/components/base/buttons/button";
-import { Tooltip } from "@/components/base/tooltip/tooltip";
 import { Tabs } from "@/components/application/tabs/tabs";
 import { BranchDiagnosisSkeleton } from "@/components/domain";
 import type {
@@ -199,11 +197,6 @@ export function BranchDiagnosisPage({
   const effectiveCategory = data.selected_category || category;
   const effectiveIsOverview = effectiveCategory === "ALL";
   const reviewCount = reviews?.total ?? 0;
-  const openCases = data.branch_open_cases ?? [];
-  const activeCase =
-    openCases.find((c) => !effectiveIsOverview && c.category === effectiveCategory) ??
-    openCases[0] ??
-    null;
 
   return (
     <div
@@ -219,11 +212,11 @@ export function BranchDiagnosisPage({
         onChangeCategory={onChangeCategory}
         onBackToIssues={onBackToIssues}
         onOpenReviews={() => setActiveSubTab("reviews")}
+        onOpenProcess={onOpenProcess}
       />
 
-      {/* Centered Sub-Navigation + Subtle Contextual Active Action Shortcut */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="hidden w-40 lg:block" aria-hidden="true" />
+      {/* Truly Centered 4-Tab Workspace Switcher */}
+      <div className="flex justify-center">
         <Tabs
           selectedKey={activeSubTab}
           onSelectionChange={(key) => setActiveSubTab(String(key) as DiagnosisSubTab)}
@@ -253,26 +246,6 @@ export function BranchDiagnosisPage({
             </Tabs.Item>
           </Tabs.List>
         </Tabs>
-
-        <div className="flex min-w-[160px] justify-end">
-          {activeCase && onOpenProcess && (
-            <Tooltip
-              title={`${activeCase.case_code} · ${activeCase.title}`}
-              delay={200}
-              placement="bottom end"
-            >
-              <Button
-                color="link-gray"
-                size="sm"
-                iconLeading={ClipboardCheck}
-                iconTrailing={ArrowUpRight}
-                onPress={() => onOpenProcess(activeCase.id)}
-              >
-                {openCases.length} aktif aksiyon
-              </Button>
-            </Tooltip>
-          )}
-        </div>
       </div>
 
       <AnimatePresence mode="wait">

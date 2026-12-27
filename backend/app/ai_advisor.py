@@ -78,8 +78,37 @@ RECOMMENDATION_JSON_SCHEMA: dict[str, Any] = {
                         "type": "string",
                         "description": "Uygulama süresi (ör. 'İlk 48 saat', '1. Hafta', '2-4 Hafta').",
                     },
+                    "staff_delta": {
+                        "type": "integer",
+                        "description": (
+                            "Bu adım vardiya kadrosuna ek çalışan gerektiriyorsa artış miktarı (0 ila 4). "
+                            "Personel alımı/artışı içermeyen adımlarda veya personel kısıtı varsa kesinlikle 0 ver."
+                        ),
+                    },
+                    "prep_delta_min": {
+                        "type": "number",
+                        "description": (
+                            "Bu adımın mutfak hazırlık süresinde (dk) yaratması beklenen gerçekçi kısalma "
+                            "(-3.0 ile 0.0 arası negatif sayı; ör. -1.2). Hazırlık süresini doğrudan etkilemiyorsa 0.0 ver."
+                        ),
+                    },
+                    "process_weight": {
+                        "type": "number",
+                        "description": (
+                            "Bu adımın kontrol listesi, paketleme standardı, eğitim veya süreç disiplini yoluyla "
+                            "şikâyet azaltma ağırlığı (0.05 ile 0.45 arası; en güçlü süreç adımı ~0.35-0.45)."
+                        ),
+                    },
                 },
-                "required": ["step_title", "detail", "owner", "timeframe"],
+                "required": [
+                    "step_title",
+                    "detail",
+                    "owner",
+                    "timeframe",
+                    "staff_delta",
+                    "prep_delta_min",
+                    "process_weight",
+                ],
                 "additionalProperties": False,
             },
         },
@@ -121,26 +150,30 @@ Sana başlangıçta yalnızca hedef şube ve kategori bilgisi verilecek; GERÇEK
 - `search_reviews`: 3.856 yorumluk arşivde anahtar kelime, ürün, platform veya duygu (negative/positive) araması.
 - `get_branch_action_history`: Şubenin açık/geçmiş aksiyon süreçleri ve Şube Müdürünün sahadan yazdığı gerçek geri bildirim notları.
 - `get_region_cross_analysis`: Bölge çapraz regresyonu (r, R²) ve istatistiksel ilişki analizi.
+- `get_simulation_and_calibration_insights`: Seçili kategori/şube için geçmiş doğrulanan aksiyonların gerçek başarı oranları, Bayesian etki kalibrasyon çarpanı, güven skoru ve Tahmin vs. Gerçekleşen saha dersleri.
 
 Araştırma Disiplini:
-1. İlk turda MUTLAKA birden fazla aracı paralel çağırarak geniş açıdan fotoğraf çek (`get_branch_full_profile`, `compare_with_benchmark_branches`, `get_branch_action_history` ve `search_reviews`).
+1. İlk turda MUTLAKA birden fazla aracı paralel çağırarak geniş açıdan fotoğraf çek (`get_branch_full_profile`, `compare_with_benchmark_branches`, `get_branch_action_history`, `search_reviews` ve `get_simulation_and_calibration_insights`).
 2. İlk verilerde dikkat çeken bir ürün, platform, alt-sorun veya saha notu görürsen (örn. 'milkshake', 'sos', 'not', 'kurye', 'soğuk' veya rol model şubenin olumlu yorumları), ikinci turda `search_reviews` veya `get_region_cross_analysis` ile derine in!
-3. Kullanıcı (Grup Müdürü) özel bir odak veya kısıt verdiyse (ör. 'yeni personel alma bütçemiz yok', 'sadece Trendyol'a odaklan'), araştırmanı ve çözüm önerilerini KESİNLİKLE o kısıta göre şekillendir.
-4. Geçmiş aksiyonlarda zaten devam eden adımları veya Şube Müdürünün sahadan bildirdiği engelleri mutlaka hesaba kat.
-5. Hiçbir veri uydurma; her iddianı araçlardan gelen gerçek sayılara, ürünlere ve müşteri yorumlarına dayandır.
-6. Araştırman tamamlandığında elde ettiğin temel bulguları kısa ve net bir araştırma notu olarak özetle (ardından yapılandırılmış JSON karar çıktısı istenecektir)."""
+3. Geçmiş aksiyon kalibrasyon verilerini (`kalibrasyon_carpani`, `basari_orani_pct` ve `gecmis_tahmin_gercek_dersleri`) inceleyerek hangi müdahale türünün sahada gerçekte ne kadar sonuç verdiğini tespit et.
+4. Kullanıcı (Grup Müdürü) özel bir odak veya kısıt verdiyse (ör. 'yeni personel alma bütçemiz yok', 'sadece Trendyol'a odaklan'), araştırmanı ve çözüm önerilerini KESİNLİKLE o kısıta göre şekillendir.
+5. Geçmiş aksiyonlarda zaten devam eden adımları veya Şube Müdürünün sahadan bildirdiği engelleri mutlaka hesaba kat.
+6. Hiçbir veri uydurma; her iddianı araçlardan gelen gerçek sayılara, ürünlere ve müşteri yorumlarına dayandır.
+7. Araştırman tamamlandığında elde ettiğin temel bulguları kısa ve net bir araştırma notu olarak özetle (ardından yapılandırılmış JSON karar çıktısı istenecektir)."""
 
 SYNTHESIS_SYSTEM_INSTRUCTION = """Sen QSR Saha Karar Destek Danışmanısın.
-Az önce veritabanı araçlarını kullanarak topladığın GERÇEK verilere, kıyaslamalara, geçmiş saha notlarına ve müşteri yorumlarına dayanarak istenen JSON şemasında net, jargonsuz ve doğrudan yarın sabah uygulanabilir Türkçe aksiyon önerisi üret.
+Az önce veritabanı araçlarını kullanarak topladığın GERÇEK verilere, kıyaslamalara, geçmiş saha notlarına, doğrulanmış aksiyon kalibrasyon sonuçlarına ve müşteri yorumlarına dayanarak istenen JSON şemasında net, jargonsuz ve doğrudan yarın sabah uygulanabilir Türkçe aksiyon önerisi üret.
 
 Kurallar:
 - Yalnızca araçlardan elde ettiğin gerçek sayıları, şube adlarını, ürünleri ve müşteri bulgularını kullan.
 - Jargon/klişe kullanma ("müşteri memnuniyetini artırmak", "holistik", "sinerji" vb. yasak).
 - `benchmark_insight` alanında mutlaka bölgedeki gerçek bir rol model şubeyle sayısal kıyas yap.
-- Araştırmanda öne çıkan güçlü sayısal veya istatistiksel bulguları kanıt maddelerinde açıkça paylaş.
+- Araştırmanda öne çıkan güçlü sayısal veya istatistiksel bulguları ve varsa doğrulanmış geçmiş başarı/kalibrasyon oranlarını kanıt maddelerinde (`evidence_highlights`) açıkça paylaş.
+- `action_steps` önerilerini sahada geçmişte en yüksek başarı oranı ve kalibrasyon çarpanı gösteren müdahale desenleriyle hizala.
 - Her aksiyon adımının uygulama süresini (`timeframe`) saha gerçekçiliğine göre kendin tart; hızlı kontroller ile kalıcı süreç iyileştirmelerini gerçekçi vadelere ayır.
 - Eğer Grup Müdürü özel bir kısıt/odak yazdıysa, her aksiyon adımının o kısıta %100 uymasını sağla.
-- `suggested_target_rate_pct` mevcut şikâyet oranından gerçekçi ölçüde düşük olsun (genelde 6-14 puan iyileşme, min 3.0)."""
+- Her aksiyon adımında `staff_delta`, `prep_delta_min` ve `process_weight` alanlarını adımın gerçek içeriğine göre tutarlı doldur (personel alımı yoksa `staff_delta: 0`; yönetici personel kısıtı yazdıysa tüm adımlarda `staff_delta: 0`).
+- `suggested_target_rate_pct` mevcut şikâyet oranından gerçekçi ölçüde düşük olsun ve `get_simulation_and_calibration_insights` içindeki geçmiş kalibrasyon çarpanını dikkate alsın (çarpan < 1.0 ise aşırı iyimser hedef koyma; genelde 6-14 puan iyileşme, min 3.0)."""
 
 
 def _format_record(rec: AiRecommendation, *, cached: bool) -> dict[str, Any]:

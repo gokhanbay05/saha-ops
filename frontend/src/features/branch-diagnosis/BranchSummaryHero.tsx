@@ -1,9 +1,10 @@
 import { useMemo } from "react";
-import { ArrowLeft, MarkerPin01, Star01 } from "@untitledui/icons";
+import { ArrowLeft, ArrowUpRight, ClipboardCheck, MarkerPin01, Star01 } from "@untitledui/icons";
 import type { BranchDiagnosisResponse } from "@/types/api";
 import { cx } from "@/utils/cx";
 import { Badge } from "@/components/base/badges/badges";
 import { Button } from "@/components/base/buttons/button";
+import { Tooltip } from "@/components/base/tooltip/tooltip";
 import {
   MetricCard,
   RootCauseBadge,
@@ -19,6 +20,7 @@ interface BranchSummaryHeroProps {
   onChangeCategory: (category: string) => void;
   onBackToIssues: () => void;
   onOpenReviews?: () => void;
+  onOpenProcess?: (caseId: number) => void;
 }
 
 const COMPACT_TAB_LABELS: Record<string, string> = {
@@ -47,9 +49,13 @@ export function BranchSummaryHero({
   onChangeCategory,
   onBackToIssues,
   onOpenReviews,
+  onOpenProcess,
 }: BranchSummaryHeroProps) {
   const isOverview = category === "ALL";
   const { branch, diagnosis, operational_telemetry: tel } = data;
+  const openCases = data.branch_open_cases ?? [];
+  const activeCase =
+    openCases.find((c) => !isOverview && c.category === category) ?? openCases[0] ?? null;
 
   const branchOptions = useMemo<SearchableOption[]>(
     () =>
@@ -101,6 +107,24 @@ export function BranchSummaryHero({
             ariaLabel="Şube seçici"
           />
         </div>
+
+        {activeCase && onOpenProcess && (
+          <Tooltip
+            title={`${activeCase.case_code} · ${activeCase.title}`}
+            delay={200}
+            placement="bottom end"
+          >
+            <Button
+              color="secondary"
+              size="sm"
+              iconLeading={ClipboardCheck}
+              iconTrailing={ArrowUpRight}
+              onPress={() => onOpenProcess(activeCase.id)}
+            >
+              {openCases.length} aktif aksiyon
+            </Button>
+          </Tooltip>
+        )}
       </div>
 
       {/* Open Branch Identity Header: Title + Badges aligned cleanly, Address + Clickable Reviews below */}

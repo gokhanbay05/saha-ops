@@ -23,6 +23,7 @@ import { AnalystRulesPage, type SystemTab } from "./features/analyst/AnalystRule
 const SYSTEM_TAB_IDS: Record<string, SystemTab> = {
   "sys-rules": "rules",
   "sys-data": "data",
+  "sys-sources": "sources",
   "sys-absa": "absa",
   "sys-org": "org",
   "sys-logs": "logs",
@@ -130,6 +131,7 @@ function AuthenticatedWorkspace() {
               children: [
                 { id: "sys-rules", label: "Kural & Eşikler" },
                 { id: "sys-data", label: "Veri Denetimi" },
+                { id: "sys-sources", label: "Veri Kaynakları" },
                 { id: "sys-absa", label: "ABSA Doğrulama" },
                 { id: "sys-org", label: "Organizasyon & Ekip" },
                 { id: "sys-logs", label: "İşlem Geçmişi" },
@@ -148,7 +150,11 @@ function AuthenticatedWorkspace() {
   }
 
   return (
-    <AppShell tabs={tabs} activeTab={activeTab} onSelectTab={handleSelectTab}>
+    <AppShell
+      tabs={tabs}
+      activeTab={activeTab}
+      onSelectTab={handleSelectTab}
+    >
       <AnimatePresence mode="wait">
         <motion.div
           key={activeTab}

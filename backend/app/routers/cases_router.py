@@ -7,8 +7,9 @@ from app.analytics import CATEGORY_META, KELLEY_META, _review_has_neg_category
 from app.audit import log_audit
 from app.auth import get_current_user, require_roles
 from app.database import get_db
-from app.models import ActionCase, ActionStepLog, Branch, Review, User
+from app.models import ActionCase, ActionStepLog, Branch, Review, SimulationRun, User
 from app.schemas import CaseCreateRequest, StepActionRequest
+from app.simulation_engine import evaluate_simulation_run, get_case_simulation_comparison
 
 router = APIRouter(prefix="/api/cases", tags=["cases"])
 
@@ -40,7 +41,7 @@ STEP_DEFINITIONS = [
 ]
 
 
-def _serialize_case(c: ActionCase) -> dict:
+def _serialize_case(c: ActionCase, db: Session | None = None) -> dict:
     return {
         "id": c.id,
         "case_code": c.case_code,
@@ -62,6 +63,7 @@ def _serialize_case(c: ActionCase) -> dict:
         "created_at": c.created_at.isoformat() if c.created_at else None,
         "updated_at": c.updated_at.isoformat() if c.updated_at else None,
         "step_definitions": STEP_DEFINITIONS,
+        "simulation": get_case_simulation_comparison(db, c) if db is not None else None,
         "logs": [
             {
                 "id": log.id,
@@ -108,8 +110,8 @@ def list_cases(
     )
 
     if current_user.role == "branch_manager":
-        # Branch managers only see cases assigned to their own branch that reached step 3+
-        q = q.filter(ActionCase.branch_id == current_user.branch_id, ActionCase.current_step >= 3)
+        # Branch managers see cases assigned to their own branch from Step 2 (Field Execution) onward
+        q = q.filter(ActionCase.branch_id == current_user.branch_id, ActionCase.current_step >= 2)
     elif branch_id is not None:
         q = q.filter(ActionCase.branch_id == branch_id)
 
@@ -119,7 +121,7 @@ def list_cases(
     cases = q.order_by(ActionCase.updated_at.desc()).all()
     return {
         "step_definitions": STEP_DEFINITIONS,
-        "items": [_serialize_case(c) for c in cases],
+        "items": [_serialize_case(c, db) for c in cases],
     }
 
 
@@ -147,6 +149,16 @@ def create_case(
     next_seq = (db.query(func.max(ActionCase.id)).scalar() or 0) + 1
     case_code = f"AKS-{datetime.now(timezone.utc).year}-{next_seq:03d}"
 
+    linked_sim: SimulationRun | None = None
+    if payload.simulation_run_id is not None:
+        linked_sim = (
+            db.query(SimulationRun).filter(SimulationRun.id == payload.simulation_run_id).first()
+        )
+        if not linked_sim:
+            raise HTTPException(status_code=404, detail="Bağlanacak simülasyon kaydı bulunamadı.")
+        if linked_sim.branch_id != branch.id:
+            raise HTTPException(status_code=400, detail="Simülasyon kaydı farklı bir şubeye ait.")
+
     new_case = ActionCase(
         case_code=case_code,
         branch_id=branch.id,
@@ -163,6 +175,9 @@ def create_case(
     )
     db.add(new_case)
     db.flush()
+
+    if linked_sim is not None:
+        linked_sim.case_id = new_case.id
 
     log = ActionStepLog(
         case_id=new_case.id,
@@ -182,7 +197,7 @@ def create_case(
     )
     db.commit()
 
-    return _serialize_case(_get_case_or_404(db, new_case.id))
+    return _serialize_case(_get_case_or_404(db, new_case.id), db)
 
 
 @router.post("/{case_id}/approve")
@@ -227,7 +242,35 @@ def approve_current_step(
         target_label=f"{c.case_code} · {c.branch.short_name if c.branch else ''}",
     )
     db.commit()
-    return _serialize_case(_get_case_or_404(db, c.id))
+
+    # Auto-close linked simulation Bayesian learning loop when case is approved
+    pending_sim = (
+        db.query(SimulationRun)
+        .filter(SimulationRun.case_id == c.id, SimulationRun.evaluation_status == "pending")
+        .order_by(SimulationRun.created_at.desc())
+        .first()
+    )
+    if pending_sim is not None:
+        try:
+            eval_res = evaluate_simulation_run(db, pending_sim.id, force_include_all_recent=True)
+            run_d = eval_res["run"]
+            log_audit(
+                db,
+                category="actions",
+                action="simulation_evaluated",
+                summary=(
+                    f"{c.case_code} kapanışıyla Simülasyon #{pending_sim.id} otomatik değerlendirildi: "
+                    f"tahmin %{run_d['expected_rate_pct']} → gerçekleşen %{run_d['actual_rate_pct']} ({run_d['verdict_label']})."
+                ),
+                actor=current_user,
+                target_label=f"{c.case_code} · SIM-{pending_sim.id}",
+                detail={"run_id": pending_sim.id, "sample_source": eval_res["sample_source"]},
+            )
+            db.commit()
+        except Exception:
+            db.rollback()
+
+    return _serialize_case(_get_case_or_404(db, c.id), db)
 
 
 @router.post("/{case_id}/branch-feedback")
@@ -266,7 +309,7 @@ def submit_branch_feedback(
         target_label=f"{c.case_code} · {c.branch.short_name if c.branch else ''}",
     )
     db.commit()
-    return _serialize_case(_get_case_or_404(db, c.id))
+    return _serialize_case(_get_case_or_404(db, c.id), db)
 
 
 @router.post("/{case_id}/request-revision")
@@ -310,7 +353,7 @@ def request_revision(
         target_label=f"{c.case_code} · {c.branch.short_name if c.branch else ''}",
     )
     db.commit()
-    return _serialize_case(_get_case_or_404(db, c.id))
+    return _serialize_case(_get_case_or_404(db, c.id), db)
 
 
 @router.delete("/{case_id}")
@@ -322,6 +365,9 @@ def delete_case(
     c = _get_case_or_404(db, case_id)
     code, title = c.case_code, c.title
     bname = c.branch.short_name if c.branch else ""
+    db.query(SimulationRun).filter(SimulationRun.case_id == c.id).update(
+        {SimulationRun.case_id: None}
+    )
     db.delete(c)
     log_audit(
         db,

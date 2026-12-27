@@ -25,6 +25,7 @@ import { Tabs } from "@/components/application/tabs/tabs";
 import { EmptyState } from "@/components/application/empty-state/empty-state";
 import { InfoHelp, RootCauseBadge } from "@/components/domain";
 import { cx } from "@/utils/cx";
+import { SimulationComparisonCard } from "./SimulationComparisonCard";
 
 interface ProcessTrackerPageProps {
   initialCaseId?: number | null;
@@ -108,6 +109,18 @@ export function ProcessTrackerPage({
       setError(err instanceof Error ? err.message : "Süreçler yüklenemedi.");
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function refreshCaseSilently(caseId: number) {
+    try {
+      const res = await apiRequest<{ items: ActionCase[] }>("/api/cases?status=all");
+      setAllCases(res.items);
+      if (res.items.some((c) => c.id === caseId)) {
+        setSelectedId(caseId);
+      }
+    } catch {
+      /* silent background refresh */
     }
   }
 
@@ -328,14 +341,22 @@ export function ProcessTrackerPage({
                     <button
                       key={c.id}
                       type="button"
+                      aria-current={active ? "true" : undefined}
                       onClick={() => setSelectedId(c.id)}
                       className={cx(
-                        "block w-full cursor-pointer px-4 py-4 text-left transition duration-100 ease-linear",
-                        active ? "bg-active" : "bg-primary hover:bg-primary_hover",
+                        "relative block w-full cursor-pointer px-4 py-4 text-left transition duration-100 ease-linear",
+                        active
+                          ? "bg-secondary/85 before:absolute before:inset-y-2.5 before:left-0 before:w-[3px] before:rounded-r-full before:bg-brand-solid"
+                          : "bg-primary hover:bg-primary_hover",
                       )}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-semibold text-quaternary tabular-nums">
+                        <span
+                          className={cx(
+                            "text-xs font-semibold tabular-nums",
+                            active ? "text-primary" : "text-quaternary",
+                          )}
+                        >
                           {c.case_code}
                         </span>
                         <BadgeWithDot color={meta.color} type="pill-color" size="sm">
@@ -346,7 +367,9 @@ export function ProcessTrackerPage({
                         {c.title}
                       </div>
                       <div className="mt-2 flex items-center justify-between gap-2 text-xs text-tertiary tabular-nums">
-                        <span className="truncate">{c.branch_name}</span>
+                        <span className={cx("truncate", active && "font-medium text-secondary")}>
+                          {c.branch_name}
+                        </span>
                         <span className="shrink-0 font-medium text-quaternary">
                           Adım {c.current_step}/3
                         </span>
@@ -476,6 +499,16 @@ export function ProcessTrackerPage({
                   );
                 })}
               </div>
+
+              {/* Compact Impact Summary Strip + Live Impact Report Modal */}
+              {selectedCase.simulation && (
+                <SimulationComparisonCard
+                  simulation={selectedCase.simulation}
+                  branchName={selectedCase.branch_name}
+                  categoryLabel={selectedCase.category_label}
+                  onRefresh={() => void refreshCaseSilently(selectedCase.id)}
+                />
+              )}
 
               {/* Root Cause & Action Plan */}
               <div className="grid grid-cols-1 gap-4 border-t border-secondary pt-5 md:grid-cols-2">

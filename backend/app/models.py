@@ -82,6 +82,7 @@ class Review(Base):
     severity_flag = Column(String(20), nullable=False, default="low")  # low | medium | high
     mentioned_products_json = Column(Text, nullable=False, default="[]")
     data_origin = Column(String(20), nullable=False, default="real", index=True)  # real | synthetic
+    is_live_stream = Column(Boolean, nullable=False, default=False, index=True)
 
     branch = relationship("Branch", back_populates="reviews")
     aspects = relationship("ReviewAspect", back_populates="review", cascade="all, delete-orphan")
@@ -115,6 +116,7 @@ class BranchOperationalMetric(Base):
     courier_count = Column(Integer, nullable=False)
     # "calibrated_synthetic" | "analyst_updated" | "erp_live"
     data_source = Column(String(40), nullable=False, default="calibrated_synthetic")
+    is_live_stream = Column(Boolean, nullable=False, default=False, index=True)
     updated_at = Column(DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow)
 
     branch = relationship("Branch", back_populates="operational_metrics")
@@ -249,3 +251,141 @@ class AuditLog(Base):
     created_at = Column(DateTime(timezone=True), nullable=False, default=utcnow, index=True)
 
     actor = relationship("User")
+
+
+class WorkspaceConfig(Base):
+    """Global workspace settings controlling demo mode, active demo scenario, and future branding."""
+
+    __tablename__ = "workspace_config"
+
+    id = Column(Integer, primary_key=True, index=True)
+    is_demo_mode = Column(Boolean, nullable=False, default=True)
+    brand_name = Column(String(120), nullable=False, default="saha")
+    demo_scenario = Column(String(40), nullable=False, default="normal")
+    demo_target_branch_id = Column(Integer, ForeignKey("branches.id"), nullable=True)
+    updated_at = Column(DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow)
+
+    demo_target_branch = relationship("Branch")
+
+
+class DataSourceConnector(Base):
+    """Configured external REST endpoints polled periodically by the background ingestion worker."""
+
+    __tablename__ = "data_source_connectors"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(120), nullable=False)
+    # "reviews" | "pos_kds"
+    source_type = Column(String(30), nullable=False, unique=True, index=True)
+    endpoint_url = Column(String(500), nullable=False)
+    api_key = Column(String(255), nullable=False, default="")
+    poll_interval_sec = Column(Integer, nullable=False, default=20)
+    batch_size = Column(Integer, nullable=False, default=3)
+    is_active = Column(Boolean, nullable=False, default=False, index=True)
+    activated_at = Column(DateTime(timezone=True), nullable=True)
+    last_synced_at = Column(DateTime(timezone=True), nullable=True)
+    # "idle" | "ok" | "error"
+    last_status = Column(String(30), nullable=False, default="idle")
+    last_error = Column(Text, nullable=False, default="")
+    total_synced_count = Column(Integer, nullable=False, default=0)
+    updated_at = Column(DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow)
+
+    logs = relationship(
+        "IngestionRunLog",
+        back_populates="connector",
+        cascade="all, delete-orphan",
+        order_by="IngestionRunLog.created_at.desc()",
+    )
+
+
+class IngestionRunLog(Base):
+    """Audit trail of every periodic ingestion poll and ABSA classification execution."""
+
+    __tablename__ = "ingestion_run_logs"
+
+    id = Column(Integer, primary_key=True, index=True)
+    connector_id = Column(Integer, ForeignKey("data_source_connectors.id"), nullable=False, index=True)
+    # "ok" | "error" | "skipped"
+    status = Column(String(20), nullable=False, default="ok", index=True)
+    records_fetched = Column(Integer, nullable=False, default=0)
+    records_inserted = Column(Integer, nullable=False, default=0)
+    absa_duration_ms = Column(Integer, nullable=False, default=0)
+    scenario_used = Column(String(40), nullable=False, default="")
+    message = Column(Text, nullable=False, default="")
+    created_at = Column(DateTime(timezone=True), nullable=False, default=utcnow, index=True)
+
+    connector = relationship("DataSourceConnector", back_populates="logs")
+
+
+class SimulationCalibration(Base):
+    """Normal-Normal conjugate Bayesian posterior tracking real-world intervention effectiveness."""
+
+    __tablename__ = "simulation_calibrations"
+    __table_args__ = (
+        UniqueConstraint("category", "intervention_type", name="uq_sim_calib_cat_type"),
+    )
+
+    id = Column(Integer, primary_key=True, index=True)
+    category = Column(String(60), nullable=False, index=True)
+    # "staff_increase" | "prep_reduction" | "process_checklist" | "combined"
+    intervention_type = Column(String(40), nullable=False, index=True)
+    prior_mean = Column(Float, nullable=False, default=1.0)
+    prior_std = Column(Float, nullable=False, default=0.25)
+    posterior_mean = Column(Float, nullable=False, default=1.0)
+    posterior_std = Column(Float, nullable=False, default=0.25)
+    sample_count = Column(Integer, nullable=False, default=0)
+    success_count = Column(Integer, nullable=False, default=0)
+    avg_abs_error_pp = Column(Float, nullable=False, default=0.0)
+    confidence_score_pct = Column(Float, nullable=False, default=55.0)
+    updated_at = Column(DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow)
+
+
+class SimulationRun(Base):
+    """Saved Monte Carlo What-If simulation run with optional ActionCase link and post-action verification."""
+
+    __tablename__ = "simulation_runs"
+
+    id = Column(Integer, primary_key=True, index=True)
+    branch_id = Column(Integer, ForeignKey("branches.id"), nullable=False, index=True)
+    category = Column(String(60), nullable=False, index=True)
+    case_id = Column(Integer, ForeignKey("action_cases.id"), nullable=True, index=True)
+    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+
+    # What-If parameters
+    baseline_rate_pct = Column(Float, nullable=False)
+    baseline_staff = Column(Integer, nullable=False)
+    baseline_prep_minutes = Column(Float, nullable=False)
+    delta_staff = Column(Integer, nullable=False, default=0)
+    delta_prep_minutes = Column(Float, nullable=False, default=0.0)
+    checklist_adoption_pct = Column(Float, nullable=False, default=0.0)
+    target_rate_pct = Column(Float, nullable=False)
+    intervention_type = Column(String(40), nullable=False, default="combined")
+
+    # Monte Carlo distribution outputs
+    iterations = Column(Integer, nullable=False, default=1000)
+    expected_rate_pct = Column(Float, nullable=False)
+    p10_rate_pct = Column(Float, nullable=False)
+    p50_rate_pct = Column(Float, nullable=False)
+    p90_rate_pct = Column(Float, nullable=False)
+    expected_delta_pp = Column(Float, nullable=False)
+    target_hit_prob_pct = Column(Float, nullable=False)
+    confidence_score_pct = Column(Float, nullable=False, default=55.0)
+    calibration_multiplier = Column(Float, nullable=False, default=1.0)
+    histogram_json = Column(Text, nullable=False, default="[]")
+
+    # Predicted vs. Actual evaluation
+    # "pending" | "evaluated"
+    evaluation_status = Column(String(20), nullable=False, default="pending", index=True)
+    actual_rate_pct = Column(Float, nullable=True)
+    actual_delta_pp = Column(Float, nullable=True)
+    actual_sample_n = Column(Integer, nullable=False, default=0)
+    prediction_error_pp = Column(Float, nullable=True)
+    accuracy_score_pct = Column(Float, nullable=True)
+    # "" | "exceeded" | "on_target" | "partial" | "missed"
+    outcome_verdict = Column(String(30), nullable=False, default="")
+    evaluated_at = Column(DateTime(timezone=True), nullable=True)
+    created_at = Column(DateTime(timezone=True), nullable=False, default=utcnow, index=True)
+
+    branch = relationship("Branch")
+    action_case = relationship("ActionCase")
+    created_by = relationship("User")

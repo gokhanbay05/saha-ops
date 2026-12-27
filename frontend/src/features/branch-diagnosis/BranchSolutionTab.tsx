@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
   AlertCircle,
@@ -16,6 +16,7 @@ import type {
   AiRecommendationRecord,
   AiRecommendationResponse,
   BranchDiagnosisResponse,
+  SimulationRunResponse,
 } from "../../types/api";
 import { EASE_OUT_FAST } from "../../lib/motion";
 import { cx } from "@/utils/cx";
@@ -25,6 +26,7 @@ import { Checkbox } from "@/components/base/checkbox/checkbox";
 import { Input } from "@/components/base/input/input";
 import { TextArea } from "@/components/base/textarea/textarea";
 import { InfoHelp } from "@/components/domain";
+import { AiImpactPreviewCard, deriveImpactFromSteps } from "./AiImpactPreviewCard";
 
 interface BranchSolutionTabProps {
   data: BranchDiagnosisResponse;
@@ -38,16 +40,16 @@ interface BranchSolutionTabProps {
 }
 
 const AI_PHASES = [
-  "Şubenin geçmiş performansı ve vardiya verileri inceleniyor...",
-  "Bölgedeki rol model şubelerle kıyaslama yapılıyor...",
-  "Geçmiş aksiyonlar ve saha notları okunuyor...",
-  "Müşteri yorumlarındaki şikâyet örüntüleri taranıyor...",
-  "Uygulanabilir saha aksiyon planı hazırlanıyor...",
+  "Şubenin son dönem şikâyet ve vardiya verileri okunuyor...",
+  "Bölgedeki en başarılı şubelerle kıyaslama yapılıyor...",
+  "Geçmiş aksiyonların sahadaki sonuçları inceleniyor...",
+  "Müşteri yorumlarındaki tekrarlayan sorunlar taranıyor...",
+  "Uygulanabilir saha aksiyon adımları hazırlanıyor...",
 ];
 
 /**
- * Tab 3 of Branch Analysis: 2-column workspace pairing the AI Recommendation Engine
- * (warped prism loader, selectable step list, XAI evidence) with the kinetic-infused case form.
+ * Tab 3 of Branch Analysis: unified AI Recommendation + Zero-Slider Live Outcome Forecast +
+ * 1-click Action Case creation. Checking/unchecking AI steps recalculates expected impact live.
  */
 export function BranchSolutionTab({
   data,
@@ -80,6 +82,10 @@ export function BranchSolutionTab({
   const [submitting, setSubmitting] = useState(false);
   const streamRef = useRef<number | null>(null);
 
+  const [impactResult, setImpactResult] = useState<SimulationRunResponse | null>(null);
+  const [impactLoading, setImpactLoading] = useState(false);
+  const impactReqRef = useRef(0);
+
   useEffect(() => {
     setCaseTitle(`${data.branch.short_name} · ${data.selected_category_label}`);
     setCaseTarget(String(Math.max(5, Math.round(data.diagnosis.rate_pct - 10))));
@@ -88,6 +94,9 @@ export function BranchSolutionTab({
   useEffect(() => {
     setManagerFocus(aiRecord?.manager_focus || "");
     setSelectedIdxs(aiRecord?.recommendation?.action_steps?.map((_, i) => i) ?? []);
+    if (aiRecord?.recommendation?.suggested_target_rate_pct) {
+      setCaseTarget(String(aiRecord.recommendation.suggested_target_rate_pct));
+    }
     setApplied(false);
     setShowDetails(false);
   }, [aiRecord]);
@@ -97,7 +106,7 @@ export function BranchSolutionTab({
       setPhaseIdx(0);
       return;
     }
-    const id = window.setInterval(() => setPhaseIdx((i) => (i + 1) % AI_PHASES.length), 2300);
+    const id = window.setInterval(() => setPhaseIdx((i) => (i + 1) % AI_PHASES.length), 2200);
     return () => window.clearInterval(id);
   }, [aiLoading]);
 
@@ -107,6 +116,64 @@ export function BranchSolutionTab({
     },
     [],
   );
+
+  const rec = aiRecord?.recommendation;
+  const chosenSteps = useMemo(
+    () => (rec?.action_steps ?? []).filter((_, i) => selectedIdxs.includes(i)),
+    [rec, selectedIdxs],
+  );
+  const derivedImpact = useMemo(() => deriveImpactFromSteps(chosenSteps), [chosenSteps]);
+  const parsedTarget = useMemo(() => {
+    const num = Number(caseTarget);
+    return Number.isFinite(num) && num >= 1 && num <= 95 ? num : undefined;
+  }, [caseTarget]);
+
+  // Recalculate expected outcome whenever checked AI steps or target rate change (zero sliders)
+  useEffect(() => {
+    if (isOverview || !rec || chosenSteps.length === 0) {
+      setImpactResult(null);
+      setImpactLoading(false);
+      return;
+    }
+    const reqId = ++impactReqRef.current;
+    setImpactLoading(true);
+    const timer = window.setTimeout(() => {
+      apiRequest<SimulationRunResponse>("/api/simulation/run", {
+        method: "POST",
+        body: JSON.stringify({
+          branch_id: data.branch.id,
+          category: data.selected_category,
+          delta_staff: derivedImpact.delta_staff,
+          delta_prep_minutes: derivedImpact.delta_prep_minutes,
+          checklist_adoption_pct: derivedImpact.checklist_adoption_pct,
+          target_rate_pct: parsedTarget,
+          iterations: 1000,
+          save_run: false,
+        }),
+      })
+        .then((res) => {
+          if (reqId === impactReqRef.current) setImpactResult(res);
+        })
+        .catch(() => {
+          if (reqId === impactReqRef.current) setImpactResult(null);
+        })
+        .finally(() => {
+          if (reqId === impactReqRef.current) setImpactLoading(false);
+        });
+    }, 220);
+
+    return () => window.clearTimeout(timer);
+  }, [
+    isOverview,
+    rec,
+    chosenSteps.length,
+    data.branch.id,
+    data.selected_category,
+    derivedImpact.delta_staff,
+    derivedImpact.delta_prep_minutes,
+    derivedImpact.checklist_adoption_pct,
+    parsedTarget,
+  ]);
 
   async function handleGenerateAi(forceRefresh = false) {
     setAiLoading(true);
@@ -135,13 +202,11 @@ export function BranchSolutionTab({
       p.includes(idx) ? p.filter((i) => i !== idx) : [...p, idx].sort((a, b) => a - b),
     );
 
-  /** Stream selected AI action steps into the case form with kinetic prism infusion. */
+  /** Stream selected AI action steps into the case form with refined monochrome infusion. */
   function handleApplyAiToForm() {
-    if (!aiRecord) return;
-    const rec = aiRecord.recommendation;
+    if (!aiRecord || !rec) return;
     const steps = rec.action_steps || [];
-    const chosen = steps.filter((_, i) => selectedIdxs.includes(i));
-    if (steps.length > 0 && chosen.length === 0) {
+    if (steps.length > 0 && chosenSteps.length === 0) {
       toast.warning("Lütfen forma aktarmak için en az bir öneri seçin.");
       return;
     }
@@ -151,8 +216,8 @@ export function BranchSolutionTab({
     setInfusing(true);
 
     const fullText =
-      chosen.length > 0
-        ? chosen
+      chosenSteps.length > 0
+        ? chosenSteps
             .map((s, i) => `${i + 1}) ${s.step_title}: ${s.detail} (${s.owner} · ${s.timeframe})`)
             .join("\n")
         : rec.action_plan_draft || "";
@@ -169,15 +234,38 @@ export function BranchSolutionTab({
       }
     }, 22);
 
-    toast.success(`${chosen.length} seçili öneri aksiyon formuna aktarıldı.`);
-    window.setTimeout(() => setInfusing(false), 1400);
-    window.setTimeout(() => setApplied(false), 2600);
+    toast.success(`${chosenSteps.length} seçili öneri aksiyon formuna aktarıldı.`);
+    window.setTimeout(() => setInfusing(false), 1250);
+    window.setTimeout(() => setApplied(false), 2400);
   }
 
   async function handleCreateCase(e: React.FormEvent) {
     e.preventDefault();
     setSubmitting(true);
     try {
+      // Automatically persist the active AI impact estimate and attach it to the new case
+      let savedRunId: number | undefined;
+      if (rec && chosenSteps.length > 0) {
+        try {
+          const saved = await apiRequest<SimulationRunResponse>("/api/simulation/run", {
+            method: "POST",
+            body: JSON.stringify({
+              branch_id: data.branch.id,
+              category: data.selected_category,
+              delta_staff: derivedImpact.delta_staff,
+              delta_prep_minutes: derivedImpact.delta_prep_minutes,
+              checklist_adoption_pct: derivedImpact.checklist_adoption_pct,
+              target_rate_pct: parsedTarget,
+              iterations: 1000,
+              save_run: true,
+            }),
+          });
+          savedRunId = saved.run_id ?? undefined;
+        } catch {
+          // Non-blocking: case still creates cleanly even if forecast persistence fails
+        }
+      }
+
       const created = await apiRequest<{ id: number }>("/api/cases", {
         method: "POST",
         body: JSON.stringify({
@@ -187,11 +275,12 @@ export function BranchSolutionTab({
           root_cause_type: data.diagnosis.kelley_type,
           root_cause_summary: data.diagnosis.summary,
           action_plan: casePlan,
-          target_rate_pct: caseTarget ? Number(caseTarget) : undefined,
+          target_rate_pct: parsedTarget,
+          simulation_run_id: savedRunId,
         }),
       });
       setCasePlan("");
-      toast.success("Aksiyon süreci başarıyla başlatıldı.");
+      toast.success("Aksiyon süreci başlatıldı ve tahmini etki kayda bağlandı.");
       onCaseCreated(created.id);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Süreç başlatılamadı.");
@@ -213,8 +302,8 @@ export function BranchSolutionTab({
                 Kategoriye Özel Kök Neden & AI Önerisi
               </h2>
               <p className="mt-1 text-sm leading-relaxed text-tertiary">
-                Genel görünümde tüm kategoriler birleştirilir. AI aksiyon planı oluşturmak ve süreç
-                başlatmak için aşağıdan bir sorun kategorisi seçin.
+                Genel görünümde tüm kategoriler birleştirilir. AI aksiyon planı oluşturmak, tahmini
+                etkiyi görmek ve süreç başlatmak için aşağıdan bir sorun kategorisi seçin.
               </p>
             </div>
           </div>
@@ -236,7 +325,6 @@ export function BranchSolutionTab({
     );
   }
 
-  const rec = aiRecord?.recommendation;
   const priorityColor =
     rec?.priority_level === "kritik"
       ? "error"
@@ -248,13 +336,13 @@ export function BranchSolutionTab({
   const allSelected = Boolean(rec) && selectedIdxs.length === (rec?.action_steps.length ?? 0);
 
   return (
-    <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+    <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
       {/* Left: AI Action Recommendation Engine */}
       <section className="rounded-xl bg-primary p-5 shadow-xs ring-1 ring-secondary xl:col-span-6">
         <div className="mb-4 flex items-center justify-between gap-3">
           <div className="flex items-center gap-1.5">
             <h2 className="text-md font-semibold text-primary">AI Aksiyon Önerisi</h2>
-            <InfoHelp text="Şubenin geçmiş performansı, bölge kıyaslaması, saha notları ve müşteri yorumlarını analiz ederek somut aksiyon adımları önerir." />
+            <InfoHelp text="Şubenin performansını, bölge kıyaslamasını, geçmiş aksiyon sonuçlarını ve müşteri yorumlarını analiz ederek uygulanabilir adımlar önerir." />
           </div>
           {aiRecord && (
             <Button
@@ -291,7 +379,6 @@ export function BranchSolutionTab({
               size="sm"
               isDisabled={aiLoading}
               onPress={() => handleGenerateAi(true)}
-              className="ai-gradient-btn"
             >
               Uygula
             </Button>
@@ -299,36 +386,53 @@ export function BranchSolutionTab({
         </div>
 
         {aiLoading ? (
-          <div className="ai-prism-frame">
-            <div className="relative z-10 overflow-hidden rounded-[10.5px] bg-primary/95 px-5 py-9 text-center backdrop-blur-xl">
-              <div
-                aria-hidden="true"
-                className="ai-warp-blob-a pointer-events-none absolute -top-10 -left-8 h-36 w-36 bg-sky-400/25"
-              />
-              <div
-                aria-hidden="true"
-                className="ai-warp-blob-b pointer-events-none absolute -right-8 -bottom-10 h-40 w-40 bg-violet-500/25"
-              />
-              <div
-                aria-hidden="true"
-                className="ai-warp-blob-c pointer-events-none absolute top-1/2 left-1/3 h-28 w-28 bg-fuchsia-400/20"
-              />
-              <div className="relative z-10 flex flex-col items-center gap-3">
-                <div className="flex size-12 items-center justify-center rounded-xl bg-primary/80 shadow-xs ring-1 ring-secondary backdrop-blur-md">
+          <div className="ai-monochrome-frame">
+            <div className="relative overflow-hidden rounded-[12px] bg-primary px-6 py-8">
+              <div className="flex flex-col items-center text-center">
+                <div className="flex size-11 items-center justify-center rounded-xl bg-secondary ring-1 ring-secondary">
                   <Stars02 className="ai-sparkle-alive size-5 text-primary" />
                 </div>
-                <div>
-                  <div className="text-sm font-semibold text-primary">
-                    {data.branch.short_name} · Veriler Analiz Ediliyor
-                  </div>
-                  <div className="mt-1 text-xs font-medium text-tertiary">
-                    {AI_PHASES[phaseIdx]}
-                  </div>
+
+                <div className="mt-4 text-sm font-semibold text-primary">
+                  {data.branch.short_name} · Saha Verileri Analiz Ediliyor
                 </div>
-                <div className="mt-2 w-full max-w-sm space-y-2">
-                  <div className="ai-shimmer-bar h-2 w-full rounded-full bg-tertiary" />
-                  <div className="ai-shimmer-bar mx-auto h-2 w-4/5 rounded-full bg-tertiary" />
-                  <div className="ai-shimmer-bar mx-auto h-2 w-3/5 rounded-full bg-tertiary" />
+
+                <div className="mt-1.5 h-5 overflow-hidden">
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={phaseIdx}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.22, ease: "easeOut" }}
+                      className="text-xs text-tertiary"
+                    >
+                      {AI_PHASES[phaseIdx]}
+                    </motion.div>
+                  </AnimatePresence>
+                </div>
+
+                {/* Minimal stepped progress dots */}
+                <div className="mt-4 flex items-center gap-1.5" aria-hidden="true">
+                  {AI_PHASES.map((_, i) => (
+                    <span
+                      key={i}
+                      className={cx(
+                        "h-1 rounded-full transition-all duration-300",
+                        i === phaseIdx
+                          ? "w-6 bg-brand-solid"
+                          : i < phaseIdx
+                            ? "w-2.5 bg-fg-quaternary"
+                            : "w-2 bg-tertiary",
+                      )}
+                    />
+                  ))}
+                </div>
+
+                <div className="mt-5 w-full max-w-sm space-y-2">
+                  <div className="ai-shimmer-bar h-2 w-full rounded-full bg-secondary" />
+                  <div className="ai-shimmer-bar mx-auto h-2 w-4/5 rounded-full bg-secondary" />
+                  <div className="ai-shimmer-bar mx-auto h-2 w-3/5 rounded-full bg-secondary" />
                 </div>
               </div>
             </div>
@@ -337,15 +441,9 @@ export function BranchSolutionTab({
           <div className="space-y-4">
             <div className="space-y-2.5 rounded-xl bg-secondary_subtle p-4 ring-1 ring-secondary">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <Badge color={priorityColor} type="pill-color" size="sm">
-                    Öncelik: {rec.priority_level}
-                  </Badge>
-                  <span className="text-xs text-tertiary">
-                    {aiRecord.tool_trace?.length || 0} inceleme · {aiRecord.evidence_count} yorum
-                    {aiRecord.cached ? " · önbellek" : " · güncel"}
-                  </span>
-                </div>
+                <Badge color={priorityColor} type="pill-color" size="sm">
+                  Öncelik: {rec.priority_level}
+                </Badge>
                 <Badge color="success" type="pill-color" size="sm" className="tabular-nums">
                   30 Gün Hedef: %{rec.suggested_target_rate_pct.toFixed(1)}
                 </Badge>
@@ -360,11 +458,11 @@ export function BranchSolutionTab({
             </div>
 
             <div className="space-y-2">
-              {isGroupManager && rec.action_steps.length > 1 && (
+              {rec.action_steps.length > 1 && (
                 <div className="flex items-center justify-between px-0.5 text-xs text-tertiary">
                   <span>
-                    Forma aktarılacak önerileri seçin ({selectedIdxs.length}/
-                    {rec.action_steps.length})
+                    Uygulanacak adımları seçin — tahmini etki anlık güncellenir (
+                    {selectedIdxs.length}/{rec.action_steps.length})
                   </span>
                   <Button
                     color="link-color"
@@ -387,27 +485,21 @@ export function BranchSolutionTab({
                       key={idx}
                       className={cx(
                         "bg-primary px-4 py-3 transition-opacity duration-150",
-                        isGroupManager && !checked && "bg-secondary_subtle opacity-60 hover:opacity-90",
+                        !checked && "bg-secondary_subtle opacity-60 hover:opacity-90",
                       )}
                     >
                       <div className="flex items-start gap-3">
-                        {isGroupManager ? (
-                          <Checkbox
-                            size="sm"
-                            isSelected={checked}
-                            onChange={() => toggleStep(idx)}
-                            aria-label={`${idx + 1}. ${step.step_title}`}
-                            className="mt-0.5"
-                          />
-                        ) : (
-                          <span className="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-semibold text-primary">
-                            {idx + 1}
-                          </span>
-                        )}
+                        <Checkbox
+                          size="sm"
+                          isSelected={checked}
+                          onChange={() => toggleStep(idx)}
+                          aria-label={`${idx + 1}. ${step.step_title}`}
+                          className="mt-0.5"
+                        />
 
                         <div
-                          onClick={isGroupManager ? () => toggleStep(idx) : undefined}
-                          className={cx("min-w-0 flex-1", isGroupManager && "cursor-pointer")}
+                          onClick={() => toggleStep(idx)}
+                          className="min-w-0 flex-1 cursor-pointer"
                         >
                           <div className="flex flex-wrap items-baseline justify-between gap-2">
                             <span className="text-sm font-semibold text-primary">
@@ -454,7 +546,6 @@ export function BranchSolutionTab({
                   onPress={handleApplyAiToForm}
                   iconLeading={applied ? CheckCircle : Stars02}
                   iconTrailing={!applied ? ArrowRight : undefined}
-                  className={!applied ? "ai-gradient-btn" : undefined}
                 >
                   {applied
                     ? "Forma Aktarıldı"
@@ -522,8 +613,8 @@ export function BranchSolutionTab({
             </div>
             <p className="text-sm leading-relaxed text-tertiary">
               <strong className="font-semibold text-primary">{data.branch.short_name}</strong>{" "}
-              şubesinin geçmiş performansı, bölge kıyaslaması, saha notları ve müşteri yorumlarını
-              analiz ederek uygulanabilir aksiyon adımları önerir.
+              şubesinin geçmiş performansını, bölge kıyaslamasını, saha notlarını ve müşteri
+              yorumlarını inceleyerek uygulanabilir adımlar önerir ve olası etkisini hesaplar.
             </p>
             <Button
               color="primary"
@@ -531,7 +622,6 @@ export function BranchSolutionTab({
               isDisabled={!aiConfigured}
               onPress={() => handleGenerateAi(false)}
               iconLeading={Stars02}
-              className="ai-gradient-btn"
             >
               Analiz Et ve Öneri Üret
             </Button>
@@ -539,82 +629,93 @@ export function BranchSolutionTab({
         )}
       </section>
 
-      {/* Right: Action Case Form with Kinetic AI Infusion Wrapper */}
-      <div className={cx("xl:col-span-6", infusing && "ai-form-infuse")}>
-        <section className="relative h-full overflow-hidden rounded-xl bg-primary p-5 shadow-xs ring-1 ring-secondary">
-          {infusing && <div aria-hidden="true" className="ai-form-infuse-wave z-20" />}
+      {/* Right Column: Live Forecast Preview + Action Case Form */}
+      <div className="space-y-5 xl:col-span-6">
+        <AiImpactPreviewCard
+          result={impactResult}
+          loading={impactLoading}
+          hasRecommendation={Boolean(aiRecord && rec)}
+          selectedCount={chosenSteps.length}
+          totalSteps={rec?.action_steps.length ?? 0}
+          baselineRatePct={data.diagnosis.rate_pct}
+        />
 
-          <div className="mb-4 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-1.5">
-              <h2 className="text-md font-semibold text-primary">Aksiyon Süreci Başlat</h2>
-              <InfoHelp text="Başlatılan süreç 4 adımlı onay ve şube geri bildirim akışına (Aksiyonlar) düşer." />
+        <div className={cx(infusing && "ai-form-infuse")}>
+          <section className="relative overflow-hidden rounded-xl bg-primary p-5 shadow-xs ring-1 ring-secondary">
+            {infusing && <div aria-hidden="true" className="ai-form-infuse-wave z-20" />}
+
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-1.5">
+                <h2 className="text-md font-semibold text-primary">Aksiyon Süreci Başlat</h2>
+                <InfoHelp text="Başlatılan süreç şube müdürüne iletilir; aksiyon sonrası gelen yeni yorumlarla tahmini ve gerçekleşen etki karşılaştırılır." />
+              </div>
+              {infusing && (
+                <BadgeWithIcon iconLeading={Stars02} color="gray" type="pill-color" size="sm">
+                  Plan Aktarılıyor
+                </BadgeWithIcon>
+              )}
             </div>
-            {infusing && (
-              <BadgeWithIcon iconLeading={Stars02} color="brand" type="pill-color" size="sm">
-                AI Aktarıyor
-              </BadgeWithIcon>
-            )}
-          </div>
 
-          {isGroupManager ? (
-            <form onSubmit={handleCreateCase} className="space-y-4">
-              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
-                <Input
-                  label="Başlık"
+            {isGroupManager ? (
+              <form onSubmit={handleCreateCase} className="space-y-4">
+                <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+                  <Input
+                    label="Başlık"
+                    size="sm"
+                    isRequired
+                    value={caseTitle}
+                    onChange={(val) => setCaseTitle(val)}
+                    className="sm:col-span-2"
+                  />
+                  <Input
+                    label="Hedef (%)"
+                    size="sm"
+                    type="number"
+                    inputMode="decimal"
+                    value={caseTarget}
+                    onChange={(val) => setCaseTarget(val)}
+                    inputClassName="tabular-nums"
+                  />
+                </div>
+
+                <TextArea
+                  label="Aksiyon Planı"
+                  hint="Şube müdürüne iletilir · Başlatıldığında yukarıdaki tahmini etki otomatik kayda bağlanır"
                   size="sm"
+                  rows={6}
                   isRequired
-                  value={caseTitle}
-                  onChange={(val) => setCaseTitle(val)}
-                  className="sm:col-span-2"
+                  value={casePlan}
+                  onChange={(val) => setCasePlan(val)}
+                  placeholder="Şubede uygulanacak somut adımları yazın veya soldaki seçili AI önerilerini aktarın..."
                 />
-                <Input
-                  label="Hedef (%)"
-                  size="sm"
-                  type="number"
-                  inputMode="decimal"
-                  value={caseTarget}
-                  onChange={(val) => setCaseTarget(val)}
-                  inputClassName="tabular-nums"
-                />
-              </div>
 
-              <TextArea
-                label="Aksiyon Planı"
-                hint="Şube müdürüne iletilir"
-                size="sm"
-                rows={7}
-                isRequired
-                value={casePlan}
-                onChange={(val) => setCasePlan(val)}
-                placeholder="Şubede uygulanacak somut adımları yazın veya soldaki AI önerilerini aktarın..."
-              />
-
-              <div className="flex justify-end pt-1">
-                <Button
-                  type="submit"
-                  color="primary"
-                  size="md"
-                  isLoading={submitting}
-                  showTextWhileLoading
-                  iconLeading={Plus}
-                >
-                  {submitting ? "Başlatılıyor..." : "Süreci Başlat"}
-                </Button>
+                <div className="flex justify-end pt-1">
+                  <Button
+                    type="submit"
+                    color="primary"
+                    size="md"
+                    isLoading={submitting}
+                    showTextWhileLoading
+                    iconLeading={Plus}
+                  >
+                    {submitting ? "Başlatılıyor..." : "Süreci Başlat"}
+                  </Button>
+                </div>
+              </form>
+            ) : (
+              <div className="flex items-start gap-3 rounded-xl bg-secondary_subtle p-4 text-sm text-tertiary ring-1 ring-secondary">
+                <AlertCircle className="mt-0.5 size-4 shrink-0 text-fg-quaternary" />
+                <div>
+                  <div className="font-semibold text-primary">Salt Okunur Görünüm</div>
+                  <p className="mt-1 leading-relaxed">
+                    Aksiyon süreci başlatma yetkisi yalnızca Grup Müdürü rolündedir. AI önerilerini
+                    ve seçili adımların tahmini etkisini inceleyebilirsiniz.
+                  </p>
+                </div>
               </div>
-            </form>
-          ) : (
-            <div className="flex items-start gap-3 rounded-xl bg-secondary_subtle p-4 text-sm text-tertiary ring-1 ring-secondary">
-              <AlertCircle className="mt-0.5 size-4 shrink-0 text-fg-quaternary" />
-              <div>
-                <div className="font-semibold text-primary">Salt Okunur Görünüm</div>
-                <p className="mt-1 leading-relaxed">
-                  Aksiyon süreci başlatma yetkisi yalnızca Grup Müdürü rolündedir. AI önerilerini ve
-                  kök neden kanıtlarını inceleyebilirsiniz.
-                </p>
-              </div>
-            </div>
-          )}
-        </section>
+            )}
+          </section>
+        </div>
       </div>
     </div>
   );

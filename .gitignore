@@ -8,6 +8,7 @@ frontend/node_modules/
 dist/
 frontend/dist/
 .vite/
+*.tsbuildinfo
 
 # Python / Backend
 __pycache__/
@@ -17,6 +18,8 @@ backend/.venv/
 venv/
 *.sqlite3
 *.db
+*.db-wal
+*.db-shm
 
 # Env
 .env

@@ -3,6 +3,7 @@ import { apiRequest } from "@/api/client";
 import { useAuth } from "@/context/AuthContext";
 import { RulesSettingsSection } from "./RulesSettingsSection";
 import { DataAuditSection } from "./DataAuditSection";
+import { DataSourcesSection } from "./DataSourcesSection";
 import { AbsaVerifySection } from "./AbsaVerifySection";
 import {
   OrganizationSection,
@@ -12,7 +13,7 @@ import {
 } from "./OrganizationSection";
 import { AuditLogSection } from "./AuditLogSection";
 
-export type SystemTab = "rules" | "data" | "absa" | "org" | "logs";
+export type SystemTab = "rules" | "data" | "sources" | "absa" | "org" | "logs";
 
 interface AnalystRulesPageProps {
   activeTab: SystemTab;
@@ -37,6 +38,10 @@ const SECTION_META: Record<SystemTab, { title: string; subtitle: string }> = {
   data: {
     title: "Veri Denetimi",
     subtitle: "Şube bazlı dönemsel operasyon kayıtlarını inceleyin ve gerektiğinde düzeltin.",
+  },
+  sources: {
+    title: "Veri Kaynakları",
+    subtitle: "Harici yorum ve POS/KDS uç noktalarını periyodik akışa bağlayın, canlı ABSA sürecini izleyin.",
   },
   absa: {
     title: "ABSA Doğrulama",
@@ -101,6 +106,8 @@ export function AnalystRulesPage({
         )}
 
         {activeTab === "data" && <DataAuditSection />}
+
+        {activeTab === "sources" && <DataSourcesSection />}
 
         {activeTab === "absa" && (
           <AbsaVerifySection

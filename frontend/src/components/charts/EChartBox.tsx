@@ -40,9 +40,19 @@ export function EChartBox({ option, height = 300, onChartClick, className = '' }
   }, [])
 
   useEffect(() => {
-    if (instanceRef.current) {
-      instanceRef.current.setOption(option, { notMerge: true })
-    }
+    if (!instanceRef.current) return
+    const nextOption: echarts.EChartsOption =
+      option.tooltip && !Array.isArray(option.tooltip)
+        ? {
+            ...option,
+            tooltip: {
+              appendToBody: true,
+              confine: true,
+              ...option.tooltip,
+            },
+          }
+        : option
+    instanceRef.current.setOption(nextOption, { notMerge: true })
   }, [option])
 
   return <div ref={containerRef} style={{ height }} className={`w-full ${className}`} />

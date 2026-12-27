@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 from collections import Counter, defaultdict
 from typing import Any
 
@@ -20,6 +19,13 @@ from app.models import (
     BranchOperationalMetric,
     Review,
     ReviewAspect,
+    SimulationCalibration,
+    SimulationRun,
+)
+from app.simulation_engine import (
+    INTERVENTION_TYPE_LABELS,
+    VERDICT_LABELS,
+    ensure_initial_calibrations,
 )
 
 # Tool metadata (Turkish labels for XAI research trace in UI)
@@ -29,6 +35,7 @@ TOOL_LABELS_TR: dict[str, str] = {
     "search_reviews": "Yorum Arşivi Arama (SQL-RAG)",
     "get_branch_action_history": "Geçmiş Aksiyonlar & Saha Notları",
     "get_region_cross_analysis": "Bölge Çapraz Regresyon & İstatistik",
+    "get_simulation_and_calibration_insights": "Simülasyon Kalibrasyonu & Geçmiş Başarı Oranları",
 }
 
 GEMINI_TOOL_DECLARATIONS: list[dict[str, Any]] = [
@@ -160,6 +167,29 @@ GEMINI_TOOL_DECLARATIONS: list[dict[str, Any]] = [
                 },
             },
             "required": ["category", "target_branch_id", "x_metric"],
+        },
+    },
+    {
+        "type": "function",
+        "name": "get_simulation_and_calibration_insights",
+        "description": (
+            "Seçili sorun kategorisi (ve isteğe bağlı şube) için geçmişte doğrulanmış aksiyonların gerçek "
+            "başarı oranlarını, Bayesian etki kalibrasyon çarpanını, model güven skorunu, ortalama tahmin "
+            "hatasını ve Tahmin vs. Gerçekleşen saha derslerini getirir."
+        ),
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "category": {
+                    "type": "string",
+                    "description": "Kategori kodu.",
+                },
+                "branch_id": {
+                    "type": ["integer", "null"],
+                    "description": "İsteğe bağlı hedef şube ID'si.",
+                },
+            },
+            "required": ["category"],
         },
     },
 ]
@@ -491,6 +521,121 @@ def _tool_get_region_cross_analysis(
     return result, summary
 
 
+def _tool_get_simulation_and_calibration_insights(
+    db: Session, category: str, branch_id: int | None = None
+) -> tuple[dict[str, Any], str]:
+    ensure_initial_calibrations(db)
+    valid_cat = category if category in CATEGORY_META else "Siparis_Dogrulugu_Eksik"
+
+    cat_calibs = (
+        db.query(SimulationCalibration)
+        .filter(SimulationCalibration.category == valid_cat)
+        .order_by(SimulationCalibration.sample_count.desc())
+        .all()
+    )
+    all_calibs = db.query(SimulationCalibration).all()
+
+    calib_items = []
+    for c in cat_calibs:
+        success_rate = round((c.success_count / c.sample_count) * 100.0, 1) if c.sample_count else None
+        calib_items.append(
+            {
+                "mudahale_tipi": INTERVENTION_TYPE_LABELS.get(c.intervention_type, c.intervention_type),
+                "intervention_type": c.intervention_type,
+                "kalibrasyon_carpani": round(c.posterior_mean, 3),
+                "belirsizlik_std": round(c.posterior_std, 3),
+                "dogrulanmis_ornek": c.sample_count,
+                "basarili_aksiyon": c.success_count,
+                "basari_orani_pct": success_rate,
+                "ort_tahmin_hatasi_puan": round(c.avg_abs_error_pp, 2),
+                "guven_skoru_pct": round(c.confidence_score_pct, 1),
+            }
+        )
+
+    global_samples = sum(c.sample_count for c in all_calibs)
+    global_success = sum(c.success_count for c in all_calibs)
+    global_success_pct = round((global_success / global_samples) * 100.0, 1) if global_samples else 0.0
+    global_avg_conf = (
+        round(sum(c.confidence_score_pct for c in all_calibs) / len(all_calibs), 1)
+        if all_calibs
+        else 55.0
+    )
+    global_avg_err = (
+        round(sum(c.avg_abs_error_pp * c.sample_count for c in all_calibs) / global_samples, 2)
+        if global_samples
+        else 0.0
+    )
+
+    runs_q = (
+        db.query(SimulationRun)
+        .options(joinedload(SimulationRun.branch))
+        .filter(SimulationRun.evaluation_status == "evaluated")
+        .order_by(SimulationRun.evaluated_at.desc())
+    )
+    evaluated_runs = runs_q.all()
+    prioritized = [r for r in evaluated_runs if r.category == valid_cat and (branch_id is None or r.branch_id == branch_id)]
+    if len(prioritized) < 5:
+        seen = {r.id for r in prioritized}
+        for r in evaluated_runs:
+            if r.id not in seen and (r.category == valid_cat or (branch_id is not None and r.branch_id == branch_id)):
+                prioritized.append(r)
+                seen.add(r.id)
+    if len(prioritized) < 3:
+        seen = {r.id for r in prioritized}
+        for r in evaluated_runs:
+            if r.id not in seen:
+                prioritized.append(r)
+                seen.add(r.id)
+
+    lessons = [
+        {
+            "run_id": r.id,
+            "sube": r.branch.short_name if r.branch else "",
+            "kategori": CATEGORY_META.get(r.category, {}).get("short", r.category),
+            "mudahale_tipi": INTERVENTION_TYPE_LABELS.get(r.intervention_type, r.intervention_type),
+            "parametreler": {
+                "delta_personel": r.delta_staff,
+                "delta_hazirlik_dk": r.delta_prep_minutes,
+                "kontrol_listesi_pct": r.checklist_adoption_pct,
+            },
+            "baslangic_pct": r.baseline_rate_pct,
+            "tahmin_pct": r.expected_rate_pct,
+            "gerceklesen_pct": r.actual_rate_pct,
+            "tahmin_hatasi_puan": r.prediction_error_pp,
+            "dogruluk_pct": r.accuracy_score_pct,
+            "sonuc": VERDICT_LABELS.get(r.outcome_verdict, r.outcome_verdict),
+        }
+        for r in prioritized[:5]
+    ]
+
+    result = {
+        "kategori": CATEGORY_META[valid_cat]["label"],
+        "kategori_kalibrasyonlari": calib_items,
+        "kalibrasyon_notu": (
+            "Kategori için doğrulanmış kalibrasyon verisi mevcut."
+            if calib_items
+            else "Bu kategori henüz ön-dağılımda (çarpan 1.00, güven %55); global başarı ortalaması referans alınabilir."
+        ),
+        "global_ozet": {
+            "toplam_dogrulanmis_aksiyon": global_samples,
+            "genel_basari_orani_pct": global_success_pct,
+            "ort_guven_skoru_pct": global_avg_conf,
+            "ort_tahmin_hatasi_puan": global_avg_err,
+        },
+        "gecmis_tahmin_gercek_dersleri": lessons,
+    }
+    if calib_items:
+        top = calib_items[0]
+        summary = (
+            f"Kalibrasyon: {top['dogrulanmis_ornek']} doğrulama, "
+            f"başarı %{top['basari_orani_pct']}, çarpan {top['kalibrasyon_carpani']}x "
+            f"(güven %{top['guven_skoru_pct']})"
+        )
+    else:
+        summary = f"Kategori ön-dağılımda (1.0x, güven %55) · Global başarı %{global_success_pct} ({global_samples} doğrulama)"
+    return result, summary
+
+
 def execute_tool(
     db: Session, tool_name: str, arguments: dict[str, Any] | None
 ) -> tuple[dict[str, Any], str]:
@@ -524,6 +669,14 @@ def execute_tool(
                 category=str(args.get("category", "Siparis_Dogrulugu_Eksik")),
                 target_branch_id=int(args["target_branch_id"]),
                 x_metric=str(args.get("x_metric", "orders_per_staff")),
+            )
+        if tool_name == "get_simulation_and_calibration_insights":
+            raw_bid = args.get("branch_id")
+            bid = int(raw_bid) if raw_bid is not None else None
+            return _tool_get_simulation_and_calibration_insights(
+                db,
+                category=str(args.get("category", "Siparis_Dogrulugu_Eksik")),
+                branch_id=bid,
             )
         return {"error": f"Bilinmeyen araç: {tool_name}"}, f"Bilinmeyen araç: {tool_name}"
     except Exception as exc:
