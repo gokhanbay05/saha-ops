@@ -1,4 +1,9 @@
+import * as maplibregl from "maplibre-gl";
 import type { StyleSpecification } from "maplibre-gl";
+import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
+
+// Ensure Vite emits and wires MapLibre v6's module worker URL in production builds
+maplibregl.setWorkerUrl(maplibreWorkerUrl);
 
 const MAPTILER_KEY = (import.meta.env.VITE_MAPTILER_KEY as string | undefined)?.trim();
 

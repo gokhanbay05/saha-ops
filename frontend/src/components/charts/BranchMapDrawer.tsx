@@ -43,7 +43,7 @@ export function BranchMapDrawer({
   onOpenDiagnosis,
 }: BranchMapDrawerProps) {
   return (
-    <div className="absolute bottom-3.5 right-3.5 top-14 z-30 flex w-[calc(100%-1.75rem)] max-w-md flex-col overflow-hidden rounded-2xl bg-primary/95 shadow-xl ring-1 ring-secondary backdrop-blur-md">
+    <div className="absolute bottom-3.5 right-3.5 top-14 z-[80] flex w-[calc(100%-1.75rem)] max-w-md flex-col overflow-hidden rounded-2xl bg-primary/95 shadow-xl ring-1 ring-secondary backdrop-blur-md">
       <div className="flex items-start justify-between gap-3 border-b border-secondary px-5 py-4">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">

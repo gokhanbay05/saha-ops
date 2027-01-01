@@ -81,7 +81,7 @@ export function BranchClusterCard({
   return (
     <div
       onClick={(e) => e.stopPropagation()}
-      className={`absolute right-3 z-30 flex flex-col overflow-hidden rounded-2xl bg-primary/95 shadow-xl ring-1 ring-secondary backdrop-blur-md animate-in fade-in zoom-in-95 duration-150 ${
+      className={`absolute right-3 z-[80] flex flex-col overflow-hidden rounded-2xl bg-primary/95 shadow-xl ring-1 ring-secondary backdrop-blur-md animate-in fade-in zoom-in-95 duration-150 ${
         expanded ? "top-14 w-80 max-w-[calc(100%-1.5rem)]" : "top-3 w-72 max-w-[calc(100%-1.5rem)]"
       }`}
     >

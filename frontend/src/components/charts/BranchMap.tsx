@@ -180,16 +180,22 @@ export function BranchMap({
     });
   }, []);
 
-  const fitAllBranches = useCallback((map: maplibregl.Map, list: MapBranchPoint[], animate = true) => {
-    if (!list.length) return;
-    if (list.length === 1) {
-      map.flyTo({ center: [list[0].lng, list[0].lat], zoom: 13.6, duration: animate ? 450 : 0 });
-      return;
-    }
-    const bounds = new maplibregl.LngLatBounds();
-    list.forEach((b) => bounds.extend([b.lng, b.lat]));
-    map.fitBounds(bounds, { padding: 54, maxZoom: 13.6, duration: animate ? 520 : 0 });
-  }, []);
+  const fitAllBranches = useCallback(
+    (map: maplibregl.Map, list: MapBranchPoint[], animate = true, isExpanded = false) => {
+      if (!list.length) return;
+      if (list.length === 1) {
+        map.flyTo({ center: [list[0].lng, list[0].lat], zoom: 13.6, duration: animate ? 450 : 0 });
+        return;
+      }
+      const bounds = new maplibregl.LngLatBounds();
+      list.forEach((b) => bounds.extend([b.lng, b.lat]));
+      const padding = isExpanded
+        ? { top: 82, bottom: 60, left: 112, right: 112 }
+        : { top: 62, bottom: 48, left: 82, right: 82 };
+      map.fitBounds(bounds, { padding, maxZoom: 13.6, duration: animate ? 520 : 0 });
+    },
+    [],
+  );
 
   const openBranchDetail = useCallback((b: MapBranchPoint) => {
     setActiveCluster(null);
@@ -295,7 +301,7 @@ export function BranchMap({
     const t = setTimeout(() => {
       map.resize();
       if (!modalBranchId && branchesRef.current.length) {
-        fitAllBranches(map, branchesRef.current, true);
+        fitAllBranches(map, branchesRef.current, true, expanded);
       }
       syncViewport(map);
     }, 200);
@@ -323,7 +329,7 @@ export function BranchMap({
     if (!branches.length) return;
 
     if (mapReady && !fittedOnceRef.current) {
-      fitAllBranches(map, branches, false);
+      fitAllBranches(map, branches, false, expanded);
       fittedOnceRef.current = true;
       syncViewport(map);
       return;
@@ -495,14 +501,14 @@ export function BranchMap({
       >
         <div ref={containerRef} className="min-h-0 h-full w-full flex-1 bg-secondary" />
 
-        <div className="absolute left-3 top-3 z-20 flex items-center gap-1.5">
+        <div className="absolute left-3 top-3 z-[75] flex items-center gap-1.5">
           <button
             type="button"
             onClick={() => {
               onSelectBranch(null);
               setModalBranchId(null);
               setActiveCluster(null);
-              if (mapRef.current) fitAllBranches(mapRef.current, branches, true);
+              if (mapRef.current) fitAllBranches(mapRef.current, branches, true, expanded);
             }}
             className={overlayBtnCls}
           >
@@ -532,7 +538,7 @@ export function BranchMap({
             type="button"
             onClick={closeExpanded}
             aria-label="Haritayı kapat"
-            className={`absolute right-3 top-3 z-30 ${overlayBtnCls}`}
+            className={`absolute right-3 top-3 z-[75] ${overlayBtnCls}`}
           >
             <XClose className="size-3.5 text-fg-quaternary" />
             Kapat
