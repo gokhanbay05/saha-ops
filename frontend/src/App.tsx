@@ -14,6 +14,7 @@ import { ToastProvider } from "./context/ToastContext";
 import { TourProvider } from "./context/TourContext";
 import type { DiagnosisSubTab, TourNavigator } from "./features/tour/tourSteps";
 import { apiRequest } from "./api/client";
+import { trackVisitEvent } from "./lib/visitAnalytics";
 import type { ActionCase } from "./types/api";
 import { LoginPage } from "./features/auth/LoginPage";
 import { AppShell, type NavTab } from "./components/layout/AppShell";
@@ -168,6 +169,7 @@ function AuthenticatedWorkspace() {
       setDiagnosisCategory("ALL");
       setDiagnosisSubTab("analytics");
     }
+    trackVisitEvent("Sekme", `${user?.role ?? "guest"} → ${tabId}`);
     setActiveTab(tabId);
   }
 

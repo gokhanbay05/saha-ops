@@ -22,6 +22,7 @@ from app.routers import (
     ingestion_router,
     mock_provider_router,
     simulation_router,
+    visit_router,
     workspace_router,
 )
 from app.simulation_engine import ensure_initial_calibrations
@@ -103,6 +104,7 @@ app.include_router(mock_provider_router.router)
 app.include_router(ingestion_router.router)
 app.include_router(simulation_router.router)
 app.include_router(workspace_router.router)
+app.include_router(visit_router.router)
 
 
 @app.get("/")

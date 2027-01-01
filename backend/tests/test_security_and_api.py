@@ -70,6 +70,20 @@ def test_rbac_enforces_role_boundaries():
     assert client.get("/api/analyst/rules", headers=admin_headers).status_code == 200
 
 
+def test_visit_analytics_endpoints_accept_beacon_payload():
+    cfg = client.get("/api/visit/config")
+    assert cfg.status_code == 200
+    assert "clarityProjectId" in cfg.json()
+
+    # Cross-origin Cloudflare Pages sendBeacon sends text/plain to avoid CORS preflight
+    res = client.post(
+        "/api/visit/session",
+        content='{"sessionId":"pytest-session","source":"cv","durationSec":5,"events":[]}',
+        headers={"Content-Type": "text/plain;charset=UTF-8", "User-Agent": "curl/8.0"},
+    )
+    assert res.status_code == 204
+
+
 def test_multi_tenant_database_isolation():
     tenant_id = "pytest_isolated_co"
     db_file = Path(TENANTS_DIR) / f"{tenant_id}.db"

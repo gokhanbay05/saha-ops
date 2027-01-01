@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, ArrowUp, Eye, EyeOff, RefreshCcw01, Stars02, XClose } from "@untitledui/icons";
 import { apiRequest } from "@/api/client";
+import { trackVisitEvent } from "@/lib/visitAnalytics";
 import { cx } from "@/utils/cx";
 import { PixelOwl } from "./PixelOwl";
 
@@ -181,6 +182,7 @@ export function SidebarOwlAssistant({
     if (!text || loading) return;
 
     const userMsg: ChatMessage = { id: `u-${Date.now()}`, role: "user", content: text };
+    trackVisitEvent("Puhu", text.slice(0, 80));
     setMessages((prev) => [...prev, userMsg]);
     setInput("");
     setLoading(true);

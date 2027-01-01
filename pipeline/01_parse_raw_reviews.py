@@ -24,7 +24,7 @@ from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 RAW_DIR = ROOT_DIR / "data" / "01_raw"
-OUT_CSV = ROOT_DIR / "data" / "02_processed" / "reviews_clean.csv"
+OUT_CSV = ROOT_DIR / "data" / "reviews_clean.csv"
 
 KNOWN_PLATFORMS = ("yemeksepeti", "trendyol", "migros", "getir", "google_maps")
 

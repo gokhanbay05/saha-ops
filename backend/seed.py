@@ -35,7 +35,7 @@ from app.models import (
 )
 from regional_expansion import EXPANSION_BRANCHES, generate_expansion_dataset
 
-ABSA_PATH = PROJECT_ROOT / "data" / "02_processed" / "reviews_absa.json"
+ABSA_PATH = PROJECT_ROOT / "data" / "reviews_absa.json"
 
 PILOT_BRANCH_SEEDS = [
     {

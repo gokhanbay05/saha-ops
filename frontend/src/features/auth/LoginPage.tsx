@@ -9,6 +9,7 @@ import { useTheme } from "@/context/ThemeContext";
 import { useToast } from "@/context/ToastContext";
 import { hasSeenTour } from "@/context/TourContext";
 import { EASE_OUT_FAST } from "@/lib/motion";
+import { trackVisitEvent } from "@/lib/visitAnalytics";
 import { LoginCredentialsModal } from "./LoginCredentialsModal";
 import { SetupWizard } from "./SetupWizard";
 import { LeftButtonCallout, RightButtonCallout } from "./landing/HandDrawnCallouts";
@@ -38,6 +39,7 @@ export function LoginPage() {
   /** Demo lives in its own isolated tenant DB, so starting it never touches custom companies. */
   async function handleStartDemo() {
     setDemoLoading(true);
+    trackVisitEvent("Demo", "Demo ortamı başlatıldı");
     const shouldQueueTour = !hasSeenTour("demo");
     try {
       if (shouldQueueTour) {
