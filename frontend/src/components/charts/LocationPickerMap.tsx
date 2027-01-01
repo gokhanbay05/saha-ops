@@ -1,8 +1,9 @@
 import { useEffect, useRef } from "react";
 import * as maplibregl from "maplibre-gl";
-import type { StyleSpecification } from "maplibre-gl";
 import { MarkerPin01 } from "@untitledui/icons";
 import { useTheme } from "../../context/ThemeContext";
+import { getChartTokens } from "../../lib/chartTokens";
+import { getFallbackMapStyle, getMapStyleSpec } from "../../lib/mapStyle";
 
 interface LocationPickerMapProps {
   lat: number;
@@ -11,31 +12,7 @@ interface LocationPickerMapProps {
   onPick: (lat: number, lng: number) => void;
 }
 
-const MAPTILER_KEY = (import.meta.env.VITE_MAPTILER_KEY as string | undefined)?.trim();
-
-const OSM_FALLBACK_STYLE: StyleSpecification = {
-  version: 8,
-  sources: {
-    osm: {
-      type: "raster",
-      tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
-      tileSize: 256,
-      attribution: "© OpenStreetMap",
-    },
-  },
-  layers: [{ id: "osm-layer", type: "raster", source: "osm", minzoom: 0, maxzoom: 19 }],
-};
-
-function getStyleSpec(theme: "light" | "dark"): string | StyleSpecification {
-  if (MAPTILER_KEY && MAPTILER_KEY !== "your_maptiler_key_here") {
-    return theme === "dark"
-      ? `https://api.maptiler.com/maps/streets-v2-dark/style.json?key=${MAPTILER_KEY}`
-      : `https://api.maptiler.com/maps/streets-v2/style.json?key=${MAPTILER_KEY}`;
-  }
-  return OSM_FALLBACK_STYLE;
-}
-
-function buildPinElement(isDark: boolean): HTMLDivElement {
+function buildPinElement(): HTMLDivElement {
   const el = document.createElement("div");
   el.style.cursor = "grab";
   el.style.width = "30px";
@@ -44,14 +21,12 @@ function buildPinElement(isDark: boolean): HTMLDivElement {
   el.style.alignItems = "center";
   el.style.justifyContent = "center";
 
-  const fill = isDark ? "#fafafa" : "#171717";
-  const inner = isDark ? "#0a0a0a" : "#ffffff";
-  const stroke = isDark ? "#0a0a0a" : "#ffffff";
+  const t = getChartTokens();
 
   el.innerHTML = `
-    <svg width="30" height="38" viewBox="0 0 30 38" fill="none" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 4px 8px rgba(10,13,18,0.34));">
-      <path d="M15 1.5C7.82 1.5 2 7.32 2 14.5C2 23.45 12.66 34.48 14.38 36.18C14.72 36.52 15.28 36.52 15.62 36.18C17.34 34.48 28 23.45 28 14.5C28 7.32 22.18 1.5 15 1.5Z" fill="${fill}" stroke="${stroke}" stroke-width="2.2"/>
-      <circle cx="15" cy="14" r="5" fill="${inner}"/>
+    <svg width="30" height="38" viewBox="0 0 30 38" fill="none" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 4px 8px ${t.markerShadow});">
+      <path d="M15 1.5C7.82 1.5 2 7.32 2 14.5C2 23.45 12.66 34.48 14.38 36.18C14.72 36.52 15.28 36.52 15.62 36.18C17.34 34.48 28 23.45 28 14.5C28 7.32 22.18 1.5 15 1.5Z" fill="${t.textPrimary}" stroke="${t.surface}" stroke-width="2.2"/>
+      <circle cx="15" cy="14" r="5" fill="${t.surface}"/>
     </svg>
   `;
   return el;
@@ -85,7 +60,7 @@ export function LocationPickerMap({
 
     const map = new maplibregl.Map({
       container: el,
-      style: getStyleSpec(theme),
+      style: getMapStyleSpec(theme),
       center: [startLng, startLat],
       zoom: 12.2,
       pitchWithRotate: false,
@@ -95,7 +70,7 @@ export function LocationPickerMap({
 
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-left");
 
-    const pinEl = buildPinElement(theme === "dark");
+    const pinEl = buildPinElement();
     const marker = new maplibregl.Marker({
       element: pinEl,
       anchor: "bottom",
@@ -124,7 +99,7 @@ export function LocationPickerMap({
       const status = (evt?.error as { status?: number } | undefined)?.status;
       if (!fallbackAppliedRef.current && (status === 401 || status === 403 || status === 404)) {
         fallbackAppliedRef.current = true;
-        map.setStyle(OSM_FALLBACK_STYLE);
+        map.setStyle(getFallbackMapStyle(theme));
       }
     });
 

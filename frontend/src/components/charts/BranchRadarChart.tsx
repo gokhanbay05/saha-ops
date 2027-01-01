@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import type * as echarts from 'echarts'
 import { useTheme } from '../../context/ThemeContext'
+import { getChartTokens } from '../../lib/chartTokens'
 import { EChartBox } from './EChartBox'
 
 interface BranchCategoryMetric {
@@ -24,7 +25,6 @@ export function BranchRadarChart({
   height = 290,
 }: BranchRadarChartProps) {
   const { theme } = useTheme()
-  const isDark = theme === 'dark'
 
   const option = useMemo<echarts.EChartsOption>(() => {
     const highest = categories.length
@@ -32,28 +32,22 @@ export function BranchRadarChart({
       : 0
     const maxVal = Math.min(100, Math.max(40, Math.ceil((highest + 5) / 20) * 20))
 
-    // Untitled UI neutral radar palette synced with src/styles/theme.css
-    const axisText = isDark ? '#a3a3a3' : '#525252'
-    const splitLine = isDark ? 'rgba(255,255,255,0.08)' : '#e5e5e5'
-    const branchColor = isDark ? '#fafafa' : '#171717'
-    const regionColor = isDark ? '#525252' : '#a3a3a3'
+    const t = getChartTokens()
 
     return {
       animationDuration: 550,
       animationEasing: 'cubicOut',
       tooltip: {
         trigger: 'item',
-        backgroundColor: isDark ? '#171717' : '#ffffff',
-        borderColor: isDark ? 'rgba(255,255,255,0.12)' : '#e5e5e5',
+        backgroundColor: t.surfaceElevated,
+        borderColor: t.border,
         borderWidth: 1,
-        extraCssText: isDark
-          ? 'border-radius:10px;box-shadow:0 12px 28px -8px rgba(0,0,0,0.65);'
-          : 'border-radius:10px;box-shadow:0 10px 24px -8px rgba(10,13,18,0.14);',
-        textStyle: { color: isDark ? '#fafafa' : '#171717', fontSize: 12 },
+        extraCssText: `border-radius:10px;box-shadow:${t.tooltipShadow};`,
+        textStyle: { color: t.textPrimary, fontSize: 12 },
       },
       legend: {
         bottom: 0,
-        textStyle: { color: axisText, fontSize: 11.5 },
+        textStyle: { color: t.textMuted, fontSize: 11.5 },
       },
       radar: {
         center: ['50%', '46%'],
@@ -61,19 +55,17 @@ export function BranchRadarChart({
         splitNumber: 4,
         indicator: categories.map((c) => ({ name: c.short, max: maxVal })),
         axisName: {
-          color: axisText,
+          color: t.textMuted,
           fontSize: 11,
           fontWeight: 500,
         },
         splitArea: {
           areaStyle: {
-            color: isDark
-              ? ['rgba(255,255,255,0.025)', 'rgba(255,255,255,0)']
-              : ['rgba(244,244,245,0.55)', 'rgba(255,255,255,0)'],
+            color: [t.radarBand, 'transparent'],
           },
         },
-        splitLine: { lineStyle: { color: splitLine } },
-        axisLine: { lineStyle: { color: splitLine } },
+        splitLine: { lineStyle: { color: t.axisLine } },
+        axisLine: { lineStyle: { color: t.axisLine } },
       },
       series: [
         {
@@ -84,23 +76,23 @@ export function BranchRadarChart({
               name: branchName,
               symbol: 'circle',
               symbolSize: 6,
-              lineStyle: { width: 2.25, color: branchColor },
-              itemStyle: { color: branchColor },
-              areaStyle: { color: isDark ? 'rgba(244,244,245,0.12)' : 'rgba(24,24,27,0.10)' },
+              lineStyle: { width: 2.25, color: t.textPrimary },
+              itemStyle: { color: t.textPrimary },
+              areaStyle: { color: t.radarFill },
             },
             {
               value: categories.map((c) => c.region_avg_pct ?? 0),
               name: 'Bölge Ort.',
               symbol: 'none',
-              lineStyle: { width: 1.75, type: 'dashed', color: regionColor },
-              itemStyle: { color: regionColor },
+              lineStyle: { width: 1.75, type: 'dashed', color: t.radarRegion },
+              itemStyle: { color: t.radarRegion },
               areaStyle: { color: 'transparent' },
             },
           ],
         },
       ],
     }
-  }, [branchName, categories, isDark])
+  }, [branchName, categories, theme])
 
   return <EChartBox option={option} height={height} />
 }

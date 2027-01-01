@@ -94,10 +94,15 @@ export function SetupWizard({ onBack }: { onBack: () => void }) {
   const previewBrand = brand.name.trim() || "Markanız";
   const validAccent = /^#[0-9a-fA-F]{6}$/.test(brand.accent.trim()) ? brand.accent.trim() : "#171717";
   const isMonoDark = theme === "dark" && validAccent.toLowerCase() === "#171717";
-  const accentStyle = {
-    backgroundColor: isMonoDark ? "#ffffff" : validAccent,
-    color: isMonoDark ? "#171717" : "#ffffff",
-  };
+  const accentStyle = isMonoDark
+    ? {
+        backgroundColor: "var(--color-bg-brand-solid)",
+        color: "var(--color-text-primary_on-brand)",
+      }
+    : {
+        backgroundColor: validAccent,
+        color: "var(--chart-on-solid)",
+      };
   const previewBranchCount = branches.filter((b) => b.short_name.trim().length >= 2).length;
   const isCustomBackdrop = !WALLPAPER_PRESETS.some((w) => w.url === brand.backdrop);
 

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { EChartsOption } from "echarts";
 import { ArrowUpRight, CheckCircle, TrendDown01 } from "@untitledui/icons";
 import { useTheme } from "@/context/ThemeContext";
+import { getChartTokens } from "@/lib/chartTokens";
 import type { CaseSimulationComparison } from "@/types/api";
 import { cx } from "@/utils/cx";
 import { BadgeWithDot } from "@/components/base/badges/badges";
@@ -38,7 +39,6 @@ export function SimulationComparisonCard({
   onRefresh,
 }: SimulationComparisonCardProps) {
   const { theme } = useTheme();
-  const isDark = theme === "dark";
   const [modalOpen, setModalOpen] = useState(false);
 
   const isPending = simulation.evaluation_status === "pending";
@@ -76,24 +76,15 @@ export function SimulationComparisonCard({
   }, [isPending, simulation.outcome_verdict, simulation.verdict_label, simulation.target_rate_pct, liveRate, sampleN, deltaFromBaseline]);
 
   const comparisonOption = useMemo<EChartsOption>(() => {
-    const axisText = isDark ? "#a1a1aa" : "#71717a";
-    const splitLine = isDark ? "rgba(255,255,255,0.07)" : "rgba(10,13,18,0.07)";
-    const baseColor = isDark ? "#71717a" : "#a1a1aa";
-    const predColor = isDark ? "#fafafa" : "#18181b";
+    const t = getChartTokens();
     const actualColor =
-      liveRate !== null && liveRate <= simulation.target_rate_pct
-        ? isDark
-          ? "#34d399"
-          : "#10b981"
-        : isDark
-          ? "#fbbf24"
-          : "#f59e0b";
+      liveRate !== null && liveRate <= simulation.target_rate_pct ? t.simTarget : t.simWarn;
 
     const categories = ["Başlangıç", "Tahmin", isPending ? "Güncel" : "Gerçekleşen"];
     const values = [
-      { value: simulation.baseline_rate_pct, itemStyle: { color: baseColor, borderRadius: [6, 6, 0, 0] } },
-      { value: simulation.expected_rate_pct, itemStyle: { color: predColor, borderRadius: [6, 6, 0, 0] } },
-      { value: liveRate ?? 0, itemStyle: { color: liveRate !== null ? actualColor : splitLine, borderRadius: [6, 6, 0, 0] } },
+      { value: simulation.baseline_rate_pct, itemStyle: { color: t.simBaseline, borderRadius: [6, 6, 0, 0] } },
+      { value: simulation.expected_rate_pct, itemStyle: { color: t.textPrimary, borderRadius: [6, 6, 0, 0] } },
+      { value: liveRate ?? 0, itemStyle: { color: liveRate !== null ? actualColor : t.splitLine, borderRadius: [6, 6, 0, 0] } },
     ];
 
     return {
@@ -101,10 +92,10 @@ export function SimulationComparisonCard({
       tooltip: {
         trigger: "axis",
         axisPointer: { type: "none" },
-        backgroundColor: isDark ? "#18181b" : "#ffffff",
-        borderColor: isDark ? "#27272a" : "#e4e4e7",
+        backgroundColor: t.surfaceElevated,
+        borderColor: t.border,
         borderWidth: 1,
-        textStyle: { color: isDark ? "#fafafa" : "#18181b", fontSize: 12 },
+        textStyle: { color: t.textPrimary, fontSize: 12 },
         formatter: (params: unknown) => {
           const item = Array.isArray(params) ? params[0] : null;
           if (!item) return "";
@@ -122,14 +113,14 @@ export function SimulationComparisonCard({
         data: categories,
         axisLine: { show: false },
         axisTick: { show: false },
-        axisLabel: { color: axisText, fontSize: 11.5, fontWeight: 500, interval: 0 },
+        axisLabel: { color: t.textMuted, fontSize: 11.5, fontWeight: 500, interval: 0 },
       },
       yAxis: {
         type: "value",
         min: 0,
         max: (val) => Math.min(100, Math.max(20, Math.ceil((Math.max(val.max, simulation.baseline_rate_pct) + 10) / 10) * 10)),
-        axisLabel: { color: axisText, fontSize: 11, formatter: "%{value}" },
-        splitLine: { lineStyle: { color: splitLine } },
+        axisLabel: { color: t.textMuted, fontSize: 11, formatter: "%{value}" },
+        splitLine: { lineStyle: { color: t.splitLine } },
       },
       series: [
         {
@@ -139,7 +130,7 @@ export function SimulationComparisonCard({
           label: {
             show: true,
             position: "top",
-            color: isDark ? "#e4e4e7" : "#27272a",
+            color: t.textSecondary,
             fontWeight: 600,
             fontSize: 11.5,
             formatter: (p: { dataIndex?: number; value?: unknown }) =>
@@ -148,10 +139,10 @@ export function SimulationComparisonCard({
           markLine: {
             symbol: "none",
             silent: true,
-            lineStyle: { color: isDark ? "#34d399" : "#10b981", type: "dashed", width: 1.5 },
+            lineStyle: { color: t.simTarget, type: "dashed", width: 1.5 },
             label: {
               formatter: `Hedef %${simulation.target_rate_pct.toFixed(0)}`,
-              color: isDark ? "#34d399" : "#059669",
+              color: t.simTargetText,
               fontSize: 11,
               fontWeight: 600,
               position: "insideEndTop",
@@ -161,23 +152,20 @@ export function SimulationComparisonCard({
         },
       ],
     };
-  }, [isDark, simulation, liveRate, isPending]);
+  }, [theme, simulation, liveRate, isPending]);
 
   const trendOption = useMemo<EChartsOption>(() => {
     const series = simulation.monthly_series ?? [];
-    const axisText = isDark ? "#a1a1aa" : "#71717a";
-    const splitLine = isDark ? "rgba(255,255,255,0.07)" : "rgba(10,13,18,0.07)";
-    const lineColor = isDark ? "#e4e4e7" : "#18181b";
-    const liveDot = isDark ? "#34d399" : "#10b981";
+    const t = getChartTokens();
 
     return {
       animationDuration: 320,
       tooltip: {
         trigger: "axis",
-        backgroundColor: isDark ? "#18181b" : "#ffffff",
-        borderColor: isDark ? "#27272a" : "#e4e4e7",
+        backgroundColor: t.surfaceElevated,
+        borderColor: t.border,
         borderWidth: 1,
-        textStyle: { color: isDark ? "#fafafa" : "#18181b", fontSize: 12 },
+        textStyle: { color: t.textPrimary, fontSize: 12 },
         formatter: (params: unknown) => {
           const item = Array.isArray(params) ? params[0] : null;
           const idx = typeof item?.dataIndex === "number" ? item.dataIndex : -1;
@@ -195,36 +183,36 @@ export function SimulationComparisonCard({
         data: series.map((s) => (s.is_live ? `${s.label} •` : s.label)),
         axisLine: { show: false },
         axisTick: { show: false },
-        axisLabel: { color: axisText, fontSize: 11 },
+        axisLabel: { color: t.textMuted, fontSize: 11 },
       },
       yAxis: {
         type: "value",
         min: 0,
         max: (val) => Math.min(100, Math.max(20, Math.ceil((val.max + 10) / 10) * 10)),
-        axisLabel: { color: axisText, fontSize: 11, formatter: "%{value}" },
-        splitLine: { lineStyle: { color: splitLine } },
+        axisLabel: { color: t.textMuted, fontSize: 11, formatter: "%{value}" },
+        splitLine: { lineStyle: { color: t.splitLine } },
       },
       series: [
         {
           type: "line",
           smooth: 0.25,
           symbolSize: 7,
-          lineStyle: { color: lineColor, width: 2 },
+          lineStyle: { color: t.textSecondary, width: 2 },
           data: series.map((s) => ({
             value: s.rate_pct,
-            itemStyle: { color: s.is_live ? liveDot : lineColor },
+            itemStyle: { color: s.is_live ? t.simTarget : t.textSecondary },
           })),
           markLine: {
             symbol: "none",
             silent: true,
-            lineStyle: { color: isDark ? "#34d399" : "#10b981", type: "dashed", width: 1.5 },
+            lineStyle: { color: t.simTarget, type: "dashed", width: 1.5 },
             label: { show: false },
             data: [{ yAxis: simulation.target_rate_pct }],
           },
         },
       ],
     };
-  }, [isDark, simulation.monthly_series, simulation.target_rate_pct]);
+  }, [theme, simulation.monthly_series, simulation.target_rate_pct]);
 
   return (
     <>

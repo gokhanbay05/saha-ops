@@ -55,11 +55,14 @@
   --brand-backdrop-url: url("/wallpapers/default-backdrop.jpg");
   --brand-backdrop-pos: 50% 50%;
   --glass-veil-bg: rgba(255, 255, 255, 0.56);
+  --glass-backdrop-fallback: #dbe3ee;
+  --glass-backdrop-gradient: linear-gradient(155deg, #6b8cae 0%, #d4a373 52%, #2f3640 100%);
 }
 
 .dark-mode,
 .dark {
   --glass-veil-bg: rgba(12, 12, 16, 0.62);
+  --glass-backdrop-fallback: #0b0c10;
 }
 
 html,
@@ -148,7 +151,7 @@ body::-webkit-scrollbar,
   inset: -36px;
   z-index: 0;
   pointer-events: none;
-  background-color: #dbe3ee;
+  background-color: var(--glass-backdrop-fallback);
   transform: translate3d(0, 0, 0);
 }
 
@@ -160,7 +163,7 @@ body::-webkit-scrollbar,
   bottom: 0;
   background-image:
     var(--brand-backdrop-url),
-    linear-gradient(155deg, #6b8cae 0%, #d4a373 52%, #2f3640 100%);
+    var(--glass-backdrop-gradient);
   background-size: cover;
   background-position: var(--brand-backdrop-pos, 50% 50%);
   filter: blur(22px) saturate(1.32);
@@ -177,11 +180,6 @@ body::-webkit-scrollbar,
   transform: scaleX(-1);
 }
 
-.dark-mode .app-glass-bg-layer,
-.dark .app-glass-bg-layer {
-  background-color: #0b0c10;
-}
-
 .dark-mode .app-glass-bg-layer::before,
 .dark-mode .app-glass-bg-layer::after,
 .dark .app-glass-bg-layer::before,
@@ -195,10 +193,10 @@ body::-webkit-scrollbar,
 
 /* Local backdrop helper for split-screen Login showcase */
 .app-glass-backdrop {
-  background-color: #dbe3ee;
+  background-color: var(--glass-backdrop-fallback);
   background-image:
     var(--brand-backdrop-url),
-    linear-gradient(155deg, #6b8cae 0%, #d4a373 52%, #2f3640 100%);
+    var(--glass-backdrop-gradient);
   background-size: cover;
   background-position: center;
 }

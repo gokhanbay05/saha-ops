@@ -1,7 +1,9 @@
 import type { ReactNode, Ref } from "react";
-import React from "react";
+import React, { useMemo } from "react";
 import type { TextAreaProps as AriaTextAreaProps, TextFieldProps as AriaTextFieldProps } from "react-aria-components";
 import { TextArea as AriaTextArea, TextField as AriaTextField } from "react-aria-components";
+import { useTheme } from "@/context/ThemeContext";
+import { readCssVar } from "@/lib/chartTokens";
 import { HintText } from "@/components/base/input/hint-text";
 import { Label } from "@/components/base/input/label";
 import { cx } from "@/utils/cx";
@@ -19,13 +21,18 @@ interface TextAreaBaseProps extends AriaTextAreaProps {
 }
 
 export const TextAreaBase = ({ className, size = "md", ...props }: TextAreaBaseProps) => {
+    const { theme } = useTheme();
+    const resizerBg = useMemo(
+        () => getResizeHandleBg(readCssVar("--color-resizer-handle") || "currentColor"),
+        [theme],
+    );
+
     return (
         <AriaTextArea
             {...props}
             style={
                 {
-                    "--resize-handle-bg": getResizeHandleBg("#D5D7DA"),
-                    "--resize-handle-bg-dark": getResizeHandleBg("#373A41"),
+                    "--resize-handle-bg": resizerBg,
                 } as React.CSSProperties
             }
             className={(state) =>
@@ -36,7 +43,7 @@ export const TextAreaBase = ({ className, size = "md", ...props }: TextAreaBaseP
                     size === "md" && "px-3.5 py-3 text-md",
 
                     // Resize handle
-                    "[&::-webkit-resizer]:bg-(image:--resize-handle-bg) [&::-webkit-resizer]:bg-contain dark:[&::-webkit-resizer]:bg-(image:--resize-handle-bg-dark)",
+                    "[&::-webkit-resizer]:bg-(image:--resize-handle-bg) [&::-webkit-resizer]:bg-contain",
 
                     state.isFocused && !state.isDisabled && "ring-2 ring-brand",
                     state.isDisabled && "cursor-not-allowed opacity-50",

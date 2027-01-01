@@ -323,7 +323,7 @@ export function SidebarOwlAssistant({
                 {/* Header */}
                 <div className="flex items-center justify-between gap-3 rounded-t-2xl border-b border-secondary bg-secondary_subtle/60 px-5 py-3.5">
                   <div className="flex items-center gap-2">
-                    <span className="size-2 rounded-full bg-[#d9932f] ring-2 ring-[#d9932f]/20" />
+                    <span className="size-2 rounded-full bg-assistant-accent ring-2 ring-assistant-accent/20" />
                     <span className="font-display text-sm font-bold tracking-[-0.02em] text-primary">
                       Puhu
                     </span>
@@ -425,9 +425,9 @@ export function SidebarOwlAssistant({
                       className="flex justify-start"
                     >
                       <div className="inline-flex items-center gap-1.5 rounded-2xl bg-secondary_subtle px-4 py-2.5 text-xs text-tertiary ring-1 ring-secondary">
-                        <span className="size-1.5 animate-pulse rounded-full bg-[#d9932f]" />
-                        <span className="size-1.5 animate-pulse rounded-full bg-[#d9932f] [animation-delay:150ms]" />
-                        <span className="size-1.5 animate-pulse rounded-full bg-[#d9932f] [animation-delay:300ms]" />
+                        <span className="size-1.5 animate-pulse rounded-full bg-assistant-accent" />
+                        <span className="size-1.5 animate-pulse rounded-full bg-assistant-accent [animation-delay:150ms]" />
+                        <span className="size-1.5 animate-pulse rounded-full bg-assistant-accent [animation-delay:300ms]" />
                         <span className="ml-1">Puhu inceliyor...</span>
                       </div>
                     </motion.div>

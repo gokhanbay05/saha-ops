@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from 'react'
+import React, { createContext, useContext, useEffect, useLayoutEffect, useState } from 'react'
 
 export type Theme = 'light' | 'dark'
 
@@ -10,6 +10,13 @@ interface ThemeContextValue {
 const THEME_KEY = 'saha_theme_override_v2'
 const DARK_QUERY = '(prefers-color-scheme: dark)'
 const ThemeContext = createContext<ThemeContextValue | null>(null)
+
+function applyThemeClass(next: Theme) {
+  if (typeof document === 'undefined') return
+  const root = document.documentElement
+  root.classList.toggle('dark', next === 'dark')
+  root.classList.toggle('dark-mode', next === 'dark')
+}
 
 function readSavedTheme(): Theme | null {
   try {
@@ -28,10 +35,9 @@ function getSystemTheme(): Theme {
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<Theme>(() => readSavedTheme() ?? getSystemTheme())
 
-  useEffect(() => {
-    const root = document.documentElement
-    root.classList.toggle('dark', theme === 'dark')
-    root.classList.toggle('dark-mode', theme === 'dark')
+  // Keep DOM dark classes synced before layout/paint so CSS token readers see the active theme immediately
+  useLayoutEffect(() => {
+    applyThemeClass(theme)
   }, [theme])
 
   // Follow OS/browser theme changes automatically until the user picks a manual override
@@ -40,7 +46,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     const mq = window.matchMedia(DARK_QUERY)
     const onChange = (e: MediaQueryListEvent) => {
       if (readSavedTheme() === null) {
-        setTheme(e.matches ? 'dark' : 'light')
+        const next: Theme = e.matches ? 'dark' : 'light'
+        applyThemeClass(next)
+        setTheme(next)
       }
     }
     mq.addEventListener('change', onChange)
@@ -50,6 +58,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   function toggleTheme() {
     setTheme((prev) => {
       const next: Theme = prev === 'dark' ? 'light' : 'dark'
+      applyThemeClass(next)
       try {
         localStorage.setItem(THEME_KEY, next)
       } catch {

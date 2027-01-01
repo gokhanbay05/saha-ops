@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useRef, useSt
 import { driver, type DriveStep, type Driver } from "driver.js";
 import { useAuth } from "./AuthContext";
 import { useBrand } from "./BrandContext";
+import { readCssVar } from "../lib/chartTokens";
 import {
   buildDemoTourSteps,
   buildFreshTourSteps,
@@ -144,7 +145,7 @@ export function TourProvider({ navigator, children }: { navigator: TourNavigator
       allowClose: true,
       allowKeyboardControl: true,
       overlayClickBehavior: "none",
-      overlayColor: "#0a0d12",
+      overlayColor: readCssVar("--color-tour-overlay"),
       overlayOpacity: 0.56,
       stagePadding: 10,
       stageRadius: 12,

@@ -464,6 +464,52 @@
     --ring-color-brand-solid: var(--color-bg-brand-solid);
     --ring-color-brand-solid_hover: var(--color-bg-brand-solid_hover);
 
+    /* ASSISTANT & OVERLAY SEMANTIC COLORS */
+    --color-assistant-accent: #d9932f;
+    --color-tour-overlay: #0a0d12;
+
+    /* DATA VISUALIZATION & MAP TOKENS (LIGHT MODE) */
+    --chart-status-critical: #d92d20;
+    --chart-status-critical-soft: rgba(217, 45, 32, 0.05);
+    --chart-status-critical-label: rgba(217, 45, 32, 0.78);
+    --chart-status-warning: #dc6803;
+    --chart-status-normal: #079455;
+    --chart-status-normal-soft: rgba(7, 148, 85, 0.05);
+    --chart-status-normal-label: rgba(7, 148, 85, 0.78);
+    --chart-status-positive-bar: #bbf7d0;
+    --chart-status-other-bar: #e5e5e5;
+
+    --chart-sim-target: #10b981;
+    --chart-sim-target-text: #059669;
+    --chart-sim-warn: #f59e0b;
+    --chart-sim-miss: #d4d4d8;
+    --chart-sim-baseline: #a1a1aa;
+
+    --chart-platform-yemeksepeti: #e11d48;
+    --chart-platform-trendyol: #ea580c;
+    --chart-platform-migros: #2563eb;
+
+    --chart-text-primary: #171717;
+    --chart-text-secondary: #27272a;
+    --chart-text-muted: #737373;
+    --chart-axis-line: #e5e5e5;
+    --chart-split-line: #f5f5f5;
+    --chart-ref-line: #a3a3a3;
+    --chart-surface: #ffffff;
+    --chart-surface-elevated: #ffffff;
+    --chart-surface-pill: rgba(255, 255, 255, 0.96);
+    --chart-border: #e5e5e5;
+    --chart-border-strong: #d4d4d4;
+    --chart-on-solid: #ffffff;
+    --chart-hover-band: rgba(10, 13, 18, 0.03);
+    --chart-tooltip-shadow: 0 10px 24px -8px rgba(10, 13, 18, 0.14);
+    --chart-marker-shadow: rgba(10, 13, 18, 0.18);
+    --chart-halo-shadow: rgba(9, 9, 11, 0.22);
+    --chart-radar-band: rgba(244, 244, 245, 0.55);
+    --chart-radar-fill: rgba(24, 24, 27, 0.1);
+    --chart-radar-region: #a3a3a3;
+    --color-resizer-handle: #d5d7da;
+
     /* OUTLINE PROPERTY COLORS */
     --outline-color-primary: var(--color-border-primary);
     --outline-color-secondary: var(--color-border-secondary);
@@ -819,6 +865,48 @@
         --ring-color-brand-solid: var(--color-bg-brand-solid);
         --ring-color-brand-solid_hover: var(--color-bg-brand-solid_hover);
         --ring-color-brand_alt: var(--color-border-brand_alt);
+
+        /* DATA VISUALIZATION & MAP TOKENS (DARK MODE) */
+        --chart-status-critical: #f97066;
+        --chart-status-critical-soft: rgba(249, 112, 102, 0.08);
+        --chart-status-critical-label: rgba(249, 112, 102, 0.88);
+        --chart-status-warning: #f7b23b;
+        --chart-status-normal: #47cd89;
+        --chart-status-normal-soft: rgba(71, 205, 137, 0.07);
+        --chart-status-normal-label: rgba(71, 205, 137, 0.88);
+        --chart-status-positive-bar: rgba(71, 205, 137, 0.24);
+        --chart-status-other-bar: #262626;
+
+        --chart-sim-target: #34d399;
+        --chart-sim-target-text: #34d399;
+        --chart-sim-warn: #fbbf24;
+        --chart-sim-miss: #52525b;
+        --chart-sim-baseline: #71717a;
+
+        --chart-platform-yemeksepeti: #f43f5e;
+        --chart-platform-trendyol: #fb923c;
+        --chart-platform-migros: #60a5fa;
+
+        --chart-text-primary: #fafafa;
+        --chart-text-secondary: #e5e5e5;
+        --chart-text-muted: #a3a3a3;
+        --chart-axis-line: rgba(255, 255, 255, 0.08);
+        --chart-split-line: rgba(255, 255, 255, 0.06);
+        --chart-ref-line: rgba(255, 255, 255, 0.22);
+        --chart-surface: #0a0a0a;
+        --chart-surface-elevated: #171717;
+        --chart-surface-pill: rgba(23, 23, 23, 0.95);
+        --chart-border: rgba(255, 255, 255, 0.14);
+        --chart-border-strong: #404040;
+        --chart-on-solid: #ffffff;
+        --chart-hover-band: rgba(255, 255, 255, 0.03);
+        --chart-tooltip-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.65);
+        --chart-marker-shadow: rgba(0, 0, 0, 0.52);
+        --chart-halo-shadow: rgba(250, 250, 250, 0.28);
+        --chart-radar-band: rgba(255, 255, 255, 0.025);
+        --chart-radar-fill: rgba(244, 244, 245, 0.12);
+        --chart-radar-region: #525252;
+        --color-resizer-handle: #373a41;
 
         /* OUTLINE PROPERTY COLORS */
         --outline-color-primary: var(--color-border-primary);

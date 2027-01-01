@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import type * as echarts from 'echarts'
 import type { BranchDiagnosisResponse } from '../../types/api'
 import { useTheme } from '../../context/ThemeContext'
+import { getChartTokens } from '../../lib/chartTokens'
 import { EChartBox } from './EChartBox'
 
 interface CrossScatterChartProps {
@@ -20,7 +21,6 @@ export function CrossScatterChart({
   onSelectBranch,
 }: CrossScatterChartProps) {
   const { theme } = useTheme()
-  const isDark = theme === 'dark'
 
   const activePoints =
     cross.branch_points && cross.branch_points.length > 0 ? cross.branch_points : cross.points
@@ -61,25 +61,14 @@ export function CrossScatterChart({
     const regX = cross.region_x_avg
     const regY = cross.region_y_avg
 
-    // Untitled UI neutral palette synced with src/styles/theme.css
-    const primaryText = isDark ? '#fafafa' : '#171717'
-    const axisText = isDark ? '#a3a3a3' : '#737373'
-    const axisLine = isDark ? 'rgba(255,255,255,0.08)' : '#e5e5e5'
-    const splitLine = isDark ? 'rgba(255,255,255,0.06)' : '#f5f5f5'
-    const surfaceBg = isDark ? '#0a0a0a' : '#ffffff'
-    const tooltipBg = isDark ? '#171717' : '#ffffff'
-    const tooltipBorder = isDark ? 'rgba(255,255,255,0.12)' : '#e5e5e5'
-    const criticalColor = isDark ? '#f97066' : '#d92d20'
-    const warningColor = isDark ? '#f7b23b' : '#dc6803'
-    const normalColor = isDark ? '#47cd89' : '#079455'
-    const selectedHalo = isDark ? '#fafafa' : '#171717'
-    const trendLineColor = isDark ? '#a3a3a3' : '#171717'
+    const t = getChartTokens()
+    const trendLineColor = theme === 'dark' ? t.textMuted : t.textPrimary
 
     const getSemanticColor = (y: number) => {
-      if (regY === undefined) return normalColor
-      if (y >= regY + 5) return criticalColor
-      if (y > regY) return warningColor
-      return normalColor
+      if (regY === undefined) return t.statusNormal
+      if (y >= regY + 5) return t.statusCritical
+      if (y > regY) return t.statusWarning
+      return t.statusNormal
     }
 
     return {
@@ -88,14 +77,12 @@ export function CrossScatterChart({
       animationEasing: 'cubicOut',
       tooltip: {
         trigger: 'item',
-        backgroundColor: tooltipBg,
-        borderColor: tooltipBorder,
+        backgroundColor: t.surfaceElevated,
+        borderColor: t.border,
         borderWidth: 1,
         padding: [10, 12],
-        extraCssText: isDark
-          ? 'border-radius:10px;box-shadow:0 12px 28px -8px rgba(0,0,0,0.65);'
-          : 'border-radius:10px;box-shadow:0 10px 24px -8px rgba(10,13,18,0.14);',
-        textStyle: { color: primaryText, fontSize: 12 },
+        extraCssText: `border-radius:10px;box-shadow:${t.tooltipShadow};`,
+        textStyle: { color: t.textPrimary, fontSize: 12 },
         formatter: (params: unknown) => {
           const p = params as {
             seriesType?: string
@@ -109,9 +96,9 @@ export function CrossScatterChart({
           return `
             <div style="min-width:210px;font-variant-numeric:tabular-nums;">
               <div style="font-weight:700;margin-bottom:5px;font-size:12.5px;">${raw.branch_name}</div>
-              <div style="font-size:12px;color:${axisText};margin-bottom:3px;">${cross.x_metric_meta.label}: <strong style="color:${primaryText}">${raw.x} ${cross.x_metric_meta.unit}</strong></div>
-              <div style="font-size:12px;color:${axisText};">${categoryLabel}: <strong style="color:${rateColor}">%${raw.y.toFixed(1)} (${raw.neg_count}/${raw.review_count})</strong></div>
-              <div style="font-size:10.5px;color:${axisText};margin-top:5px;">Bu şubeye geçmek için tıklayın</div>
+              <div style="font-size:12px;color:${t.textMuted};margin-bottom:3px;">${cross.x_metric_meta.label}: <strong style="color:${t.textPrimary}">${raw.x} ${cross.x_metric_meta.unit}</strong></div>
+              <div style="font-size:12px;color:${t.textMuted};">${categoryLabel}: <strong style="color:${rateColor}">%${raw.y.toFixed(1)} (${raw.neg_count}/${raw.review_count})</strong></div>
+              <div style="font-size:10.5px;color:${t.textMuted};margin-top:5px;">Bu şubeye geçmek için tıklayın</div>
             </div>
           `
         },
@@ -119,7 +106,7 @@ export function CrossScatterChart({
       legend: {
         top: 0,
         right: 8,
-        textStyle: { color: axisText, fontSize: 11.5 },
+        textStyle: { color: t.textMuted, fontSize: 11.5 },
       },
       grid: { top: 52, left: 52, right: 26, bottom: 46 },
       xAxis: {
@@ -127,24 +114,24 @@ export function CrossScatterChart({
         name: `${cross.x_metric_meta.label} (${cross.x_metric_meta.unit})`,
         nameLocation: 'middle',
         nameGap: 28,
-        nameTextStyle: { color: axisText, fontSize: 11.5 },
+        nameTextStyle: { color: t.textMuted, fontSize: 11.5 },
         min: axisMinX,
         max: axisMaxX,
         interval: step,
-        axisLine: { lineStyle: { color: axisLine } },
-        axisLabel: { color: axisText, fontSize: 11 },
-        splitLine: { lineStyle: { color: splitLine } },
+        axisLine: { lineStyle: { color: t.axisLine } },
+        axisLabel: { color: t.textMuted, fontSize: 11 },
+        splitLine: { lineStyle: { color: t.splitLine } },
       },
       yAxis: {
         type: 'value',
         name: 'Şikâyet (%)',
         nameGap: 14,
-        nameTextStyle: { color: axisText, fontSize: 11.5 },
+        nameTextStyle: { color: t.textMuted, fontSize: 11.5 },
         min: 0,
         max: axisMaxY,
         interval: 20,
-        axisLabel: { color: axisText, fontSize: 11, formatter: '%{value}' },
-        splitLine: { lineStyle: { color: splitLine } },
+        axisLabel: { color: t.textMuted, fontSize: 11, formatter: '%{value}' },
+        splitLine: { lineStyle: { color: t.splitLine } },
       },
       series: [
         {
@@ -154,12 +141,12 @@ export function CrossScatterChart({
           symbolSize: 16,
           cursor: 'pointer',
           itemStyle: {
-            color: criticalColor,
+            color: t.statusCritical,
             opacity: 1,
-            borderColor: selectedHalo,
+            borderColor: t.textPrimary,
             borderWidth: 2.5,
             shadowBlur: 10,
-            shadowColor: isDark ? 'rgba(250,250,250,0.28)' : 'rgba(9,9,11,0.22)',
+            shadowColor: t.haloShadow,
           },
           label: {
             show: true,
@@ -167,7 +154,7 @@ export function CrossScatterChart({
             distance: 7,
             fontSize: 11.5,
             fontWeight: 700,
-            color: primaryText,
+            color: t.textPrimary,
             formatter: (p: { data?: unknown }) =>
               ((p.data as { raw?: { branch_name?: string } })?.raw?.branch_name) || '',
           },
@@ -176,10 +163,10 @@ export function CrossScatterChart({
             raw: pt,
             itemStyle: {
               color: getSemanticColor(pt.y),
-              borderColor: selectedHalo,
+              borderColor: t.textPrimary,
               borderWidth: 2.5,
               shadowBlur: 10,
-              shadowColor: isDark ? 'rgba(250,250,250,0.28)' : 'rgba(9,9,11,0.22)',
+              shadowColor: t.haloShadow,
             },
           })),
           markArea:
@@ -192,13 +179,13 @@ export function CrossScatterChart({
                         xAxis: regX,
                         yAxis: regY,
                         itemStyle: {
-                          color: isDark ? 'rgba(249,112,102,0.07)' : 'rgba(217,45,32,0.04)',
+                          color: t.statusCriticalSoft,
                         },
                         label: {
                           show: true,
                           position: 'insideTopRight',
                           formatter: 'Yüksek Yük · Yüksek Risk',
-                          color: isDark ? 'rgba(249,112,102,0.85)' : 'rgba(217,45,32,0.75)',
+                          color: t.statusCriticalLabel,
                           fontSize: 10,
                           padding: 6,
                         },
@@ -210,13 +197,13 @@ export function CrossScatterChart({
                         xAxis: axisMinX,
                         yAxis: 0,
                         itemStyle: {
-                          color: isDark ? 'rgba(71,205,137,0.06)' : 'rgba(7,148,85,0.04)',
+                          color: t.statusNormalSoft,
                         },
                         label: {
                           show: true,
                           position: 'insideBottomLeft',
                           formatter: 'Rol Model Bölgesi',
-                          color: isDark ? 'rgba(71,205,137,0.85)' : 'rgba(7,148,85,0.75)',
+                          color: t.statusNormalLabel,
                           fontSize: 10,
                           padding: 6,
                         },
@@ -233,10 +220,10 @@ export function CrossScatterChart({
                   silent: true,
                   lineStyle: {
                     type: 'dotted',
-                    color: isDark ? 'rgba(255,255,255,0.22)' : '#a4a7ae',
+                    color: t.refLine,
                     width: 1.2,
                   },
-                  label: { fontSize: 10, color: axisText },
+                  label: { fontSize: 10, color: t.textMuted },
                   data: [
                     { xAxis: regX, label: { formatter: 'Bölge Ort.' } },
                     { yAxis: regY, label: { formatter: `Ort. %${regY}` } },
@@ -251,9 +238,9 @@ export function CrossScatterChart({
           symbolSize: 12,
           cursor: 'pointer',
           itemStyle: {
-            color: normalColor,
+            color: t.statusNormal,
             opacity: 0.85,
-            borderColor: surfaceBg,
+            borderColor: t.surface,
             borderWidth: 1.5,
           },
           label: {
@@ -261,7 +248,7 @@ export function CrossScatterChart({
             position: 'top',
             distance: 5,
             fontSize: 10.5,
-            color: axisText,
+            color: t.textMuted,
             formatter: (p: { data?: unknown }) => {
               const raw = (p.data as { raw?: { branch_id?: number; branch_name?: string } })?.raw
               if (!raw?.branch_id || !labeledPeerIds.has(raw.branch_id)) return ''
@@ -275,7 +262,7 @@ export function CrossScatterChart({
             itemStyle: {
               color: getSemanticColor(pt.y),
               opacity: 0.85,
-              borderColor: surfaceBg,
+              borderColor: t.surface,
               borderWidth: 1.5,
             },
           })),
@@ -290,7 +277,7 @@ export function CrossScatterChart({
         },
       ],
     }
-  }, [activePoints, activeReg, cross, selectedBranchName, categoryLabel, isDark])
+  }, [activePoints, activeReg, cross, selectedBranchName, categoryLabel, theme])
 
   return (
     <EChartBox
