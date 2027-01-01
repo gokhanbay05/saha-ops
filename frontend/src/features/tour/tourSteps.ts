@@ -118,6 +118,15 @@ export function buildDemoTourSteps(brandName: string): GuidedTourStep[] {
       title: "Şube Performans Tablosu",
       description:
         "Tüm şubelerin puan, şikâyet oranı, vardiya yükü ve hazırlık süresi özet tablosu. Herhangi bir satıra tıklayarak o şubenin kök neden analizine inilebilir.",
+      beforeEnter: openIssues,
+    },
+    {
+      id: "demo-puhu",
+      roleTag: "Canlı Asistan · Puhu",
+      selector: '[data-tour="sidebar-puhu"]', side: "right", align: "end",
+      title: "Puhu · Canlı Veri Asistanı",
+      description:
+        "Kenar çubuğundaki <strong>Puhu</strong>'ya tıklayarak grafiklerin anlamını, sınıflandırma kurallarını ya da yetkili olduğun şubelerin canlı durumunu sorabilirsin. İstersen altındaki göz ikonuyla gizleyebilirsin.",
       hint: "Şimdi otomatik olarak en yüksek şikâyetli şube olan Cebeci analizine geçiyoruz.",
       beforeEnter: openIssues,
     },
@@ -269,16 +278,28 @@ export function buildDemoTourSteps(brandName: string): GuidedTourStep[] {
       id: "demo-sys-brand",
       roleTag: "Sistem Yöneticisi · Marka & Görünüm",
       selector: '[data-tour="sys-brand"]', side: "top", align: "center",
-      title: "Marka & Görünüm · Tur Tamamlandı",
+      title: "Marka & Görünüm",
       description:
-        "Marka adı, logo, vurgu rengi, kenar çubuğu arka planı ve demo ortamını sıfırlama seçenekleri burada yer alır. Bitir'e bastığında <strong>Grup Müdürü · Bölge Özeti</strong> ekranına döneceksin.",
-      nextBtnText: "Turu Bitir",
+        "Marka adı, logo, vurgu rengi, kenar çubuğu arka planı ve demo ortamını sıfırlama seçenekleri burada yer alır.",
       beforeEnter: roleAction("admin@qsr.local", (n) => n.setActiveTab("sys-brand")),
+    },
+    {
+      id: "demo-replay-profile",
+      roleTag: "Tur Tamamlandı",
+      selector: '[data-tour="sidebar-profile"]', side: "right", align: "end",
+      title: "Turu İstediğin Zaman Tekrar Başlat",
+      description:
+        "Rehberli tur bir daha kendiliğinden açılmaz. İhtiyaç duyduğunda sol alttaki <strong>profil kartına</strong> tıklayıp <strong>Turu Başlat</strong> seçeneğiyle bu rehberi istediğin zaman yeniden gezebilirsin.",
+      nextBtnText: "Turu Bitir",
+      beforeEnter: roleAction("mudur@qsr.local", (n) => {
+        n.setActiveTab("issues");
+        n.selectOverviewCategory(ISSUE);
+      }),
     },
   ];
 }
 
-/** 4-step concise onboarding walkthrough for fresh tenants (`is_demo_mode === false`). */
+/** Concise onboarding walkthrough for fresh tenants (`is_demo_mode === false`). */
 export function buildFreshTourSteps(brandName: string): GuidedTourStep[] {
   const brand = brandName || "saha";
   return [
@@ -309,11 +330,20 @@ export function buildFreshTourSteps(brandName: string): GuidedTourStep[] {
       beforeEnter: ({ navigator }) => navigator.setActiveTab("sys-sources"),
     },
     {
+      id: "fresh-puhu",
+      roleTag: "Canlı Asistan · Puhu",
+      selector: '[data-tour="sidebar-puhu"]', side: "right", align: "end",
+      title: "Puhu · Canlı Veri Asistanı",
+      description:
+        "Aklına takılan API formatlarını, sınıflandırma kurallarını veya eklediğin şubelerin güncel durumunu <strong>Puhu</strong>'ya sorabilirsin. Puhu yalnızca kendi çalışma alanının verilerini görür.",
+    },
+    {
       id: "fresh-done",
       roleTag: "Hazırsınız",
-      title: "Kullanmaya Başlayabilirsiniz",
+      selector: '[data-tour="sidebar-profile"]', side: "right", align: "end",
+      title: "Turu İstediğin Zaman Tekrar Başlat",
       description:
-        "Çalışma alanınız tamamen size özel olarak izole edildi. Şubelerinizi ekleyip CSV veya canlı API bağlantısıyla hemen analizlere başlayabilirsiniz.",
+        "Çalışma alanınız tamamen size özel olarak izole edildi. Bu rehberi ileride yeniden görmek isterseniz sol alttaki <strong>profil kartından</strong> dilediğiniz zaman başlatabilirsiniz.",
       nextBtnText: "Başla",
     },
   ];

@@ -11,6 +11,24 @@ import {
 } from "@/features/tour/tourSteps";
 
 const PENDING_TOUR_KEY = "saha_pending_tour";
+const TOUR_SEEN_PREFIX = "saha_tour_seen_";
+
+/** Returns true if the visitor already completed or dismissed the given tour mode. */
+export function hasSeenTour(mode: TourMode): boolean {
+  try {
+    return localStorage.getItem(`${TOUR_SEEN_PREFIX}${mode}`) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function markTourSeen(mode: TourMode): void {
+  try {
+    localStorage.setItem(`${TOUR_SEEN_PREFIX}${mode}`, "1");
+  } catch {
+    /* ignore storage errors */
+  }
+}
 
 interface TourContextValue {
   isTourActive: boolean;
@@ -76,6 +94,7 @@ export function TourProvider({ navigator, children }: { navigator: TourNavigator
   const driverRef = useRef<Driver | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const cleanupRef = useRef<(() => void) | null>(null);
+  const activeModeRef = useRef<TourMode | null>(null);
   const busyRef = useRef(false);
   const refs = useRef({ navigator, user, login, workspace });
   refs.current = { navigator, user, login, workspace };
@@ -86,6 +105,10 @@ export function TourProvider({ navigator, children }: { navigator: TourNavigator
   }, []);
 
   const stopTour = useCallback(() => {
+    if (activeModeRef.current) {
+      markTourSeen(activeModeRef.current);
+      activeModeRef.current = null;
+    }
     abortRef.current?.abort();
     abortRef.current = null;
     clearStepCleanup();
@@ -111,6 +134,8 @@ export function TourProvider({ navigator, children }: { navigator: TourNavigator
 
     const controller = new AbortController();
     abortRef.current = controller;
+    activeModeRef.current = mode;
+    markTourSeen(mode);
     setIsTourActive(true);
 
     const drv = driver({

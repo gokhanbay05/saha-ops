@@ -62,7 +62,7 @@ GEMINI_TOOL_DECLARATIONS: list[dict[str, Any]] = [
         "type": "function",
         "name": "compare_with_benchmark_branches",
         "description": (
-            "Seçili sorun kategorisinde bölgedeki 15 şubeyi sıralar; en iyi çalışan 3 rol model şubeyi, "
+            "Seçili sorun kategorisinde bölgedeki tüm aktif şubeleri sıralar; en iyi çalışan 3 rol model şubeyi, "
             "en sorunlu 3 şubeyi ve hedef şubenin sıralamasını çalışan yükü, hazırlık süresi ve şube tipiyle kıyaslar."
         ),
         "parameters": {
@@ -87,7 +87,7 @@ GEMINI_TOOL_DECLARATIONS: list[dict[str, Any]] = [
         "type": "function",
         "name": "search_reviews",
         "description": (
-            "3.856 müşteri yorumluk veritabanında şube, kategori, anahtar kelime (ör. 'milkshake', 'sos', 'not', "
+            "Çalışma alanındaki müşteri yorumları arşivinde şube, kategori, anahtar kelime (ör. 'içecek', 'sos', 'not', "
             "'soğuk', 'kurye', 'patates'), platform veya duygu (negative/positive) filtresiyle gerçek müşteri "
             "yorumlarını ve toplam eşleşme sayısını arar. Rol model şubelerin olumlu yorumlarını okumak için "
             "sentiment='positive' kullanılabilir."
@@ -146,7 +146,7 @@ GEMINI_TOOL_DECLARATIONS: list[dict[str, Any]] = [
         "type": "function",
         "name": "get_region_cross_analysis",
         "description": (
-            "Bölgedeki 15 şube üzerinde seçili operasyon metriği (personel yükü, hazırlık süresi, günlük sipariş "
+            "Bölgedeki aktif şubeler üzerinde seçili operasyon metriği (personel yükü, hazırlık süresi, günlük sipariş "
             "veya kurye sayısı) ile şikâyet oranı arasındaki istatistiksel regresyonu (r, R²) ve bölge alt-sorun özetini getirir."
         ),
         "parameters": {
@@ -334,7 +334,7 @@ def _tool_compare_with_benchmark_branches(
         },
     }
     best_names = ", ".join(b["sube"] for b in best_3)
-    summary = f"15 şube kıyaslandı · Rol modeller: {best_names} (ort. %{role_model_avg_rate})"
+    summary = f"{len(rows)} şube kıyaslandı · Rol modeller: {best_names} (ort. %{role_model_avg_rate})"
     return result, summary
 
 

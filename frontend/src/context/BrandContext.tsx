@@ -38,8 +38,8 @@ const DEFAULT_WORKSPACE: WorkspaceBranding = {
   accent_color: "#171717",
   backdrop_url: "/wallpapers/default-backdrop.jpg",
   backdrop_position: "50% 50%",
-  branch_count: 15,
-  review_count: 3856,
+  branch_count: 0,
+  review_count: 0,
   updated_at: null,
 };
 

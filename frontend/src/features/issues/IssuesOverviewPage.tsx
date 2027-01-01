@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, TrendDown01, TrendUp01 } from "@untitledui/icons";
 import { apiRequest } from "@/api/client";
+import { useAuth } from "@/context/AuthContext";
+import { useBrand } from "@/context/BrandContext";
 import type { IssuesOverviewResponse } from "@/types/api";
 import { cx } from "@/utils/cx";
 import { Badge, BadgeWithIcon } from "@/components/base/badges/badges";
@@ -61,6 +63,8 @@ export function IssuesOverviewPage({
   onOpenProcesses,
   readOnly = false,
 }: IssuesOverviewPageProps) {
+  const { user } = useAuth();
+  const { workspace } = useBrand();
   const [platform, setPlatform] = useState("all");
   const [data, setData] = useState<IssuesOverviewResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -130,6 +134,9 @@ export function IssuesOverviewPage({
   const momDelta = kpis.mom_delta_pp;
   const isAllView = selectedCategory === "ALL";
   const branchCount = data.map_branches.length;
+  const scopeTitle =
+    user?.region_name ||
+    (workspace.is_demo_mode ? "Ankara Çankaya" : workspace.brand_name || "Tüm Bölgeler");
 
   return (
     <div className={cx("space-y-8 transition-opacity duration-150", loading && "opacity-75")}>
@@ -138,7 +145,7 @@ export function IssuesOverviewPage({
         <div className="space-y-1">
           <h1 className="text-display-xs font-semibold tracking-tight text-primary">Bölge Özeti</h1>
           <p className="text-sm text-tertiary">
-            Ankara Çankaya · {branchCount} aktif şube ·{" "}
+            {scopeTitle} · {branchCount} aktif şube ·{" "}
             {kpis.total_reviews.toLocaleString("tr-TR")} değerlendirme
           </p>
         </div>

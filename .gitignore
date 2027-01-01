@@ -28,3 +28,8 @@ backend/tenants_registry.db*
 .env.local
 backend/.env
 frontend/.env
+
+# Local PDFs, Raw Unparsed Data & Scratch Exports
+*.pdf
+.pytest_cache/
+data/01_raw/

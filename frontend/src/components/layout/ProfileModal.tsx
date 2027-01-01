@@ -244,25 +244,27 @@ export function ProfileModal({ open, onClose, roleLabel, scopeLabel }: ProfileMo
         </div>
       </form>
 
-      {workspace.is_demo_mode && (
-        <div className="mt-5 flex items-center justify-between gap-3 rounded-xl bg-secondary_subtle px-3.5 py-2.5 ring-1 ring-secondary">
-          <div className="min-w-0">
-            <div className="text-xs font-medium text-primary">Uygulama Rehber Turu</div>
-            <div className="text-[11px] text-tertiary">Tüm rolleri ve ekranları adım adım tekrar gez</div>
+      <div className="mt-5 flex items-center justify-between gap-3 rounded-xl bg-secondary_subtle px-3.5 py-2.5 ring-1 ring-secondary">
+        <div className="min-w-0">
+          <div className="text-xs font-medium text-primary">Uygulama Rehber Turu</div>
+          <div className="text-[11px] text-tertiary">
+            {workspace.is_demo_mode
+              ? "Tüm rolleri ve ekranları adım adım tekrar gez"
+              : "Kurulum adımlarını ve ekranları tekrar incele"}
           </div>
-          <Button
-            color="secondary"
-            size="xs"
-            iconLeading={Compass03}
-            onPress={() => {
-              onClose();
-              window.setTimeout(() => startTour("demo"), 220);
-            }}
-          >
-            Turu Başlat
-          </Button>
         </div>
-      )}
+        <Button
+          color="secondary"
+          size="xs"
+          iconLeading={Compass03}
+          onPress={() => {
+            onClose();
+            window.setTimeout(() => startTour(workspace.is_demo_mode ? "demo" : "fresh"), 220);
+          }}
+        >
+          Turu Başlat
+        </Button>
+      </div>
     </AppModal>
   );
 }

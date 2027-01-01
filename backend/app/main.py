@@ -1,4 +1,5 @@
 from contextlib import asynccontextmanager
+import os
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -11,7 +12,7 @@ from app.ingestion_worker import (
     start_ingestion_worker,
     stop_ingestion_worker,
 )
-from app.models import User
+from app.models import Branch, User, WorkspaceConfig
 from app.routers import (
     ai_router,
     analyst_router,
@@ -29,6 +30,13 @@ from app.tenants import ensure_schema_columns, init_registry
 Base.metadata.create_all(bind=engine)
 ensure_schema_columns(engine)
 init_registry()
+
+# Auto-seed the demo database on fresh production boots (e.g. Render ephemeral disk)
+with SessionLocal() as _boot_db:
+    if _boot_db.query(Branch).count() == 0 and _boot_db.query(WorkspaceConfig).count() == 0:
+        from seed import run_seed
+
+        run_seed(reset=False, pilot_only=False)
 
 with SessionLocal() as _db:
     if not _db.query(User).filter(User.email == "admin@qsr.local").first():
@@ -66,14 +74,21 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+_DEFAULT_CORS_ORIGINS = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost:4173",
+    "http://127.0.0.1:4173",
+]
+_EXTRA_CORS_ORIGINS = [
+    o.strip().rstrip("/")
+    for o in os.getenv("CORS_ORIGINS", "").split(",")
+    if o.strip()
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-        "http://localhost:4173",
-        "http://127.0.0.1:4173",
-    ],
+    allow_origins=list(dict.fromkeys(_DEFAULT_CORS_ORIGINS + _EXTRA_CORS_ORIGINS)),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

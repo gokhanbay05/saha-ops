@@ -37,7 +37,7 @@ class Branch(Base):
     code = Column(String(60), nullable=False, unique=True)
     name = Column(String(160), nullable=False, unique=True)
     short_name = Column(String(80), nullable=False)
-    district = Column(String(80), nullable=False, default="Çankaya")
+    district = Column(String(80), nullable=False, default="Merkez")
     address = Column(String(255), nullable=False, default="")
     branch_type = Column(String(80), nullable=False, default="Cadde")
     lat = Column(Float, nullable=False)

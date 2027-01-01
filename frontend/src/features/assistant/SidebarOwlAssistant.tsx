@@ -50,7 +50,7 @@ function getStarterPrompts(activeTab: string): string[] {
   }
   return [
     "Bu hafta ilk hangi şubeyle ilgilenmeliyim?",
-    "Cebeci'de şikâyetler neden bu kadar yüksek?",
+    "En sorunlu şubemizde şikâyetler neden bu kadar yüksek?",
     "En iyi performans gösteren şubemiz hangisi, farkı ne?",
   ];
 }
@@ -226,7 +226,10 @@ export function SidebarOwlAssistant({
     <>
       {/* Puhu mascot OR quiet monochrome sidebar button with right-side Eye button to restore */}
       {mascotHidden ? (
-        <div className={cx("flex shrink-0 items-center gap-1 pb-1.5", collapsed ? "px-2" : "px-3")}>
+        <div
+          data-tour="sidebar-puhu"
+          className={cx("flex shrink-0 items-center gap-1 pb-1.5", collapsed ? "px-2" : "px-3")}
+        >
           <button
             ref={(el) => {
               owlBtnRef.current = el;
@@ -259,6 +262,7 @@ export function SidebarOwlAssistant({
         </div>
       ) : (
         <div
+          data-tour="sidebar-puhu"
           className={cx(
             "group/puhu flex shrink-0 flex-col items-center justify-end overflow-visible pt-3 pb-1",
             collapsed ? "px-1" : "px-3",
@@ -438,7 +442,7 @@ export function SidebarOwlAssistant({
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
                     disabled={loading}
-                    placeholder="Puhu'ya bir şey sor... (ör. Cebeci'deki ana sorun ne?)"
+                    placeholder="Puhu'ya bir şey sor... (ör. en sorunlu şubedeki ana sorun ne?)"
                     className="flex-1 bg-transparent px-1 py-1 text-[13px] text-primary placeholder:text-quaternary outline-none"
                   />
                   <button

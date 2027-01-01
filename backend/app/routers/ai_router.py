@@ -10,9 +10,13 @@ from app.ai_assistant import ask_read_only_assistant
 from app.auth import get_current_user, require_roles
 from app.database import get_db
 from app.models import User
+from app.rate_limit import rate_limit
 from app.schemas import AiRecommendRequest, AssistantChatRequest
 
 router = APIRouter(prefix="/api/ai", tags=["ai"])
+
+_recommend_limit = rate_limit("ai_recommend", max_requests=8, window_sec=60)
+_assistant_limit = rate_limit("ai_assistant", max_requests=15, window_sec=60)
 
 
 @router.get("/status")
@@ -33,7 +37,7 @@ def get_recommendation(
     return {"recommendation_record": cached, "ai_status": get_ai_status()}
 
 
-@router.post("/recommendation")
+@router.post("/recommendation", dependencies=[Depends(_recommend_limit)])
 def create_recommendation(
     payload: AiRecommendRequest,
     current_user: User = Depends(require_roles("group_manager", "analyst", "super_admin")),
@@ -55,7 +59,7 @@ def create_recommendation(
         raise HTTPException(status_code=503, detail=str(exc))
 
 
-@router.post("/assistant")
+@router.post("/assistant", dependencies=[Depends(_assistant_limit)])
 def chat_with_assistant(
     payload: AssistantChatRequest,
     current_user: User = Depends(get_current_user),

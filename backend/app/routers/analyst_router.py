@@ -20,6 +20,7 @@ from app.models import (
     Review,
     ReviewAspect,
     User,
+    WorkspaceConfig,
 )
 from app.schemas import (
     AnalyticsRuleUpdate,
@@ -611,10 +612,13 @@ def create_branch(
     if not region:
         raise HTTPException(status_code=400, detail="Geçerli bir bölge seçilmelidir.")
 
+    ws = db.query(WorkspaceConfig).first()
+    ws_brand = (ws.brand_name if ws and ws.brand_name else "").strip()
     short = payload.short_name.strip()
-    full_name = f"Burger King ({short})"
+    full_name = f"{ws_brand} ({short})" if ws_brand and ws_brand.lower() != "saha" else short
     slug = re.sub(r"[^a-z0-9]+", "_", short.lower()).strip("_") or "sube"
-    code = f"BK-{slug[:18].upper()}-{db.query(Branch).count() + 1:02d}"
+    prefix = re.sub(r"[^A-Z0-9]", "", ws_brand.upper())[:4] or "SB"
+    code = f"{prefix}-{slug[:18].upper()}-{db.query(Branch).count() + 1:02d}"
 
     if db.query(Branch).filter(Branch.name == full_name).first():
         raise HTTPException(status_code=400, detail="Bu isimde bir şube zaten kayıtlı.")
@@ -624,7 +628,7 @@ def create_branch(
         code=code,
         name=full_name,
         short_name=short,
-        district=payload.district.strip() or "Çankaya",
+        district=payload.district.strip() or "Merkez",
         address=payload.address.strip(),
         branch_type="Cadde",
         lat=payload.lat,
@@ -634,10 +638,19 @@ def create_branch(
     db.add(branch)
     db.flush()
 
+    latest_metric = (
+        db.query(BranchOperationalMetric.month_key)
+        .order_by(BranchOperationalMetric.month_key.desc())
+        .first()
+    )
+    initial_month = (
+        latest_metric[0] if latest_metric else datetime.now(timezone.utc).strftime("%Y-%m")
+    )
+
     db.add(
         BranchOperationalMetric(
             branch_id=branch.id,
-            month_key="2026-11",
+            month_key=initial_month,
             staff_count=payload.staff_count,
             daily_orders=payload.daily_orders,
             avg_prep_minutes=payload.avg_prep_minutes,

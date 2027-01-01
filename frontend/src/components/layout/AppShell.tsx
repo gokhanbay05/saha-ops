@@ -109,7 +109,9 @@ export function AppShell({
           ? user.region_name.includes("Bölge")
             ? user.region_name
             : `${user.region_name} Bölgesi`
-          : "Ankara Çankaya Bölgesi";
+          : workspace.is_demo_mode
+            ? "Ankara Çankaya Bölgesi"
+            : "Tüm Bölgeler";
 
   const brandName = workspace.brand_name || "saha";
   const activeLabel = (() => {
@@ -222,6 +224,7 @@ export function AppShell({
       <div className="mt-auto flex flex-col gap-0.5 border-t border-black/[0.08] p-3 dark:border-white/[0.1]">
         <button
           type="button"
+          data-tour="sidebar-profile"
           onClick={() => {
             setProfileOpen(true);
             onAfterAction?.();

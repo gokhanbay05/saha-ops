@@ -7,6 +7,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useBrand } from "@/context/BrandContext";
 import { useTheme } from "@/context/ThemeContext";
 import { useToast } from "@/context/ToastContext";
+import { hasSeenTour } from "@/context/TourContext";
 import { EASE_OUT_FAST } from "@/lib/motion";
 import { LoginCredentialsModal } from "./LoginCredentialsModal";
 import { SetupWizard } from "./SetupWizard";
@@ -21,7 +22,6 @@ const TOUR_STORAGE_KEY = "saha_pending_tour";
  * - Minimal centered typographic navbar
  * - Bold geometric tech headline + 2 CTAs with hand-drawn curved arrows & handwritten notes
  * - Half-screen cropped non-interactive macOS app preview anchored to the bottom edge
- * - Real app UI cards (reviews, AI suggestions, impact chart, root cause) scattered along left & right flanks
  */
 export function LoginPage() {
   const { login } = useAuth();
@@ -38,11 +38,16 @@ export function LoginPage() {
   /** Demo lives in its own isolated tenant DB, so starting it never touches custom companies. */
   async function handleStartDemo() {
     setDemoLoading(true);
+    const shouldQueueTour = !hasSeenTour("demo");
     try {
-      localStorage.setItem(TOUR_STORAGE_KEY, "demo");
+      if (shouldQueueTour) {
+        localStorage.setItem(TOUR_STORAGE_KEY, "demo");
+      }
       await login("mudur@qsr.local", "123456");
     } catch (err) {
-      localStorage.removeItem(TOUR_STORAGE_KEY);
+      if (shouldQueueTour) {
+        localStorage.removeItem(TOUR_STORAGE_KEY);
+      }
       toast.error(err instanceof Error ? err.message : "Demo başlatılamadı.");
     } finally {
       setDemoLoading(false);

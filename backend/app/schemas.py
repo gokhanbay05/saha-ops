@@ -65,7 +65,7 @@ class RegionCreateRequest(BaseModel):
 class BranchCreateRequest(BaseModel):
     short_name: str = Field(..., min_length=2, max_length=80)
     address: str = Field(..., min_length=3, max_length=255)
-    district: str = Field("Çankaya", min_length=2, max_length=80)
+    district: str = Field("Merkez", min_length=2, max_length=80)
     region_id: int | None = None
     lat: float = Field(..., ge=39.5, le=40.3)
     lng: float = Field(..., ge=32.4, le=33.2)

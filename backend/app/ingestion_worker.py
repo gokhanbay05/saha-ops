@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import os
 import time
 from datetime import datetime, timedelta, timezone
 from typing import Any
@@ -49,7 +50,25 @@ def _with_query_param(url: str, key: str, value: str) -> str:
     return urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(params), parts.fragment))
 
 
+def _resolve_self_base_url() -> str:
+    """Resolve local API base URL dynamically so demo mock polling works on any port (e.g. Render $PORT)."""
+    explicit = os.getenv("SELF_BASE_URL", "").strip().rstrip("/")
+    if explicit:
+        return explicit
+    port = os.getenv("PORT", "8000").strip() or "8000"
+    return f"http://127.0.0.1:{port}"
+
+
+def _rewrite_local_mock_url(url: str) -> str:
+    """Rewrite legacy localhost:8000 mock-provider URLs to the active server port at request time."""
+    for legacy_prefix in ("http://127.0.0.1:8000/mock-provider/", "http://localhost:8000/mock-provider/"):
+        if url.startswith(legacy_prefix):
+            return f"{_resolve_self_base_url()}/mock-provider/{url[len(legacy_prefix):]}"
+    return url
+
+
 def _fetch_json_sync(url: str, api_key: str, timeout: float = 10.0) -> dict[str, Any]:
+    url = _rewrite_local_mock_url(url)
     headers = {"Accept": "application/json", "User-Agent": "Saha-QSR-Ingestion/1.0"}
     if api_key:
         headers["X-API-Key"] = api_key
@@ -94,11 +113,12 @@ def ensure_default_workspace_and_connectors(db: Session) -> WorkspaceConfig:
 
     # Only seed mock-provider connectors in Demo mode — never pollute fresh custom tenants!
     if ws.is_demo_mode:
+        base = _resolve_self_base_url()
         defaults = [
-            ("reviews_yemeksepeti", "Yemeksepeti Yorum API", "http://127.0.0.1:8000/mock-provider/v1/reviews?platform=yemeksepeti", 20, 2),
-            ("reviews_trendyol", "Trendyol Yemek Yorum API", "http://127.0.0.1:8000/mock-provider/v1/reviews?platform=trendyol", 20, 2),
-            ("reviews_migros", "Migros Yemek Yorum API", "http://127.0.0.1:8000/mock-provider/v1/reviews?platform=migros", 25, 2),
-            ("pos_kds", "POS / KDS Operasyon Telemetrisi", "http://127.0.0.1:8000/mock-provider/v1/pos-metrics", 30, 15),
+            ("reviews_yemeksepeti", "Yemeksepeti Yorum API", f"{base}/mock-provider/v1/reviews?platform=yemeksepeti", 20, 2),
+            ("reviews_trendyol", "Trendyol Yemek Yorum API", f"{base}/mock-provider/v1/reviews?platform=trendyol", 20, 2),
+            ("reviews_migros", "Migros Yemek Yorum API", f"{base}/mock-provider/v1/reviews?platform=migros", 25, 2),
+            ("pos_kds", "POS / KDS Operasyon Telemetrisi", f"{base}/mock-provider/v1/pos-metrics", 30, 15),
         ]
         existing_types = {c.source_type for c in db.query(DataSourceConnector).all()}
         for src_type, name, url, interval, batch in defaults:

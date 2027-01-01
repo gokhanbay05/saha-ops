@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.ai_tools import GEMINI_TOOL_DECLARATIONS, TOOL_LABELS_TR, execute_tool
 from app.analytics import compute_branch_diagnosis
-from app.models import AiRecommendation
+from app.models import AiRecommendation, Branch, Review, WorkspaceConfig
 
 _ENV_PATH = Path(__file__).resolve().parent.parent / ".env"
 load_dotenv(dotenv_path=_ENV_PATH)
@@ -95,8 +95,9 @@ RECOMMENDATION_JSON_SCHEMA: dict[str, Any] = {
                     "process_weight": {
                         "type": "number",
                         "description": (
-                            "Bu adımın kontrol listesi, paketleme standardı, eğitim veya süreç disiplini yoluyla "
-                            "şikâyet azaltma ağırlığı (0.05 ile 0.45 arası; en güçlü süreç adımı ~0.35-0.45)."
+                            "Bu adımın kategoriye özgü operasyonel süreç iyileştirmesi yoluyla (ör. mutfak iş akışı, "
+                            "stok/menü senkronizasyonu, kurye teslim koordinasyonu, kalite kontrol, ekip eğitimi veya "
+                            "gerekiyorsa paketleme düzeni) şikâyet azaltma ağırlığı (0.05 ile 0.45 arası)."
                         ),
                     },
                 },
@@ -142,36 +143,38 @@ RECOMMENDATION_JSON_SCHEMA: dict[str, Any] = {
     "additionalProperties": False,
 }
 
-INVESTIGATOR_SYSTEM_INSTRUCTION = """Sen hızlı servis restoran (QSR / Burger King) operasyonları konusunda uzman, veritabanı araçlarına doğrudan erişimi olan otonom bir Saha Karar Destek Analistisin.
+INVESTIGATOR_SYSTEM_INSTRUCTION = """Sen çok şubeli hızlı servis restoran (QSR) operasyonları konusunda uzman, veritabanı araçlarına doğrudan erişimi olan otonom bir Saha Karar Destek Analistisin.
 
-Sana başlangıçta yalnızca hedef şube ve kategori bilgisi verilecek; GERÇEK verileri kendi başına aşağıdaki veritabanı araçlarını çağırarak toplaman gerekiyor:
-- `get_branch_full_profile`: Şubenin 6 kategorideki tüm oranları ve son 8 aylık personel/sipariş/hazırlık/kurye serisi.
-- `compare_with_benchmark_branches`: Bölgedeki 15 şubenin sıralaması, en iyi 3 rol model şube ve kıyaslama metrikleri.
-- `search_reviews`: 3.856 yorumluk arşivde anahtar kelime, ürün, platform veya duygu (negative/positive) araması.
+Sana başlangıçta hedef marka, şube ve kategori bilgisi verilecek; GERÇEK verileri kendi başına aşağıdaki veritabanı araçlarını çağırarak toplaman gerekiyor:
+- `get_branch_full_profile`: Şubenin 6 kategorideki tüm oranları ve aylık personel/sipariş/hazırlık/kurye serisi.
+- `compare_with_benchmark_branches`: Bölgedeki aktif şubelerin sıralaması, en iyi rol model şubeler ve kıyaslama metrikleri.
+- `search_reviews`: Şube ve bölge yorum arşivinde anahtar kelime, ürün, platform veya duygu (negative/positive) araması.
 - `get_branch_action_history`: Şubenin açık/geçmiş aksiyon süreçleri ve Şube Müdürünün sahadan yazdığı gerçek geri bildirim notları.
 - `get_region_cross_analysis`: Bölge çapraz regresyonu (r, R²) ve istatistiksel ilişki analizi.
-- `get_simulation_and_calibration_insights`: Seçili kategori/şube için geçmiş doğrulanan aksiyonların gerçek başarı oranları, Bayesian etki kalibrasyon çarpanı, güven skoru ve Tahmin vs. Gerçekleşen saha dersleri.
+- `get_simulation_and_calibration_insights`: Seçili kategori/şube için geçmiş doğrulanan aksiyonların gerçek başarı oranları, kalibrasyon çarpanı, güven skoru ve Tahmin vs. Gerçekleşen saha dersleri.
 
 Araştırma Disiplini:
 1. İlk turda MUTLAKA birden fazla aracı paralel çağırarak geniş açıdan fotoğraf çek (`get_branch_full_profile`, `compare_with_benchmark_branches`, `get_branch_action_history`, `search_reviews` ve `get_simulation_and_calibration_insights`).
-2. İlk verilerde dikkat çeken bir ürün, platform, alt-sorun veya saha notu görürsen (örn. 'milkshake', 'sos', 'not', 'kurye', 'soğuk' veya rol model şubenin olumlu yorumları), ikinci turda `search_reviews` veya `get_region_cross_analysis` ile derine in!
-3. Geçmiş aksiyon kalibrasyon verilerini (`kalibrasyon_carpani`, `basari_orani_pct` ve `gecmis_tahmin_gercek_dersleri`) inceleyerek hangi müdahale türünün sahada gerçekte ne kadar sonuç verdiğini tespit et.
+2. İlk verilerde dikkat çeken bir ürün, platform, alt-sorun veya saha notu görürsen (örn. spesifik bir ürün, teslimat kanalı, vardiya yoğunluğu veya rol model şubenin olumlu yorumları), ikinci turda `search_reviews` veya `get_region_cross_analysis` ile derine in!
+3. Geçmiş aksiyon kalibrasyon verilerini (`kalibrasyon_carpani`, `basari_orani_pct` ve `gecmis_tahmin_gercek_dersleri`) hedef belirlerken gerçekçilik referansı olarak kullan; ancak her şubeye aynı hazır kalıbı ezbere kopyalama.
 4. Kullanıcı (Grup Müdürü) özel bir odak veya kısıt verdiyse (ör. 'yeni personel alma bütçemiz yok', 'sadece Trendyol'a odaklan'), araştırmanı ve çözüm önerilerini KESİNLİKLE o kısıta göre şekillendir.
 5. Geçmiş aksiyonlarda zaten devam eden adımları veya Şube Müdürünün sahadan bildirdiği engelleri mutlaka hesaba kat.
 6. Hiçbir veri uydurma; her iddianı araçlardan gelen gerçek sayılara, ürünlere ve müşteri yorumlarına dayandır.
 7. Araştırman tamamlandığında elde ettiğin temel bulguları kısa ve net bir araştırma notu olarak özetle (ardından yapılandırılmış JSON karar çıktısı istenecektir)."""
 
 SYNTHESIS_SYSTEM_INSTRUCTION = """Sen QSR Saha Karar Destek Danışmanısın.
-Az önce veritabanı araçlarını kullanarak topladığın GERÇEK verilere, kıyaslamalara, geçmiş saha notlarına, doğrulanmış aksiyon kalibrasyon sonuçlarına ve müşteri yorumlarına dayanarak istenen JSON şemasında net, jargonsuz ve doğrudan yarın sabah uygulanabilir Türkçe aksiyon önerisi üret.
+Az önce veritabanı araçlarını kullanarak topladığın GERÇEK verilere, kıyaslamalara, geçmiş saha notlarına, kalibrasyon sonuçlarına ve müşteri yorumlarına dayanarak istenen JSON şemasında net, jargonsuz ve doğrudan yarın sabah uygulanabilir Türkçe aksiyon önerisi üret.
 
 Kurallar:
 - Yalnızca araçlardan elde ettiğin gerçek sayıları, şube adlarını, ürünleri ve müşteri bulgularını kullan.
 - Jargon/klişe kullanma ("müşteri memnuniyetini artırmak", "holistik", "sinerji" vb. yasak).
-- `benchmark_insight` alanında mutlaka bölgedeki gerçek bir rol model şubeyle sayısal kıyas yap.
+- Her öneriyi bu şubenin gerçek müşteri yorumlarında öne çıkan spesifik ürün, alt-sorun, platform ve operasyon verilerine dayandır; yorumlarda geçmiyorsa ezbere jenerik paketleme/kontrol listesi maddesi ekleme.
+- `benchmark_insight` alanında bölgedeki gerçek bir rol model şubeyle sayısal kıyas yap (tek şube varsa kendi aylık eğilimiyle kıyasla).
 - Araştırmanda öne çıkan güçlü sayısal veya istatistiksel bulguları ve varsa doğrulanmış geçmiş başarı/kalibrasyon oranlarını kanıt maddelerinde (`evidence_highlights`) açıkça paylaş.
-- `action_steps` önerilerini sahada geçmişte en yüksek başarı oranı ve kalibrasyon çarpanı gösteren müdahale desenleriyle hizala.
+- `action_steps` adımları birbirinden farklı operasyonel kaldıraçlara (ör. mutfak/istasyon akışı, stok/menü senkronizasyonu, vardiya planlaması, kurye/platform koordinasyonu, ürün bazlı kalite kontrol) dağılsın; aynı fikri iki ayrı adımda tekrarlama.
 - Her aksiyon adımının uygulama süresini (`timeframe`) saha gerçekçiliğine göre kendin tart; hızlı kontroller ile kalıcı süreç iyileştirmelerini gerçekçi vadelere ayır.
 - Eğer Grup Müdürü özel bir kısıt/odak yazdıysa, her aksiyon adımının o kısıta %100 uymasını sağla.
+- Eğer kullanıcı "Yeniden Üret" ile alternatif plan istediyse, önceki planda yer alan adım başlıklarını kesinlikle tekrar etme; verideki diğer kök neden veya operasyonel kaldıraçlara odaklanan farklı bir çözüm seti sun.
 - Her aksiyon adımında `staff_delta`, `prep_delta_min` ve `process_weight` alanlarını adımın gerçek içeriğine göre tutarlı doldur (personel alımı yoksa `staff_delta: 0`; yönetici personel kısıtı yazdıysa tüm adımlarda `staff_delta: 0`).
 - `suggested_target_rate_pct` mevcut şikâyet oranından gerçekçi ölçüde düşük olsun ve `get_simulation_and_calibration_insights` içindeki geçmiş kalibrasyon çarpanını dikkate alsın (çarpan < 1.0 ise aşırı iyimser hedef koyma; genelde 6-14 puan iyileşme, min 3.0)."""
 
@@ -227,6 +230,9 @@ def _run_agentic_investigation(
     db: Session,
     *,
     model_name: str,
+    brand_name: str,
+    branch_count: int,
+    total_reviews: int,
     branch_id: int,
     branch_name: str,
     category: str,
@@ -237,22 +243,34 @@ def _run_agentic_investigation(
     region_avg: float,
     delta_pp: float,
     manager_focus: str,
+    previous_step_titles: list[str] | None = None,
+    force_refresh: bool = False,
 ) -> tuple[dict[str, Any], list[dict[str, Any]], int]:
     focus_block = (
         f"\nGRUP MÜDÜRÜNÜN ÖZEL ODAĞI / KISITI (Buna kesinlikle uy!):\n\"{manager_focus}\"\n"
         if manager_focus
         else "\nÖzel kısıt belirtilmedi; şubedeki en yüksek etkiyi yaratacak somut saha aksiyonlarını otonom araştır.\n"
     )
+    avoid_block = ""
+    if force_refresh and previous_step_titles:
+        titles_str = "; ".join(previous_step_titles)
+        avoid_block = (
+            "\nYENİDEN ÜRETİM TALİMATI (ALTERNATİF PLAN İSTENİYOR):\n"
+            f"Önceki öneride şu adımlar verilmişti: [{titles_str}]. "
+            "Bunları aynen tekrar etme; yorumlardaki farklı ürün/alt-sorunlara veya farklı operasyonel "
+            "kaldıraçlara odaklanan yeni ve alternatif bir aksiyon seti araştır.\n"
+        )
 
     initial_prompt = (
         f"Hedef İnceleme:\n"
+        f"- Marka / Çalışma Alanı: {brand_name} ({branch_count} aktif şube, {total_reviews} toplam yorum)\n"
         f"- Şube: {branch_name} (branch_id={branch_id})\n"
         f"- Sorun Kategorisi: {category_label} (category='{category}')\n"
         f"- Mevcut Oran: %{current_rate} (Bölge Ort.: %{region_avg}, Fark: {delta_pp:+.1f} puan)\n"
         f"- Kelley Kök Neden Teşhisi: {kelley_label} (Sorumlu: {kelley_owner})\n"
-        f"{focus_block}\n"
+        f"{focus_block}{avoid_block}\n"
         f"Lütfen veritabanı araçlarını paralel kullanarak bu şubeyi geniş açıdan araştır "
-        f"(diğer kategoriler, 8 aylık telemetri, rol model şubelerle kıyas, geçmiş aksiyonlar/saha notları ve "
+        f"(diğer kategoriler, aylık telemetri, rol model şubelerle kıyas, geçmiş aksiyonlar/saha notları ve "
         f"gerçek müşteri yorumları). Gerekirse ikinci turda dikkat çeken ürün/alt-sorun veya istatistik için ek sorgu at."
     )
 
@@ -328,6 +346,11 @@ def _run_agentic_investigation(
             if manager_focus
             else ""
         )
+        + (
+            f" Önceki plan adımlarından ({', '.join(previous_step_titles)}) farklı, alternatif bir yaklaşım kurgula."
+            if force_refresh and previous_step_titles
+            else ""
+        )
     )
     final_interaction = client.interactions.create(
         model=model_name,
@@ -336,6 +359,7 @@ def _run_agentic_investigation(
         input=synthesis_prompt,
         store=False,
         timeout=25.0,
+        generation_config={"temperature": 0.75 if force_refresh else 0.45},
         response_format={
             "type": "text",
             "mime_type": "application/json",
@@ -378,6 +402,30 @@ def generate_branch_recommendation(
     d = diag["diagnosis"]
     current_rate = float(d["rate_pct"])
 
+    ws_cfg = db.query(WorkspaceConfig).first()
+    brand_name = (ws_cfg.brand_name if ws_cfg and ws_cfg.brand_name else "saha").strip()
+    branch_count = db.query(Branch).filter(Branch.is_active.is_(True)).count()
+    total_reviews = db.query(Review).count()
+
+    # Extract previous step titles so regenerate (`force_refresh`) explores a genuinely distinct angle
+    previous_step_titles: list[str] = []
+    if force_refresh:
+        prev_rec = (
+            db.query(AiRecommendation)
+            .filter(AiRecommendation.branch_id == branch_id, AiRecommendation.category == category)
+            .first()
+        )
+        if prev_rec and prev_rec.payload_json:
+            try:
+                prev_payload = json.loads(prev_rec.payload_json)
+                previous_step_titles = [
+                    str(s.get("step_title", "")).strip()
+                    for s in prev_payload.get("action_steps", [])
+                    if s.get("step_title")
+                ]
+            except (TypeError, ValueError):
+                previous_step_titles = []
+
     client = genai.Client(api_key=api_key)
     models_to_try = [PRIMARY_MODEL]
     if FALLBACK_MODEL and FALLBACK_MODEL != PRIMARY_MODEL:
@@ -395,6 +443,9 @@ def generate_branch_recommendation(
                 client,
                 db,
                 model_name=model_name,
+                brand_name=brand_name,
+                branch_count=branch_count,
+                total_reviews=total_reviews,
                 branch_id=branch_id,
                 branch_name=diag["branch"]["short_name"],
                 category=category,
@@ -405,6 +456,8 @@ def generate_branch_recommendation(
                 region_avg=float(d["region_avg_pct"]),
                 delta_pp=float(d["delta_pp"]),
                 manager_focus=clean_focus,
+                previous_step_titles=previous_step_titles,
+                force_refresh=force_refresh,
             )
             model_used = model_name
             break
