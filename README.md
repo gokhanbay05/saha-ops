@@ -4,9 +4,6 @@ A multi-tenant Operational Decision Support System built for multi-branch Quick 
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-saha.gbay.tech-171717?style=flat-square)](https://saha.gbay.tech/?src=github)
 [![System & BA Spec](https://img.shields.io/badge/Docs-System%20%26%20Business%20Spec-334155?style=flat-square)](./docs/SYSTEM_AND_BUSINESS_SPEC.md)
-[![Backend](https://img.shields.io/badge/Backend-FastAPI%20%2B%20SQLAlchemy-009688?style=flat-square)](./backend)
-[![Frontend](https://img.shields.io/badge/Frontend-React%2019%20%2B%20TypeScript-3178c6?style=flat-square)](./frontend)
-[![Tests](https://img.shields.io/badge/Tests-16%20pytest%20passing-16a34a?style=flat-square)](./backend/tests)
 
 ---
 

@@ -62,23 +62,23 @@ Saha enforces four distinct operational roles via JWT claims and FastAPI `requir
 ### BR-01 · Two-Layer Status Classification
 Because delivery customers disproportionately leave reviews after negative experiences (reporting bias), absolute complaint rates are naturally elevated. Status is therefore evaluated relative to regional peers using parametric thresholds stored in `analytics_rules`:
 
-- **Anomaly (`anomaly`):** $\Delta = \text{branch\_rate} - \text{region\_avg} \ge +4.0\text{ pp}$ (branch significantly underperforms peers).
-- **Region-Wide Chronic (`chronic_region`):** $\Delta < +4.0\text{ pp}$ while $\text{region\_avg} \ge 25.0\%$ (systemic regional issue rather than a single-branch outlier).
+- **Anomaly (`anomaly`):** `Δ = branch_rate − region_avg ≥ +4.0 pp` (branch significantly underperforms peers).
+- **Region-Wide Chronic (`chronic_region`):** `Δ < +4.0 pp` while `region_avg ≥ 25.0%` (systemic regional issue rather than a single-branch outlier).
 - **Normal Band (`normal`):** Both thresholds satisfied; routine monitoring only.
 
 ### BR-02 · Kelley 3-Pillar Root-Cause Attribution Matrix
-Instead of letting an LLM guess blame from text, root cause is computed deterministically via Kelley's (1973) covariation criteria — **Consensus** (peer comparison), **Distinctiveness** (single 3P platform gap $\ge +15.0\text{ pp}$ with at least $n \ge 10$ reviews on $\ge 2$ valid platforms and low peer-channel baseline), and **Consistency** ($\ge 2$ consecutive active months within the trailing 4 active months):
+Instead of letting an LLM guess blame from text, root cause is computed deterministically via Kelley's (1973) covariation criteria — **Consensus** (peer comparison), **Distinctiveness** (single 3P platform gap `≥ +15.0 pp` with at least `n ≥ 10` reviews on `≥ 2` valid platforms and low peer-channel baseline), and **Consistency** (`≥ 2` consecutive active months within the trailing 4 active months):
 
 | Diagnosis Class (`kelley_type`) | Status & Consensus | Distinctiveness & Consistency | Responsible Owner |
 |---|---|---|---|
-| **Branch-Internal Systemic** (`ic_sistemik`) | `anomaly` ($\Delta \ge +4\text{p}$) | Elevated across multiple platforms AND consistent ($\ge 2$ months or $n \ge 10$) | Branch Manager (Kitchen / Shift Ops) |
-| **Single 3P Channel** (`tekil_3p_kanal`) | Any status band with valid gap | One 3P platform $\ge +15\text{p}$ above other platforms while others stay low (Delivery / Support / Packaging categories) | E-Commerce / Platform Management |
-| **Central Product / Packaging** (`merkez_tedarik`) | `chronic_region` (avg $\ge 25\%$, $\Delta < +4\text{p}$) | Widespread across channels on *Temperature/Packaging*, *Price/Portion*, or *Taste/Hygiene* | Central QA & Supply Chain |
-| **Region-Wide Operational Process** (`bolge_kronik_surec`) | `chronic_region` (avg $\ge 25\%$, $\Delta < +4\text{p}$) | Widespread across channels on *Order Accuracy*, *Delivery Speed*, or *Platform Process* | Regional Operations Standard |
-| **Routine Monitoring** (`gecici_izleme`) | `normal` band or non-consistent spike ($n < 10$) | No sustained single-channel gap or recurring streak | Watchlist (No premature sanction) |
+| **Branch-Internal Systemic** (`ic_sistemik`) | `anomaly` (`Δ ≥ +4.0p`) | Elevated across multiple platforms AND consistent (`≥ 2` months or `n ≥ 10`) | Branch Manager (Kitchen / Shift Ops) |
+| **Single 3P Channel** (`tekil_3p_kanal`) | Any status band with valid gap | One 3P platform `≥ +15.0p` above other platforms while others stay low (Delivery / Support / Packaging categories) | E-Commerce / Platform Management |
+| **Central Product / Packaging** (`merkez_tedarik`) | `chronic_region` (`avg ≥ 25%`, `Δ < +4.0p`) | Widespread across channels on *Temperature/Packaging*, *Price/Portion*, or *Taste/Hygiene* | Central QA & Supply Chain |
+| **Region-Wide Operational Process** (`bolge_kronik_surec`) | `chronic_region` (`avg ≥ 25%`, `Δ < +4.0p`) | Widespread across channels on *Order Accuracy*, *Delivery Speed*, or *Platform Process* | Regional Operations Standard |
+| **Routine Monitoring** (`gecici_izleme`) | `normal` band or non-consistent spike (`n < 10`) | No sustained single-channel gap or recurring streak | Watchlist (No premature sanction) |
 
-### BR-03 · Low-Sample Uncertainty & Rolling Window
-- Delivery platforms report relative timestamps ("1 month ago") beyond 30 days; analytics therefore operate on an **8-month rolling monthly window** (`month_key`) to avoid artificial weekly clumping.
+### BR-03 · Timestamp Normalization, Rolling Window & Low-Sample Uncertainty
+- Public review pages often report relative timestamps ("1 month ago") beyond 30 days, while live REST API connectors provide exact ISO dates (`YYYY-MM-DD`). Both inputs are normalized into calendar month buckets (`month_key = YYYY-MM`) and analyzed over a trailing **8-month rolling window** to prevent artificial weekly clumping while remaining fully compatible with exact API timestamps.
 - Monthly/platform cells with fewer than `min_reviews_for_trend` (default `n < 5`) are rendered with dashed connectors and **Wilson 95% binomial confidence intervals** to prevent small-sample misinterpretation.
 
 ### BR-04 · Closed-Loop Action Case State Machine

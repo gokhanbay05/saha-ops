@@ -138,14 +138,14 @@ export function MacWindowPreview() {
                     alt=""
                     loading="eager"
                     decoding="async"
-                    className="h-full w-full object-cover object-top dark:hidden"
+                    className="h-full w-full object-cover object-center dark:hidden"
                   />
                   <img
                     src="/preview/map-dark.png"
                     alt=""
                     loading="eager"
                     decoding="async"
-                    className="hidden h-full w-full object-cover object-top dark:block"
+                    className="hidden h-full w-full object-cover object-center dark:block"
                   />
                 </div>
               </div>
