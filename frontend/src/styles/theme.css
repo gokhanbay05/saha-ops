@@ -277,9 +277,9 @@
     /* TEXT COLORS */
     --color-text-primary: var(--color-neutral-900);
     --color-text-tertiary: var(--color-neutral-600);
-    --color-text-error-primary: var(--color-red-600);
-    --color-text-warning-primary: var(--color-yellow-600);
-    --color-text-success-primary: var(--color-green-600);
+    --color-text-error-primary: #dc2626;
+    --color-text-warning-primary: #c2410c;
+    --color-text-success-primary: #15803d;
     --color-text-secondary: var(--color-neutral-700);
     --color-text-secondary_hover: var(--color-neutral-800);
     --color-text-tertiary_hover: var(--color-neutral-700);
@@ -310,19 +310,19 @@
 
     /* FOREGROUND COLORS */
     --color-fg-secondary: var(--color-neutral-700);
-    --color-fg-warning-primary: var(--color-yellow-600);
-    --color-fg-success-primary: var(--color-green-600);
+    --color-fg-warning-primary: #d96200;
+    --color-fg-success-primary: #16a34a;
     --color-fg-white: var(--color-white);
-    --color-fg-success-secondary: var(--color-green-500);
+    --color-fg-success-secondary: #16a34a;
     --color-fg-secondary_hover: var(--color-neutral-800);
     --color-fg-primary: var(--color-neutral-900);
     --color-fg-brand-secondary: var(--color-brand-500);
     --color-fg-brand-primary: var(--color-brand-600);
     --color-fg-quaternary: var(--color-neutral-400);
     --color-fg-quaternary_hover: var(--color-neutral-500);
-    --color-fg-error-primary: var(--color-red-600);
-    --color-fg-warning-secondary: var(--color-yellow-500);
-    --color-fg-error-secondary: var(--color-red-500);
+    --color-fg-error-primary: #dc2626;
+    --color-fg-warning-secondary: #d96200;
+    --color-fg-error-secondary: #dc2626;
     --color-fg-tertiary: var(--color-neutral-600);
     --color-fg-tertiary_hover: var(--color-neutral-700);
     --color-fg-brand-primary_alt: var(--color-fg-brand-primary);
@@ -334,15 +334,15 @@
     --color-bg-tertiary: var(--color-neutral-100);
     --color-bg-brand-primary: var(--color-brand-50);
     --color-bg-error-secondary: var(--color-red-100);
-    --color-bg-warning-primary: var(--color-yellow-50);
-    --color-bg-warning-secondary: var(--color-yellow-100);
+    --color-bg-warning-primary: var(--color-orange-50);
+    --color-bg-warning-secondary: var(--color-orange-100);
     --color-bg-success-primary: var(--color-green-50);
     --color-bg-success-secondary: var(--color-green-100);
     --color-bg-brand-solid: var(--color-brand-600);
     --color-bg-secondary-solid: var(--color-neutral-600);
-    --color-bg-error-solid: var(--color-red-600);
-    --color-bg-warning-solid: var(--color-yellow-600);
-    --color-bg-success-solid: var(--color-green-600);
+    --color-bg-error-solid: #dc2626;
+    --color-bg-warning-solid: #d96200;
+    --color-bg-success-solid: #16a34a;
     --color-bg-secondary_hover: var(--color-neutral-100);
     --color-bg-primary_hover: var(--color-neutral-50);
     --color-bg-brand-solid_hover: var(--color-brand-700);
@@ -469,19 +469,19 @@
     --color-tour-overlay: #0a0d12;
 
     /* DATA VISUALIZATION & MAP TOKENS (LIGHT MODE) */
-    --chart-status-critical: #d92d20;
-    --chart-status-critical-soft: rgba(217, 45, 32, 0.05);
-    --chart-status-critical-label: rgba(217, 45, 32, 0.78);
-    --chart-status-warning: #dc6803;
-    --chart-status-normal: #079455;
-    --chart-status-normal-soft: rgba(7, 148, 85, 0.05);
-    --chart-status-normal-label: rgba(7, 148, 85, 0.78);
+    --chart-status-critical: #dc2626;
+    --chart-status-critical-soft: rgba(220, 38, 38, 0.05);
+    --chart-status-critical-label: rgba(220, 38, 38, 0.82);
+    --chart-status-warning: #d96200;
+    --chart-status-normal: #16a34a;
+    --chart-status-normal-soft: rgba(22, 163, 74, 0.05);
+    --chart-status-normal-label: rgba(22, 163, 74, 0.82);
     --chart-status-positive-bar: #bbf7d0;
     --chart-status-other-bar: #e5e5e5;
 
-    --chart-sim-target: #10b981;
-    --chart-sim-target-text: #059669;
-    --chart-sim-warn: #f59e0b;
+    --chart-sim-target: #16a34a;
+    --chart-sim-target-text: #15803d;
+    --chart-sim-warn: #d96200;
     --chart-sim-miss: #d4d4d8;
     --chart-sim-baseline: #a1a1aa;
 
@@ -578,36 +578,36 @@
         --color-utility-red-200: var(--color-red-800);
         --color-utility-red-300: var(--color-red-700);
         --color-utility-red-400: var(--color-red-600);
-        --color-utility-red-500: var(--color-red-500);
-        --color-utility-red-600: var(--color-red-400);
-        --color-utility-red-700: var(--color-red-300);
+        --color-utility-red-500: #ef4444;
+        --color-utility-red-600: #ef4444;
+        --color-utility-red-700: #ef4444;
 
-        --color-utility-yellow-50: var(--color-yellow-950);
-        --color-utility-yellow-100: var(--color-yellow-900);
-        --color-utility-yellow-200: var(--color-yellow-800);
-        --color-utility-yellow-300: var(--color-yellow-700);
-        --color-utility-yellow-400: var(--color-yellow-600);
-        --color-utility-yellow-500: var(--color-yellow-500);
-        --color-utility-yellow-600: var(--color-yellow-400);
-        --color-utility-yellow-700: var(--color-yellow-300);
+        --color-utility-yellow-50: var(--color-orange-950);
+        --color-utility-yellow-100: var(--color-orange-900);
+        --color-utility-yellow-200: var(--color-orange-800);
+        --color-utility-yellow-300: var(--color-orange-700);
+        --color-utility-yellow-400: var(--color-orange-600);
+        --color-utility-yellow-500: #f97316;
+        --color-utility-yellow-600: #f97316;
+        --color-utility-yellow-700: #f97316;
 
         --color-utility-green-50: var(--color-green-950);
         --color-utility-green-100: var(--color-green-900);
         --color-utility-green-200: var(--color-green-800);
         --color-utility-green-300: var(--color-green-700);
         --color-utility-green-400: var(--color-green-600);
-        --color-utility-green-500: var(--color-green-500);
-        --color-utility-green-600: var(--color-green-400);
-        --color-utility-green-700: var(--color-green-300);
+        --color-utility-green-500: #22c55e;
+        --color-utility-green-600: #22c55e;
+        --color-utility-green-700: #22c55e;
 
         --color-utility-orange-50: var(--color-orange-950);
         --color-utility-orange-100: var(--color-orange-900);
         --color-utility-orange-200: var(--color-orange-800);
         --color-utility-orange-300: var(--color-orange-700);
         --color-utility-orange-400: var(--color-orange-600);
-        --color-utility-orange-500: var(--color-orange-500);
-        --color-utility-orange-600: var(--color-orange-400);
-        --color-utility-orange-700: var(--color-orange-300);
+        --color-utility-orange-500: #f97316;
+        --color-utility-orange-600: #f97316;
+        --color-utility-orange-700: #f97316;
 
         --color-utility-indigo-50: var(--color-indigo-950);
         --color-utility-indigo-100: var(--color-indigo-900);
@@ -683,9 +683,9 @@
 
         --color-text-primary: var(--color-neutral-50);
         --color-text-tertiary: var(--color-neutral-400);
-        --color-text-error-primary: var(--color-red-400);
-        --color-text-warning-primary: var(--color-yellow-400);
-        --color-text-success-primary: var(--color-green-400);
+        --color-text-error-primary: #ef4444;
+        --color-text-warning-primary: #f97316;
+        --color-text-success-primary: #22c55e;
         --color-text-secondary: var(--color-neutral-300);
         --color-text-secondary_hover: var(--color-neutral-200);
         --color-text-tertiary_hover: var(--color-neutral-300);
@@ -714,19 +714,19 @@
         --color-border-secondary_alt: var(--color-neutral-800);
 
         --color-fg-secondary: var(--color-neutral-300);
-        --color-fg-warning-primary: var(--color-yellow-500);
-        --color-fg-success-primary: var(--color-green-500);
+        --color-fg-warning-primary: #f97316;
+        --color-fg-success-primary: #22c55e;
         --color-fg-white: var(--color-white);
-        --color-fg-success-secondary: var(--color-green-400);
+        --color-fg-success-secondary: #22c55e;
         --color-fg-secondary_hover: var(--color-neutral-200);
         --color-fg-primary: var(--color-white);
         --color-fg-brand-secondary: var(--color-brand-500);
         --color-fg-brand-primary: var(--color-brand-500);
         --color-fg-quaternary: var(--color-neutral-600);
         --color-fg-quaternary_hover: var(--color-neutral-500);
-        --color-fg-error-primary: var(--color-red-500);
-        --color-fg-warning-secondary: var(--color-yellow-400);
-        --color-fg-error-secondary: var(--color-red-400);
+        --color-fg-error-primary: #ef4444;
+        --color-fg-warning-secondary: #f97316;
+        --color-fg-error-secondary: #ef4444;
         --color-fg-tertiary: var(--color-neutral-400);
         --color-fg-tertiary_hover: var(--color-neutral-300);
         --color-fg-brand-primary_alt: var(--color-neutral-300);
@@ -737,15 +737,15 @@
         --color-bg-tertiary: var(--color-neutral-800);
         --color-bg-brand-primary: var(--color-brand-500);
         --color-bg-error-secondary: var(--color-red-600);
-        --color-bg-warning-primary: var(--color-yellow-950);
-        --color-bg-warning-secondary: var(--color-yellow-600);
+        --color-bg-warning-primary: var(--color-orange-950);
+        --color-bg-warning-secondary: var(--color-orange-600);
         --color-bg-success-primary: var(--color-green-950);
         --color-bg-success-secondary: var(--color-green-600);
         --color-bg-brand-solid: var(--color-white);
         --color-bg-secondary-solid: var(--color-neutral-600);
-        --color-bg-error-solid: var(--color-red-600);
-        --color-bg-warning-solid: var(--color-yellow-600);
-        --color-bg-success-solid: var(--color-green-600);
+        --color-bg-error-solid: #dc2626;
+        --color-bg-warning-solid: #d96200;
+        --color-bg-success-solid: #16a34a;
         --color-bg-secondary_hover: var(--color-neutral-800);
         --color-bg-primary_hover: var(--color-neutral-900);
         --color-bg-brand-solid_hover: var(--color-neutral-200);
@@ -867,19 +867,19 @@
         --ring-color-brand_alt: var(--color-border-brand_alt);
 
         /* DATA VISUALIZATION & MAP TOKENS (DARK MODE) */
-        --chart-status-critical: #f97066;
-        --chart-status-critical-soft: rgba(249, 112, 102, 0.08);
-        --chart-status-critical-label: rgba(249, 112, 102, 0.88);
-        --chart-status-warning: #f7b23b;
-        --chart-status-normal: #47cd89;
-        --chart-status-normal-soft: rgba(71, 205, 137, 0.07);
-        --chart-status-normal-label: rgba(71, 205, 137, 0.88);
-        --chart-status-positive-bar: rgba(71, 205, 137, 0.24);
+        --chart-status-critical: #dc2626;
+        --chart-status-critical-soft: rgba(239, 68, 68, 0.08);
+        --chart-status-critical-label: rgba(239, 68, 68, 0.9);
+        --chart-status-warning: #d96200;
+        --chart-status-normal: #16a34a;
+        --chart-status-normal-soft: rgba(34, 197, 94, 0.08);
+        --chart-status-normal-label: rgba(34, 197, 94, 0.9);
+        --chart-status-positive-bar: rgba(22, 163, 74, 0.28);
         --chart-status-other-bar: #262626;
 
-        --chart-sim-target: #34d399;
-        --chart-sim-target-text: #34d399;
-        --chart-sim-warn: #fbbf24;
+        --chart-sim-target: #22c55e;
+        --chart-sim-target-text: #22c55e;
+        --chart-sim-warn: #f97316;
         --chart-sim-miss: #52525b;
         --chart-sim-baseline: #71717a;
 

@@ -1,15 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type * as echarts from "echarts";
-import {
-  AlertCircle,
-  AlertOctagon,
-  CheckCircle,
-  ChevronDown,
-  ChevronUp,
-} from "@untitledui/icons";
+import { ChevronDown, ChevronUp } from "@untitledui/icons";
 import type { Stacked100Row } from "../../types/api";
 import { useTheme } from "../../context/ThemeContext";
-import { getChartTokens, getStatusColor } from "../../lib/chartTokens";
+import { getChartTokens, getStatusColor, getStatusTextColor } from "../../lib/chartTokens";
 import { EChartBox } from "./EChartBox";
 
 interface Stacked100BarChartProps {
@@ -85,7 +79,7 @@ export function Stacked100BarChart({
           const idx = list[0].dataIndex as number;
           const row = visible[idx];
           if (!row) return "";
-          const dotColor = getStatusColor(row.status, t);
+          const dotColor = getStatusTextColor(row.status, t);
           return `
             <div style="min-width:225px;font-variant-numeric:tabular-nums;">
               <div style="font-weight:700;margin-bottom:7px;font-size:12.5px;">${row.short_name} · ${row.total_reviews.toLocaleString("tr-TR")} yorum</div>
@@ -98,7 +92,7 @@ export function Stacked100BarChart({
                 <span>%${row.other_neg_pct.toFixed(1)} (${row.other_neg_count.toLocaleString("tr-TR")})</span>
               </div>
               <div style="display:flex;justify-content:space-between;gap:12px;">
-                <span style="color:${t.statusNormal};">● Olumlu Yorumlar</span>
+                <span style="color:${t.statusTextNormal};">● Olumlu Yorumlar</span>
                 <span>%${row.clean_pct.toFixed(1)} (${row.clean_count.toLocaleString("tr-TR")})</span>
               </div>
             </div>
@@ -204,23 +198,23 @@ export function Stacked100BarChart({
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-tertiary">
         <div className="flex flex-wrap items-center gap-3">
           <span className="inline-flex items-center gap-1.5">
-            <AlertOctagon className="size-3.5 shrink-0 text-[var(--chart-status-critical)]" />
+            <span className="size-2.5 shrink-0 rounded-xs bg-[var(--chart-status-critical)]" />
             Anomali
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <AlertCircle className="size-3.5 shrink-0 text-[var(--chart-status-warning)]" />
+            <span className="size-2.5 shrink-0 rounded-xs bg-[var(--chart-status-warning)]" />
             Kronik
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <CheckCircle className="size-3.5 shrink-0 text-[var(--chart-status-normal)]" />
+            <span className="size-2.5 shrink-0 rounded-xs bg-[var(--chart-status-normal)]" />
             Normal
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="size-2.5 rounded-xs bg-[var(--chart-status-other-bar)]" />
+            <span className="size-2.5 shrink-0 rounded-xs bg-[var(--chart-status-other-bar)]" />
             Diğer Şikâyetler
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="size-2.5 rounded-xs bg-[var(--chart-status-positive-bar)]" />
+            <span className="size-2.5 shrink-0 rounded-xs bg-[var(--chart-status-positive-bar)]" />
             Olumlu
           </span>
         </div>

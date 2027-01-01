@@ -22,7 +22,7 @@ export function Sparkline({ values, isAlert = false }: SparklineProps) {
 
   const polylinePoints = coords.map((c) => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
   const last = coords[coords.length - 1];
-  const stroke = isAlert ? "var(--chart-status-critical)" : "var(--chart-text-primary)";
+  const stroke = isAlert ? "var(--color-text-error-primary)" : "var(--chart-text-primary)";
 
   return (
     <svg width={width} height={height} className="overflow-visible">

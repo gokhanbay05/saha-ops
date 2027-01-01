@@ -14,6 +14,10 @@ export interface ChartTokens {
   statusPositiveBar: string;
   statusOtherBar: string;
 
+  statusTextCritical: string;
+  statusTextWarning: string;
+  statusTextNormal: string;
+
   simTarget: string;
   simTargetText: string;
   simWarn: string;
@@ -64,6 +68,10 @@ export function getChartTokens(): ChartTokens {
     statusPositiveBar: readCssVar("--chart-status-positive-bar"),
     statusOtherBar: readCssVar("--chart-status-other-bar"),
 
+    statusTextCritical: readCssVar("--color-text-error-primary"),
+    statusTextWarning: readCssVar("--color-text-warning-primary"),
+    statusTextNormal: readCssVar("--color-text-success-primary"),
+
     simTarget: readCssVar("--chart-sim-target"),
     simTargetText: readCssVar("--chart-sim-target-text"),
     simWarn: readCssVar("--chart-sim-warn"),
@@ -105,4 +113,13 @@ export function getStatusColor(
   if (status === "anomaly") return tokens.statusCritical;
   if (status === "chronic_region") return tokens.statusWarning;
   return tokens.statusNormal;
+}
+
+export function getStatusTextColor(
+  status: "anomaly" | "chronic_region" | "normal",
+  tokens: ChartTokens,
+): string {
+  if (status === "anomaly") return tokens.statusTextCritical;
+  if (status === "chronic_region") return tokens.statusTextWarning;
+  return tokens.statusTextNormal;
 }

@@ -22,9 +22,9 @@ export const filledColors: Record<BadgeColors, { root: string; addon: string; ad
         addonButton: "hover:bg-utility-red-100 text-utility-red-400 hover:text-utility-red-500",
     },
     warning: {
-        root: "bg-utility-yellow-50 text-utility-yellow-700 ring-utility-yellow-200",
-        addon: "text-utility-yellow-500",
-        addonButton: "hover:bg-utility-yellow-100 text-utility-yellow-400 hover:text-utility-yellow-500",
+        root: "bg-utility-orange-50 text-utility-orange-700 ring-utility-orange-200",
+        addon: "text-utility-orange-500",
+        addonButton: "hover:bg-utility-orange-100 text-utility-orange-400 hover:text-utility-orange-500",
     },
     success: {
         root: "bg-utility-green-50 text-utility-green-700 ring-utility-green-200",
